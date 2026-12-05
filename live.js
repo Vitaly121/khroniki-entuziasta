@@ -20,7 +20,10 @@ async function init(){if(L._p)return L._p;L._p=(async()=>{try{
     room.onPeers(ch=>{names(ch.peers.map(p=>p.by).filter(Boolean));emit()},()=>{});
     room.on("pos",m=>{if(m.sameTab){L.myPeer=m.peer;return}const d=m.data||{};if(d.place===null){delete L.pos[m.peer];emit();return}if(!isFinite(d.x)||!isFinite(d.z))return;const nw=!L.pos[m.peer];L.pos[m.peer]={peer:m.peer,by:m.by,kind:m.kind,isMe:m.isMe,sameTab:false,presence:{x:+d.x,z:+d.z,yaw:+d.yaw||0,hall:String(d.hall||"").slice(0,40),place:"museum",g:gOf(d.g),sy:isFinite(+d.sy)?Math.max(0,Math.min(1.05,+d.sy)):0,hd:typeof d.hd==="string"?d.hd.slice(0,40):"",k:kOf(d.k),w:typeof d.w==="string"?d.w.slice(0,40):"",hn:typeof d.hn==="string"?d.hn.slice(0,60):"",v:d.v===1?1:0},at:Date.now()};if(m.by)names([m.by]);if(nw)emit()},()=>{});
     room.on("rtc",m=>{if(m.sameTab||!m.data)return;VOICE_RX.forEach(f=>{try{f(m)}catch(e){}})},()=>{});
-    room.on("hallchat",m=>{const d=m.data||{};if(typeof d.text!=="string")return;L.msgs.push({peer:m.peer,by:m.by,me:m.sameTab,hall:String(d.hall||"").slice(0,40),text:d.text.slice(0,300),at:Date.now()});L.msgs=L.msgs.slice(-60);emit()},()=>{})}
+    room.on("hallchat",m=>{const d=m.data||{};
+      /* этап 25: модерация — команда сайта скрывает сообщение или блокирует автора; чужие «команды» игнорируются */
+      if(d.mod){if(!(m.by&&MOD.staff.has(m.by)))return;if(d.mod==="hide"&&d.id)L.msgs=L.msgs.filter(x=>x.id!==d.id);if(d.mod==="block"&&d.uid){MOD.blocked.add(d.uid);L.msgs=L.msgs.filter(x=>x.by!==d.uid)}emit();return}
+      if(typeof d.text!=="string")return;if(m.by&&MOD.blocked.has(m.by))return;L.msgs.push({id:String(d.id||"").slice(0,16),peer:m.peer,by:m.by,me:m.sameTab,hall:String(d.hall||"").slice(0,40),text:d.text.slice(0,300),at:Date.now()});L.msgs=L.msgs.slice(-60);emit()},()=>{});modLoad()}
  }catch(e){}finally{L.tried=true;header();emit()}})();return L._p}
 async function names(ids){const need=ids.filter(i=>!(i in L.names));if(!need.length||!L.user||!L.user.profiles)return;try{const p=await L.user.profiles(need);need.forEach(i=>L.names[i]=(p&&p[i]&&p[i].name)||"")}catch(e){need.forEach(i=>L.names[i]="")}emit()}
 function emit(){L.listeners.forEach(f=>{try{f()}catch(e){}});header()}
@@ -52,8 +55,14 @@ function museum(){init();let last=0,lastSent="",cur=null,lastPos=0;const VO=voic
     chat(hall,n){const M=L.msgs.filter(m=>!hall||m.hall===hall).slice(-(n||5));
       return {room:!!L.room,note:L.room?"":NOROOM(),msgs:M.map(m=>({who:m.me?"вы":(m.by&&L.names[m.by])||"гость",me:!!m.me,text:m.text,at:m.at}))}},
     async say(hall,text){const t=String(text||"").trim().slice(0,300);if(!t)return {ok:false,note:""};if(!L.room)return {ok:false,note:NOROOM()};
-      try{await L.room.emit("hallchat",{hall:String(hall||"").slice(0,40),text:t});return {ok:true}}catch(e){return {ok:false,note:e&&e.code==="not_permitted"?NOPERM:"Сообщение не ушло."}}},
+      try{await L.room.emit("hallchat",{id:mid(),hall:String(hall||"").slice(0,40),text:t});return {ok:true}}catch(e){return {ok:false,note:e&&e.code==="not_permitted"?NOPERM:"Сообщение не ушло."}}},
     sub(f){return on(f)}}}
+/* этап 25: кто в команде сайта и кто заблокирован (server/schema5.sql); без него — пустые списки, модерации нет */
+const MOD={staff:new Set(),blocked:new Set(),iam:false,loaded:false};
+const mid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+async function modLoad(){if(MOD.loaded||!window.Backend||!window.Backend.admin)return;MOD.loaded=true;const A=window.Backend.admin;
+  try{(await A.staffIds()).forEach(r=>MOD.staff.add(r.id))}catch(e){}try{(await A.blockedIds()).forEach(u=>MOD.blocked.add(u))}catch(e){}
+  try{const me=await A.me();MOD.iam=!!(me.owner||me.curator)}catch(e){}emit()}
 const SAY_MS=30000;
 /* ---------- этап 11: голос в музее. WebRTC peer-to-peer, сигналинг — тот же realtime-канал (broadcast «rtc»), STUN — запасной публичный.
    Слышно только тех, кто в том же зале (поле hall) и ближе ~18 м: громкость падает с расстоянием, панорама — по положению относительно камеры.
@@ -129,13 +138,19 @@ function panel(host,getHall,getName){init();const box=document.createElement("di
     box.innerHTML=`<div class="lvhead"><b>В музее сейчас: ${P.length}</b></div>${people}<div class="lvhall">${hall?"Чат зала «"+esc(hallN)+"»":"Чат музея"}</div><div class="lvlog">${log(M)}</div>
      <form class="trform" id="lvF"><input maxlength="300" placeholder="Сказать тем, кто в этом зале" aria-label="Сообщение в чат зала"><button type="submit">Сказать</button></form><span class="hint" id="lvM"></span><div class="lvdbg"></div>`;box.querySelector(".lvdbg").textContent=dbg();
     box.querySelector("#lvF").onsubmit=async ev=>{ev.preventDefault();const inp=box.querySelector("#lvF input"),t=inp.value.trim();if(!t)return;
-      try{await L.room.emit("hallchat",{hall:getHall()||"",text:t.slice(0,300)});inp.value=""}catch(e){box.querySelector("#lvM").textContent=e&&e.code==="not_permitted"?NOPERM:"Сообщение не ушло."}}};
+      try{await L.room.emit("hallchat",{id:mid(),hall:getHall()||"",text:t.slice(0,300)});inp.value=""}catch(e){box.querySelector("#lvM").textContent=e&&e.code==="not_permitted"?NOPERM:"Сообщение не ушло."}}};
   const dbg=()=>{const all=peers();return `связь: ${L.room.connected&&L.room.connected()?"есть":"нет"} · на сайте: ${all.filter(p=>p.kind==="viewer").length} · в музее: ${all.filter(p=>p.presence&&p.presence.place==="museum").length}`};
-  const log=M=>M.map(m=>`<div class="lvmsg${m.me?" me":""}"><b>${esc(m.me?"вы":(m.by&&L.names[m.by])||"гость")}</b> ${esc(m.text)}</div>`).join("")||`<div class="hint">Тишина.</div>`;
+  const log=M=>M.map(m=>`<div class="lvmsg${m.me?" me":""}"><b>${esc(m.me?"вы":(m.by&&L.names[m.by])||"гость")}</b>${m.by&&MOD.staff.has(m.by)?` <span class="lvstaff" title="команда сайта">команда</span>`:""} ${esc(m.text)}${!m.me&&m.id?`<span class="lvmod">${MOD.iam&&m.by&&!MOD.staff.has(m.by)?`<button type="button" data-lvhide="${esc(m.id)}">скрыть</button><button type="button" data-lvblk="${esc(m.by)}" data-lvid="${esc(m.id)}">блок на 7 дней</button>`:MOD.iam?`<button type="button" data-lvhide="${esc(m.id)}">скрыть</button>`:L.uid&&m.by?`<button type="button" data-lvrep="${esc(m.id)}">пожаловаться</button>`:""}</span>`:""}</div>`).join("")||`<div class="hint">Тишина.</div>`;
+  if(!box._lvmod){box._lvmod=1;box.addEventListener("click",async ev=>{const b=ev.target.closest("[data-lvhide],[data-lvblk],[data-lvrep]");if(!b)return;const note=t=>{const s=box.querySelector("#lvM");if(s)s.textContent=t};b.disabled=true;
+    try{if(b.dataset.lvhide){await L.room.emit("hallchat",{mod:"hide",id:b.dataset.lvhide});note("Сообщение скрыто у всех.")}
+      else if(b.dataset.lvblk){await window.Backend.admin.block(b.dataset.lvblk,7,"чат музея");await L.room.emit("hallchat",{mod:"block",uid:b.dataset.lvblk});note("Посетитель заблокирован на 7 дней.")}
+      else if(b.dataset.lvrep){const m=L.msgs.find(x=>x.id===b.dataset.lvrep);if(m){await window.Backend.admin.report("chat",m.by,m.text,"");note("Жалоба отправлена автору сайта. Спасибо.")}}}
+    catch(e){b.disabled=false;note(e&&e.code==="no_schema"?"Модерация ещё не включена на сервере.":"Не получилось.")}})}
   draw();const off=on(draw);const t=setInterval(draw,1500);return ()=>{off();clearInterval(t)}}
 (function(){const s=document.createElement("style");s.textContent=`
 .whobox{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:13px;color:var(--muted);align-self:center}
-.whodot{width:9px;height:9px;border-radius:50%}.whonm{color:var(--ink)}.whon{font-family:var(--f-mono);font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:0 6px}
+.whodot{width:9px;height:9px;border-radius:50%}
+.lvstaff{font-family:var(--f-mono);font-size:10px;border:1px solid var(--stamp);color:var(--stamp);border-radius:3px;padding:0 4px}.lvmod{margin-left:6px;display:inline-flex;gap:4px}.lvmod button{border:0;background:none;color:var(--muted);font:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer;padding:0}.lvmod button:hover{color:var(--stamp)}.whonm{color:var(--ink)}.whon{font-family:var(--f-mono);font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:0 6px}
 .whoin{display:inline-flex;align-items:center;border:1px solid #E03A1E;color:#E03A1E;border-radius:999px;padding:3px 11px;font-size:13px;text-decoration:none}
 .whoin:hover,.whoin:focus-visible{background:#E03A1E;color:#fff;outline:none}.whoin:focus-visible{outline:2px solid var(--stamp,#E03A1E);outline-offset:2px}
 .livepanel{border:1px solid var(--line);background:var(--sheet);padding:10px 14px;margin-top:12px}

@@ -157,7 +157,7 @@ function open(opt){opt=opt||{};if(cur)return;css();const prevFocus=document.acti
     stage.classList.remove("ob-anim");stage.innerHTML=S[s.sc];void stage.offsetWidth;stage.classList.add("ob-anim");
     $(".ob-k").textContent=s.k;$("#obH").textContent=s.h;$(".ob-txt p").textContent=s.p;$(".ob-n").textContent=(i+1)+" / "+SL.length;
     $("[data-a=prev]").disabled=i===0;const nx=$("[data-a=next]"),end=$("[data-end]");
-    if(s.end){nx.hidden=true;end.innerHTML=endBtns()}else{nx.hidden=false;end.innerHTML=""}
+    if(s.end){nx.hidden=true;end.innerHTML=endBtns();try{if(window.Backend&&Backend.track)Backend.track("onboard","done")}catch(e){}}else{nx.hidden=false;end.innerHTML=""}
     if(!auto&&playing)setPlay(false);else sched(DUR)}
   function endBtns(){const inn=window.Backend&&!window.Backend.guest;return `<span style="display:inline-flex;gap:8px;flex-wrap:wrap"><button type="button" class="ob-b gh" data-a="walk">Погулять по музею</button><button type="button" class="ob-b st" data-a="build">${inn?"Собрать своё пространство":"Войти и собрать"}</button></span>`}
   function close(how){clearTimeout(tm);document.removeEventListener("keydown",kd,true);ov.remove();cur=null;mark();
@@ -177,6 +177,7 @@ function open(opt){opt=opt||{};if(cur)return;css();const prevFocus=document.acti
     else if(/^(Key[A-Z]|Digit\d)$/.test(ev.code))ev.stopPropagation()};
   document.addEventListener("keydown",kd,true);
   box.classList.toggle("playing",playing);$("[data-a=play]").textContent=playing?"❚❚ пауза":"▶ смотреть подряд";
+  try{if(window.Backend&&Backend.track)Backend.track("onboard","open")}catch(e){}
   go(0,true);setTimeout(()=>{const n=$("[data-a=next]");if(n)n.focus({preventScroll:true})},30)}
 
 let uidNow=null;

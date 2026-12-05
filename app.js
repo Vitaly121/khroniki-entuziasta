@@ -67,7 +67,7 @@ function remountMuseum(){const m=document.getElementById("mus");if(!m||!m.queryS
 /* пространства посетителей и редакторы — отдельный файл, грузится только при подключённом сервере */
 let spacesP=null;
 function loadSpaces(){if(!(window.Backend&&Backend.spaces))return Promise.resolve(null);
-  if(!spacesP)spacesP=new Promise(res=>{if(window.Spaces)return res(window.Spaces);const sc=document.createElement("script");sc.src="spaces.js?v=24";sc.onload=()=>res(window.Spaces||null);sc.onerror=()=>res(null);document.head.appendChild(sc)});return spacesP}
+  if(!spacesP)spacesP=new Promise(res=>{if(window.Spaces)return res(window.Spaces);const sc=document.createElement("script");sc.src="spaces.js?v=25";sc.onload=()=>res(window.Spaces||null);sc.onerror=()=>res(null);document.head.appendChild(sc)});return spacesP}
 const withSpaces=fn=>{loadSpaces().then(S=>{if(S)try{fn(S)}catch(e){}})};
 
 /* ---------- хранение у читателя ---------- */
@@ -1236,7 +1236,7 @@ function lightbox(src,caption,opener){
 window.__lightbox=function(src,caption,opener){if(typeof src==="string"&&src)lightbox(src,String(caption||""),opener||null);return LBX};
 let musTab="",catHall="all",catQ="",catN=60;
 function showObj(id){
-  const o=OBJBY[id];if(!o)return;const e=BY[o.n];
+  const o=OBJBY[id];if(!o)return;try{if(window.Backend&&Backend.track)Backend.track("obj",id)}catch(e){}const e=BY[o.n];
   const ov=document.createElement("div");ov.className="overlay";
   ov.innerHTML=`<div class="card"><div class="phw"><img class="ph" alt="${esc(o.name)}" src="${imgOf(o.id)||objThumb(o)}"><button type="button" class="phx" aria-label="${esc("Открыть изображение на весь экран: "+o.name)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>на весь экран</button></div><div class="head"><span>${esc(o.id==="cards"?"ЕХ-0303":"ЕХ-П"+o.id.slice(1).padStart(4,"0"))}</span><button class="x" type="button">закрыть ✕</button></div>
    <dl><dt>Предмет</dt><dd>${esc(o.name)}</dd><dt>Зал</dt><dd>${esc(hallName(o.h))}</dd><dt>Из записи</dt><dd>${lab(o.n)} · ${esc(e?e.t:"")}</dd><dt>Подпись</dt><dd>${esc(o.ret)}</dd><dt>Источник</dt><dd>${esc(o.src||(e?(CARRIER[e.v]||CARRIER.viktor)[1]:""))}</dd></dl>
@@ -1367,7 +1367,9 @@ function setHash(h){if(_routing)return;const cur=(location.hash||"").slice(1);if
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-lb]");if(b&&typeof lightbox==="function"){e.preventDefault();lightbox(b.dataset.lb,b.dataset.alt||"",b)}});
 const VIEWS=["feed","voices","map","msgs","media","museum","floor","tally","posts","club","meaning","search","home"];
 function route(h){_routing=true;try{
+  try{if(window.Backend&&Backend.track)Backend.track("view",String(h||"home").split(/[:\/]/)[0].slice(0,40))}catch(e){}
   if(!h||h==="home")showHome();
+  else if(h==="admin"||/^admin\//.test(h)){if(window.AdminShop)AdminShop.route(h);else showHome()}
   else if(/^(floor[-:]|invite:)/.test(h)&&window.Floors)Floors.go(h);
   else if(/^e\d+$/.test(h))openUnit(+h.slice(1));
   else if(/^o:/.test(h))showObj(decodeURIComponent(h.slice(2)));

@@ -1439,50 +1439,70 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
         const g=pedestal(o,s.x,s.z);g.userData.auto={x:s.x,z:s.z,r:0};g.userData.late=true;LATE.placed.push(o.id)})}
     const LATE={placed:[],miss:[]};
     /* ---- расстановка в 3D: «изменить расстановку» — владелец пространства в своей комнате, автор сайта в залах книги ---- */
-    const ARR={can:false,open:false,hi:-1,sel:null,el:null,btn:null,busy:false};
+    const ARR={can:false,open:false,hi:-1,sel:null,el:null,btn:null,busy:false,undo:[],pick:false};
     const arrOk=hi=>{const h=HALLZ[hi];if(!h)return false;if(h.Q)return !!h.Q.s.canEdit&&!!WSAVE;if(WORLD)return false;return ARR.can&&!!opt.placeBook&&(hi<NH||hi===IB||hi===IB2)};
     function arrItems(hi){const h=HALLZ[hi];if(h.Q){const Q=h.Q;return Q.objs.filter(Wo=>!Wo.o._p).map(Wo=>({id:Wo.o.id,name:Wo.o.name,kind:Wo.o.place&&Wo.o.place.kind==="ped"?"ped":"wall",manual:!!(Wo.pl&&Wo.pl.manual),Wo}))}
       return (byHall[h.k]||[]).map(o=>{const g=BOOKPED[o.id];return {id:o.id,name:o.name,kind:"ped",manual:!!(g&&g.userData.manual),shown:!!g,builtin:BUILTIN[o.id]===h.k,miss:LATE.miss.indexOf(o.id)>=0,o}})}
     function arrDraw(msg){if(!ARR.el)return;const it=arrItems(ARR.hi),sel=it.find(x=>x.id===ARR.sel);
       ARR.el.querySelector(".mz-arrt").textContent="Изменить расстановку · "+TN(HALLZ[ARR.hi].k);
       ARR.el.querySelector(".mz-arrl").innerHTML=it.length?it.map(x=>`<button type="button" data-id="${x.id}" aria-pressed="${x.id===ARR.sel}">${String(x.name).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}<small>${x.builtin?"встроенный экспонат зала — стоит на своём месте":(x.kind==="ped"?"на постаменте":"на стене")+" · "+(x.manual?"место выбрано":x.Wo?"автоматически":x.shown?"автоматически":x.miss?"не выставлен: в зале нет свободного места — поставьте вручную":"не выставлен")}</small></button>`).join(""):`<p>Предметов нет.</p>`;
-      ARR.el.querySelectorAll("[data-a]").forEach(b=>{const a=b.dataset.a;b.disabled=ARR.busy||!sel||!!sel.builtin||(a==="rot"&&sel.kind!=="ped")||(a==="rot"&&!sel.Wo&&!sel.shown)||(a==="auto"&&!sel.manual)});
+      ARR.el.querySelectorAll("[data-a]").forEach(b=>{const a=b.dataset.a;b.disabled=a==="undo"?(ARR.busy||!ARR.undo.length):(ARR.busy||!sel||!!sel.builtin||((a==="rot"||a==="r+"||a==="r-")&&sel.kind!=="ped")||(a==="rot"&&!sel.Wo&&!sel.shown)||(a==="auto"&&!sel.manual));if(a==="pick")b.setAttribute("aria-pressed",String(!!ARR.pick))});
       if(msg!=null)ARR.el.querySelector(".mz-arrs").textContent=msg;
       ARR.el.querySelectorAll(".mz-arrl [data-id]").forEach(b=>b.onclick=()=>{ARR.sel=b.dataset.id;arrDraw("");try{canvas.focus({preventScroll:true})}catch(e){}})}
     function arrOpen(v){ARR.open=v;if(ARR.btn)ARR.btn.setAttribute("aria-expanded",String(v));if(!v){if(ARR.el){ARR.el.remove();ARR.el=null}return}
       ARR.hi=lastHall;if(!ARR.el){const el=document.createElement("div");el.className="mz-arrp";el.setAttribute("role","group");el.setAttribute("aria-label","Изменить расстановку");
         el.innerHTML=`<div class="mz-arrh"><b class="mz-arrt"></b><button type="button" class="mz-arrx" aria-label="Закрыть расстановку">✕</button></div><p class="mz-arrhint">${HALLZ[lastHall]&&HALLZ[lastHall].Q?"Выберите предмет, подойдите к месту и нажмите «поставить здесь»: картина встанет на ближайшую стену на высоте глаз, постамент — на шаг впереди вас.":"Выберите предмет, подойдите к месту и нажмите «поставить здесь»: постамент встанет на шаг впереди вас, лицом к вам."}</p>
-          <div class="mz-arrl"></div><div class="mz-arra"><button type="button" data-a="here">поставить здесь</button><button type="button" data-a="rot">повернуть</button><button type="button" data-a="auto">вернуть на автоматическое место</button></div>${!WORLD&&opt.hallEdit?'<div class="mz-arra"><button type="button" data-hs>оформление залов</button></div>':""}<p class="mz-arrs" role="status" aria-live="polite"></p>`;
+          <div class="mz-arrl"></div><div class="mz-arra"><button type="button" data-a="here">поставить здесь</button><button type="button" data-a="pick">указать мышью</button><button type="button" data-a="auto">вернуть на автоматическое место</button></div>
+          <div class="mz-arra mz-arrn" aria-label="Точная расстановка"><button type="button" data-a="nl" title="влево на 25 см">←</button><button type="button" data-a="nf" title="вперёд на 25 см (картина — выше)">↑</button><button type="button" data-a="nb" title="назад на 25 см (картина — ниже)">↓</button><button type="button" data-a="nr" title="вправо на 25 см">→</button><button type="button" data-a="r-" title="повернуть на 15° влево">↺ 15°</button><button type="button" data-a="r+" title="повернуть на 15° вправо">↻ 15°</button><button type="button" data-a="rot">90°</button><button type="button" data-a="undo" title="Ctrl+Z">отменить</button></div>
+          <p class="mz-arrhint" style="margin-top:6px">Стрелки двигают выбранное по направлению взгляда; у картины ↑↓ меняют высоту. С клавиатуры: Shift + стрелки, [ и ] — поворот, Ctrl+Z — отмена.</p>${!WORLD&&opt.hallEdit?'<div class="mz-arra"><button type="button" data-hs>оформление залов</button></div>':""}<p class="mz-arrs" role="status" aria-live="polite"></p>`;
         el.querySelector(".mz-arrx").onclick=()=>arrOpen(false);{const hb_=el.querySelector("[data-hs]");if(hb_)hb_.onclick=()=>{if(locked())document.exitPointerLock();pause();const h_=HALLZ[ARR.hi],st_=el.querySelector(".mz-arrs");/* этап 14: индикатор и ошибка загрузки редактора */Promise.resolve(opt.hallEdit.open(h_.Q?"a:"+h_.Q.s.id:h_.k,hb_,(t,e)=>{if(st_){st_.textContent=t||"";st_.classList.toggle("err",!!e)}})).catch(()=>{})}}el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>arrAct(b.dataset.a));
         el.addEventListener("pointerdown",ev=>ev.stopPropagation());hud.appendChild(el);ARR.el=el}
       if(HALLZ[ARR.hi].Q){const s=HALLZ[ARR.hi].space;arrDraw(isHallRow(s)?"Зал автора сайта: изменения видны всем сразу.":"Статус пространства: "+(W_ST[s.status]||s.status)+". После изменений его снова проверяет автор сайта.")}else arrDraw("")}
     function arrSync(hi){if(!ARR.btn)return;const ok=arrOk(hi);ARR.btn.hidden=!ok;if(ARR.open&&(!ok||hi!==ARR.hi)){if(ok){ARR.hi=hi;ARR.sel=null;arrDraw("")}else arrOpen(false)}}
-    async function arrAct(a){if(ARR.busy)return;const hi=ARR.hi,it=arrItems(hi).find(x=>x.id===ARR.sel);if(!it)return;const say=t=>arrDraw(t);
+    async function arrAct(a,at,forced,noUndo){if(ARR.busy)return;if(a==="pick"){ARR.pick=!ARR.pick;arrDraw(ARR.pick?"Нажмите на пол в том месте, куда поставить предмет. Esc — отмена.":"");return}
+      if(a==="undo"){const u=ARR.undo.pop();if(!u){arrDraw("Отменять нечего.");return}ARR.sel=u.id;if(u.hi!==ARR.hi){arrDraw("Последнее действие было в другом зале — перейдите туда.");ARR.undo.push(u);return}return arrAct("set",null,{v:u.prev},true)}
+      const hi=ARR.hi,it=arrItems(hi).find(x=>x.id===ARR.sel);if(!it)return;const say=t=>arrDraw(t);
+      /* этап 25: точная расстановка — сдвиг на 25 см (по взгляду), поворот на 15°, высота картины, отмена */
+      if(/^(n[fblr]|r[+-])$/.test(a)){const yaw=C.yaw!=null?C.yaw:P.yaw,ffx=-Math.sin(yaw),ffz=-Math.cos(yaw),dir=a==="nf"?[ffx,ffz]:a==="nb"?[-ffx,-ffz]:a==="nr"?[-ffz,ffx]:a==="nl"?[ffz,-ffx]:[0,0];
+        if(HALLZ[hi].Q){const Q=HALLZ[hi].Q,Wo=it.Wo,o=Wo.o,w=+Q.r.w,d=+Q.r.d,cur=o.place&&(isFinite(o.place.x)||o.place.wall)?o.place:(Wo.pl||{});
+          if(it.kind==="ped"){if(!isFinite(cur.x)){say("Сначала поставьте предмет.");return}const c=Math.round(Math.cos(Q.F.rot)),s_=Math.round(Math.sin(Q.F.rot)),ld=[dir[0]*c-dir[1]*s_,dir[0]*s_+dir[1]*c];
+            const cl=(v,m)=>Math.max(-m,Math.min(m,v)),q4=v=>Math.round(v*4)/4;let x=cl(q4(cur.x+ld[0]*.25),w/2-.8),z=cl(q4(cur.z+ld[1]*.25),d/2-.8),r=cur.r||0;
+            if(a==="r+")r=(r+15)%360;if(a==="r-")r=(r+345)%360;
+            if(a[0]==="n"&&((z>d/2-1.9&&Math.abs(x)<1.25)||Q.objs.some(W2=>W2!==Wo&&W2.pl&&W2.pl.kind==="ped"&&Math.hypot(W2.pl.x-x,W2.pl.z-z)<1.2))){say("Дальше нельзя: рядом дверь или другой постамент.");return}
+            forced={v:{kind:"ped",x:+x.toFixed(2),z:+z.toFixed(2),r}}}
+          else{if(!cur.wall){say("Сначала поставьте картину на стену.");return}if(a[0]==="r"){say("Картину не поворачивают — двигайте её вдоль стены и по высоте.");return}
+            const L=cur.wall==="n"||cur.wall==="s"?w:d;let u=+cur.u||0,y=isFinite(+cur.y)?+cur.y:1.5;if(a==="nl")u-=.25;if(a==="nr")u+=.25;if(a==="nf")y+=.1;if(a==="nb")y-=.1;
+            u=Math.max(-L/2+.5,Math.min(L/2-.5,u));y=Math.max(.9,Math.min(2.4,y));forced={v:{kind:"wall",wall:cur.wall,u:+u.toFixed(2),y:+y.toFixed(2)}}}}
+        else{const g=BOOKPED[it.id];if(!g){say("Сначала поставьте предмет.");return}const q4=v=>Math.round(v*4)/4;let x=g.position.x,z=g.position.z,r=g.userData.r||0;
+          if(a[0]==="n"){x=q4(x+dir[0]*.25);z=q4(z+dir[1]*.25)}if(a==="r+")r=(r+15)%360;if(a==="r-")r=(r+345)%360;forced={v:{h:HALLZ[hi].k,x:+x.toFixed(2),z:+z.toFixed(2),r},check:a[0]==="n"}}}
       const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
-      if(HALLZ[hi].Q){const Q=HALLZ[hi].Q,Wo=it.Wo,o=Wo.o,r=Q.r,w=+r.w,d=+r.d;let place;
-        if(a==="auto")place={kind:it.kind};
+      if(HALLZ[hi].Q){const Q=HALLZ[hi].Q,Wo=it.Wo,o=Wo.o,r=Q.r,w=+r.w,d=+r.d;let place;const prevPl=o.place?JSON.parse(JSON.stringify(o.place)):{kind:it.kind};
+        if(forced)place=forced.v||{kind:it.kind};
+        else if(a==="auto")place={kind:it.kind};
         else if(a==="rot"){const p=o.place||{};if(!isFinite(p.x)){const c=Wo.pl;place={kind:"ped",x:c.x,z:c.z,r:((c.r||0)+90)%360}}else place={kind:"ped",x:p.x,z:p.z,r:((p.r||0)+90)%360}}
-        else{const [lx,lz]=wLocal(Q,P.x,P.z);if(Math.abs(lx)>w/2+.05||Math.abs(lz)>d/2+.05){say("Сначала войдите в комнату.");return}
+        else{const [lx,lz]=at?wLocal(Q,at.x,at.z):wLocal(Q,P.x,P.z);if(Math.abs(lx)>w/2+.05||Math.abs(lz)>d/2+.05){say(at?"Это место за пределами комнаты.":"Сначала войдите в комнату.");return}
           if(it.kind==="wall"){const dist={n:lz+d/2,s:d/2-lz,e:w/2-lx,w:lx+w/2};const k=Object.keys(dist).sort((p,q)=>dist[p]-dist[q])[0],L=k==="n"||k==="s"?w:d;
             let u=k==="n"?lx:k==="e"?lz:k==="s"?-lx:-lz;u=Math.max(-L/2+.5,Math.min(L/2-.5,u));const DW_=Q.dw||W_DW;if(k==="s"&&Math.abs(u)<DW_/2+.55)u=(u<0?-1:1)*(DW_/2+.55);place={kind:"wall",wall:k,u:+u.toFixed(2),y:1.5}}
           else{const c=Math.round(Math.cos(Q.F.rot)),s_=Math.round(Math.sin(Q.F.rot)),lf=[fx*c-fz*s_,fx*s_+fz*c];
-            const cl=(v,m)=>Math.max(-m,Math.min(m,v)),snap=v=>Math.round(v*2)/2;let x=cl(snap(lx+lf[0]*1.1),w/2-.8),z=cl(snap(lz+lf[1]*1.1),d/2-.8);
+            const cl=(v,m)=>Math.max(-m,Math.min(m,v)),snap=v=>Math.round(v*2)/2;let x=cl(snap(lx+(at?0:lf[0]*1.1)),w/2-.8),z=cl(snap(lz+(at?0:lf[1]*1.1)),d/2-.8);
             const bad=(x,z)=>(z>d/2-1.9&&Math.abs(x)<1.25)||Q.objs.some(W2=>W2!==Wo&&W2.pl&&W2.pl.kind==="ped"&&Math.hypot(W2.pl.x-x,W2.pl.z-z)<1.4);
             if(bad(x,z)){let f=null;for(let rr=.5;rr<4&&!f;rr+=.5)for(let k=0;k<16&&!f;k++){const nx=cl(snap(x+Math.cos(k/16*Math.PI*2)*rr),w/2-.8),nz=cl(snap(z+Math.sin(k/16*Math.PI*2)*rr),d/2-.8);if(!bad(nx,nz))f=[nx,nz]}
               if(!f){say("Здесь не поместится: рядом дверь или другие постаменты.");return}x=f[0];z=f[1]}
             const th=Math.atan2(lx-x,lz-z);place={kind:"ped",x,z,r:((Math.round(-th*180/Math.PI/15)*15)%360+360)%360}}}
-        ARR.busy=true;say("Сохраняем…");try{const res=await WSAVE(Q.s,o,place);if(stopped)return;o.place=res&&res.obj&&res.obj.place||place;if(res&&res.status)Q.s.status=res.status;
+        ARR.busy=true;say("Сохраняем…");try{const res=await WSAVE(Q.s,o,place);if(stopped)return;if(!noUndo){ARR.undo.push({hi,id:it.id,prev:prevPl});if(ARR.undo.length>30)ARR.undo.shift()}o.place=res&&res.obj&&res.obj.place||place;if(res&&res.status)Q.s.status=res.status;
           const L=wLayoutObjs(Q);Q.objs.forEach(W2=>wApply(Q,W2,L.get(W2.o.id)));if(Q.on)Q.objs.forEach(W2=>{W2.grp.visible=true;if(!W2.pt)wObjOn(Q,W2)});if(Q.plate.tex){wPlateOff(Q)}
           ARR.busy=false;say(isHallRow(Q.s)?"Сохранено.":"Сохранено. Статус пространства: "+(W_ST[Q.s.status]||Q.s.status||"—")+".")}
         catch(e){ARR.busy=false;say((WMSG&&WMSG(e))||"Не получилось сохранить.")}return}
       /* залы книги: место — в координатах музея (obj_edits.data.pos) */
-      const h=HALLZ[hi],o=it.o;let g=BOOKPED[o.id],pos=null;
-      if(a==="auto")pos=null;
+      const h=HALLZ[hi],o=it.o;let g=BOOKPED[o.id],pos=null;const prevPos=g&&g.userData.manual?{h:h.k,x:+g.position.x.toFixed(2),z:+g.position.z.toFixed(2),r:g.userData.r||0}:null;
+      const fits=(x,z)=>hallAt(z,x)===hi&&[[-.45,-.45],[.45,-.45],[-.45,.45],[.45,.45]].every(([p,q])=>inWalk(x+p,z+q))&&!blockers.some(b=>b!==(g&&g.userData.blk)&&b[0]<1e5&&!(b[5]>2.3)&&x>b[0]-.5&&x<b[1]+.5&&z>b[2]-.5&&z<b[3]+.5);
+      if(forced){pos=forced.v||null;if(pos&&forced.check&&!fits(pos.x,pos.z)){say("Дальше нельзя: стена или другой предмет.");return}}
+      else if(a==="auto")pos=null;
       else if(a==="rot"){if(!g)return;pos={h:h.k,x:+g.position.x.toFixed(2),z:+g.position.z.toFixed(2),r:((g.userData.r||0)+90)%360}}
-      else{const x=Math.round((P.x+fx*1.2)*4)/4,z=Math.round((P.z+fz*1.2)*4)/4;const own=g&&g.userData.blk;
+      else{const x=Math.round((at?at.x:P.x+fx*1.2)*4)/4,z=Math.round((at?at.z:P.z+fz*1.2)*4)/4;const own=g&&g.userData.blk;
         if(hallAt(z,x)!==hi||![[-.45,-.45],[.45,-.45],[-.45,.45],[.45,.45]].every(([p,q])=>inWalk(x+p,z+q))||blockers.some(b=>b!==own&&b[0]<1e5&&!(b[5]>2.3)&&x>b[0]-.5&&x<b[1]+.5&&z>b[2]-.5&&z<b[3]+.5)){say("Здесь не поместится: отойдите от стен и других предметов.");return}
         const th=Math.atan2(P.x-x,P.z-z);pos={h:h.k,x,z,r:((Math.round(-th*180/Math.PI/15)*15)%360+360)%360}}
-      ARR.busy=true;say("Сохраняем…");try{await opt.placeBook.save(o.id,pos);if(stopped)return;
+      ARR.busy=true;say("Сохраняем…");try{await opt.placeBook.save(o.id,pos);if(stopped)return;if(!noUndo){ARR.undo.push({hi,id:it.id,prev:prevPos});if(ARR.undo.length>30)ARR.undo.shift()}
         if(pos){if(!g){g=pedestal(o,pos.x,pos.z);updSeen()}pedMove(g,pos.x,pos.z,pos.r);g.userData.manual=true}
         else if(g){g.userData.manual=false;const au=g.userData.auto;if(au)pedMove(g,au.x,au.z,au.r||0)}
         ARR.busy=false;say(pos?"Сохранено: место предмета в зале.":"Место сброшено: предмет стоит на автоматическом месте"+(g&&!g.userData.auto?" (после перезагрузки — если оно у него есть)":"")+".")}
@@ -1905,6 +1925,12 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
       /* этап 23: E при открытой карточке вещи закрывает её */
       if(ev.code==="KeyE"&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!cust.isOpen){const ov=document.querySelector(".overlay"),t=ev.target;
         if(ov&&!document.querySelector(".lbx,.loupe")&&!(t&&t.closest&&t.closest("input,textarea,select,[contenteditable]"))){ev.preventDefault();const x=ov.querySelector("button.x");if(x)x.click();else ov.remove();try{canvas.focus({preventScroll:true})}catch(e){}return}}
+      /* этап 25: клавиши точной расстановки, пока открыта панель «расстановка» */
+      if(ARR.open&&!typing(ev.target)&&!cust.isOpen){const k=ev.code;
+        if((ev.ctrlKey||ev.metaKey)&&k==="KeyZ"){ev.preventDefault();arrAct("undo");return}
+        if(ARR.sel&&ev.shiftKey&&/^Arrow/.test(k)){ev.preventDefault();arrAct({ArrowUp:"nf",ArrowDown:"nb",ArrowLeft:"nl",ArrowRight:"nr"}[k]);return}
+        if(ARR.sel&&(k==="BracketLeft"||k==="BracketRight")){ev.preventDefault();arrAct(k==="BracketLeft"?"r-":"r+");return}
+        if(k==="Escape"&&ARR.pick){ev.preventDefault();ARR.pick=false;arrDraw("");return}}
       if(cust.isOpen||typing(ev.target)||ev.ctrlKey||ev.metaKey||ev.altKey)return;const c=ev.code;snd.gesture();
       /* бег: Shift по фактическому состоянию (нажатие могло пройти мимо окна) и двойное нажатие «вперёд» */
       if(c!=="ShiftLeft"&&c!=="ShiftRight"){if(!ev.shiftKey)keys.ShiftLeft=keys.ShiftRight=false;else if(!keys.ShiftLeft&&!keys.ShiftRight)keys.ShiftLeft=true}
@@ -1946,6 +1972,7 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
       look(dx,dy,.0042)});
     on(canvas,"pointerup",ev=>{if(!drag||drag.id!==ev.pointerId)return;const was=moved,type=drag.type;drag=null;if(was>6)return;if(INS.on){insClose();return}
       const rc=canvas.getBoundingClientRect(),nx=((ev.clientX-rc.left)/rc.width)*2-1,ny=-((ev.clientY-rc.top)/rc.height)*2+1;
+      if(ARR.pick&&ARR.open){mv.set(nx,ny);ray.setFromCamera(mv,cam);const fh0=ray.intersectObjects(floors,false)[0];ARR.pick=false;if(fh0){arrAct("here",{x:fh0.point.x,z:fh0.point.z})}else arrDraw("Не попали в пол — попробуйте ещё раз.");return}
       const o=pickAt(nx,ny);if(o){activate(o);return}
       if(LB&&libOpen(libPick(nx,ny)))return;
       if(type==="mouse"&&!coarse.matches&&requestLock())return;
@@ -3382,7 +3409,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       /* шаги по фазе походки: каждый полупериод — шаг (бег — чаще и громче) */
       {const ss_=Math.sin(me.userData.fig.ph)>=0;if(V.ground&&sp>.6){if(ss_!==frame._ss)snd.step(sp>WALK+.6,V.gy>.05?"furn":HALLZ[hi].floor)}frame._ss=ss_}
       {const gy=groundAt(P.x,P.z,P.y,0);me.userData.fig.blob.position.y=gy+.013-P.y;me.userData.fig.blob.scale.setScalar(Math.max(.5,1-(P.y-gy)*.6))}
-      if(hi!==lastHall){lastHall=hi;const hz=HALLZ[hi];whereEl.textContent=TN(hz.k);whereSm.textContent=WORLD?(hz.world==="r"?(isHallRow(hz.space)?"ЗАЛ АВТОРА":"ПРОСТРАНСТВО ПОСЕТИТЕЛЯ"):"ЭТАЖ "+wLab(WF.floor)):hz.abr?"ЗАЛ АВТОРА":hz.branch?"БОКОВАЯ ВЕТКА":hz.side?"БОКОВОЙ ЗАЛ":`ЗАЛ ${hi+1} ИЗ ${NH}`;
+      if(hi!==lastHall){lastHall=hi;const hz=HALLZ[hi];try{if(window.Backend&&Backend.track&&hz)Backend.track("hall",String(hz.space&&hz.space.title||hz.k||"").slice(0,80))}catch(e){}whereEl.textContent=TN(hz.k);whereSm.textContent=WORLD?(hz.world==="r"?(isHallRow(hz.space)?"ЗАЛ АВТОРА":"ПРОСТРАНСТВО ПОСЕТИТЕЛЯ"):"ЭТАЖ "+wLab(WF.floor)):hz.abr?"ЗАЛ АВТОРА":hz.branch?"БОКОВАЯ ВЕТКА":hz.side?"БОКОВОЙ ЗАЛ":`ЗАЛ ${hi+1} ИЗ ${NH}`;
         bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.h===hi)));updFound();showTitle(hi);mapDirty=true}
       /* этап 13: из ветки зала автора видны её зал и соседи — дальние слои не отключаются */
       const ab_=!!HALLZ[hi].abr;if(BOOK&&(hi>=IB&&!ab_)!==farOff){farOff=hi>=IB&&!ab_;if(farOff)cam.layers.disable(FAR);else cam.layers.enable(FAR)}

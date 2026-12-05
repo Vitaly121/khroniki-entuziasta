@@ -21,6 +21,7 @@ const cardsHall=()=>A().HALL_KEYS.map(k=>[k,A().hallName(k)]);
 /* ---------- стили ---------- */
 function css(){if(document.getElementById("spCss"))return;const s=document.createElement("style");s.id="spCss";s.textContent=`
 .spsec{margin-top:32px}
+.sprules{border-left:3px solid var(--stamp);padding:6px 12px;margin:12px 0;font-size:14px}.sprules ul{margin:4px 0 0;padding-left:18px}.spsel{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin-right:6px}.spquick .spb{font-size:12.5px}
 .sptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
 .spb{min-height:44px;min-width:44px;padding:9px 16px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:6px;font:inherit;font-size:14px;cursor:pointer;line-height:1.2;text-align:center}
 .spb.gh{background:var(--sheet);color:var(--ink)}
@@ -152,10 +153,10 @@ async function startNew(k,msgEl,btn){const m=await me();if(!m.id){window.Backend
 function floorHook(k){const host=document.querySelector(`[data-floorview="${k}"]`);if(host)floorSection(k,host)}
 async function museumHook(view){css();floorSection("-1",view);const m=await me();if(!m.owner||!view.isConnected)return;const head=view.querySelector(".page-head");if(!head||view.querySelector("#spOwnerBar"))return;
   const bar=document.createElement("div");bar.id="spOwnerBar";bar.className="sptools";bar.setAttribute("role","group");bar.setAttribute("aria-label","Для автора сайта");
-  bar.innerHTML=`<button type="button" class="spb" id="spObjAdd">Добавить предмет</button><button type="button" class="spb gh" id="spObjAll">Все предметы</button><button type="button" class="spb gh" id="spRev2">Заявки на пространства</button><button type="button" class="spb gh" id="spHall">Оформление залов</button><button type="button" class="spb gh" id="spHallAdd">Добавить зал</button><span class="spmsg" id="spHallM" role="alert"></span>`;
+  bar.innerHTML=`<button type="button" class="spb" id="spAdm">Мастерская</button><button type="button" class="spb gh" id="spObjAdd">Добавить предмет</button><button type="button" class="spb gh" id="spObjAll">Все предметы</button><button type="button" class="spb gh" id="spRev2">Заявки на пространства</button><button type="button" class="spb gh" id="spHall">Оформление залов</button><button type="button" class="spb gh" id="spHallAdd">Добавить зал</button><span class="spmsg" id="spHallM" role="alert"></span>`;
   /* этап 14: редактор грузится лениво — на кнопке индикатор, при ошибке — сообщение рядом */
   const hsGo=k=>ev=>{const a=A();if(a&&a.openHallUi)a.openHallUi(k,ev.currentTarget,(t,e)=>setMsg(bar.querySelector("#spHallM"),t,e))};
-  head.after(bar);bar.querySelector("#spHall").onclick=hsGo(undefined);bar.querySelector("#spHallAdd").onclick=hsGo("new");bar.querySelector("#spObjAdd").onclick=()=>objEditor(null);bar.querySelector("#spObjAll").onclick=()=>nav("objs-all");bar.querySelector("#spRev2").onclick=()=>nav("spaces-review");
+  head.after(bar);bar.querySelector("#spHall").onclick=hsGo(undefined);bar.querySelector("#spHallAdd").onclick=hsGo("new");bar.querySelector("#spObjAdd").onclick=()=>objEditor(null);bar.querySelector("#spAdm").onclick=()=>{try{history.pushState(null,"","#admin")}catch(e){}if(window.AdminShop)AdminShop.route("admin")};bar.querySelector("#spObjAll").onclick=()=>nav("objs-all");bar.querySelector("#spRev2").onclick=()=>nav("spaces-review");
   const n=await pendingCount(true);const b=bar.querySelector("#spRev2");if(b)b.textContent="Заявки на пространства · "+n}
 async function clubHook(){const v=document.querySelector("[data-clubview=club]");if(!v||!B())return;css();const host=A().view;if(host.querySelector("#spClub"))return;
   const m=await me();if(!document.querySelector("[data-clubview=club]"))return;const sec=document.createElement("section");sec.className="pblock spsec";sec.id="spClub";
@@ -338,25 +339,44 @@ async function preview(id){const v=page("museum",`<div id="spBody"><p class="sph
 let revTab="pending";
 async function pageReview(){const v=page("club",`<div class="page-head"><div class="eyebrow">Для автора сайта</div><h2>Заявки на пространства</h2><div class="sub">Одобренное сразу видят все. Если автор пространства что-то изменит, оно снова придёт сюда.</div></div><div id="spBody"><p class="sphint">Загружаем…</p></div>`);
   const body=v.querySelector("#spBody");const m=await me();
-  if(!m.owner){body.innerHTML=`<p class="spmsg err" role="alert">Этот раздел — только для автора сайта.</p>`;return}
+  if(!m.owner&&!m.curator){body.innerHTML=`<p class="spmsg err" role="alert">Этот раздел — только для автора сайта и кураторов.</p>`;return}
   let all;try{all=await B().review()}catch(e){body.innerHTML=`<p class="spmsg err" role="alert">${esc(msg(e))}</p>`;return}
   if(!body.isConnected)return;pendN=all.filter(s=>s.status==="pending").length;
   const tabs=[["pending","На проверке"],["approved","Опубликованы"],["hidden","Скрыты"]];const L=all.filter(s=>s.status===revTab);
   const full=await Promise.all(L.map(s=>B().get(s.id).catch(()=>null)));
   if(!body.isConnected)return;
   body.innerHTML=`<div class="sptools" role="group" aria-label="Списки">${tabs.map(([k,t])=>`<button type="button" class="spb ${revTab===k?"":"gh"}" data-tab="${k}" aria-pressed="${revTab===k}">${t} · ${all.filter(s=>s.status===k).length}</button>`).join("")}<span class="spmsg" id="spRm" role="status"></span></div>
-   ${full.filter(Boolean).map(s=>reviewArticle(s)).join("")||`<p class="sphint">Здесь пусто.</p>`}`;
+   ${revTab==="pending"&&L.length>1?`<div class="sptools"><button type="button" class="spb gh" id="spSelAll">Отметить все</button><button type="button" class="spb" id="spBulk" disabled>Одобрить отмеченные</button></div>`:""}
+   ${full.filter(Boolean).map(s=>reviewArticle(s,m)).join("")||`<p class="sphint">Здесь пусто.</p>`}`;
+  /* этап 25: одобрить несколько сразу */
+  {const bk=body.querySelector("#spBulk"),sa=body.querySelector("#spSelAll");const sel=()=>[...body.querySelectorAll("[data-sel]:checked")].map(x=>x.dataset.sel);
+    const upd=()=>{if(bk){bk.disabled=!sel().length;bk.textContent="Одобрить отмеченные"+(sel().length?" · "+sel().length:"")}};body.querySelectorAll("[data-sel]").forEach(x=>x.onchange=upd);
+    if(sa)sa.onclick=()=>{body.querySelectorAll("[data-sel]").forEach(x=>x.checked=true);upd()};
+    if(bk)bk.onclick=async()=>{const ids=sel();if(!ids.length)return;if(bk.dataset.armed!=="1"){bk.dataset.armed="1";bk.textContent="Одобрить "+ids.length+"? Нажмите ещё раз";return}bk.disabled=true;let ok=0;
+      for(const id of ids){try{await B().approve(id);ok++}catch(e){}}dropCache();await pageReview();setMsg(document.querySelector("#spRm"),"Одобрено: "+ok+" из "+ids.length)}}
   body.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{revTab=b.dataset.tab;pageReview()});
   full.filter(Boolean).forEach(s=>{const art=body.querySelector(`[data-rev="${s.id}"]`);const el=art.querySelector(".fold");el.innerHTML=foldHTML(s.room,Math.min(520,el.clientWidth||320));
     const done=async(p,t)=>{art.querySelectorAll("button").forEach(b=>b.disabled=true);try{await p;dropCache();await pageReview();setMsg(document.querySelector("#spRm"),t)}catch(e){art.querySelectorAll("button").forEach(b=>b.disabled=false);setMsg(art.querySelector(".spmsg"),msg(e),true)}};
     const q=k=>art.querySelector(`[data-a=${k}]`);
     if(q("ok"))q("ok").onclick=()=>done(B().approve(s.id),"Одобрено: «"+s.title+"» видят все.");
     if(q("hide"))q("hide").onclick=()=>done(B().hide(s.id),"Скрыто: «"+s.title+"».");
-    q("edit").onclick=()=>nav("space-edit-"+s.id);
-    q("del").onclick=()=>{if(!confirmTwice(q("del"),"Удалить навсегда? Нажмите ещё раз"))return;done(B().remove(s.id),"Удалено.")};
+    if(q("edit"))q("edit").onclick=()=>nav("space-edit-"+s.id);
+    if(q("del"))q("del").onclick=()=>{if(!confirmTwice(q("del"),"Удалить навсегда? Нажмите ещё раз"))return;done(B().remove(s.id),"Удалено.")};
     q("ret").onclick=()=>{const w=art.querySelector(".retw");w.hidden=!w.hidden;if(!w.hidden)w.querySelector("textarea").focus()};
+    art.querySelectorAll("[data-qr]").forEach(b=>b.onclick=()=>{const ta=art.querySelector(".retw textarea"),t=REMARKS[+b.dataset.qr];ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+t;ta.value=ta.value.slice(0,300);ta.focus()});
     art.querySelector(".retw").onsubmit=ev=>{ev.preventDefault();const t=ev.target.note.value.trim();if(!t){setMsg(art.querySelector(".spmsg"),"Напишите замечание.",true);return}done(B().returnWithNote(s.id,t),"Возвращено автору с замечанием.")}})}
-function reviewArticle(s){const r=s.room,imgs=[];const add=(k,l)=>{const x=k==="floor"?r.floor:k==="ceil"?r.ceil:r.walls[k];if(x&&x.img)imgs.push([B().url(x.img),l+" · "+(x.fit==="stretch"?"растянуть как фото":"повторять как обои")])};
+/* этап 25: подсказки проверяющему по правилам сайта. Города ищутся по основам слов; разрешённые названия (по решению автора) не считаются */
+const CITY=["москв", "петербург", "питер[аеу]?(?![а-яё])", "ленинград", "лиссабон", "порту(?![а-яё])", "берлин", "мюнхен", "гамбург", "франкфурт", "кёльн", "кельн", "дюссельдорф", "лейпциг", "дрезден", "штутгарт", "париж", "лондон", "рим(?:а|е|у|ом)?(?![а-яё])", "милан(?![а-яё])", "венеци", "флоренци", "мадрид", "барселон", "севиль", "праг(?:а|е|и|у|ой)(?![а-яё])", "варшав", "будапешт", "амстердам", "брюссел", "цюрих", "женев", "стокгольм", "осло(?![а-яё])", "хельсинк", "копенгаген", "рейкьявик", "дублин", "эдинбург", "афин(?:ы|ах|ам)?(?![а-яё])", "стамбул", "анкар", "тбилиси", "ереван", "баку(?![а-яё])", "минск", "киев", "харьков", "одесс", "львов", "рига(?![а-яё])", "риге(?![а-яё])", "таллин", "вильнюс", "алмат", "астан", "ташкент", "бишкек", "душанбе", "казан[ьи](?![а-яё])", "екатеринбург", "новосибирск", "нижн[иеяйм]+ новгород", "самар[аеуы](?![а-яё])", "ростов", "краснодар", "сочи(?![а-яё])", "воронеж", "перм[ьи](?![а-яё])", "уф[аеуы](?![а-яё])", "челябинск", "омск", "томск", "красноярск", "иркутск", "владивосток", "хабаровск", "калининград", "мурманск", "архангельск", "ярославл", "тул[аеуы](?![а-яё])", "твер[ьиюя](?![а-яё])", "рязан", "смоленск", "псков", "великий новгород", "волгоград", "саратов", "пенз[аеуы](?![а-яё])", "ульяновск", "тюмен", "сургут", "якутск", "магадан", "нью-йорк", "нью йорк", "вашингтон", "бостон", "чикаго", "лос-андж", "сан-франц", "майами", "торонто", "монреал", "ванкувер", "мехико", "буэнос", "рио-де", "сан-паулу", "токио", "киото", "осак", "пекин", "шанха", "гонконг", "сеул", "сингапур", "бангкок", "мумба", "дуба[йе]", "тель-авив", "иерусалим", "каир", "сидне", "мельбурн", "мадейр", "фуншал", "синтр", "кашкайш", "коимбр"];
+const CITY_OK=/маршала захарова|headliner/gi;
+const CITY_RE=new RegExp("(^|[^а-яёa-z])("+CITY.join("|")+")","i");
+const KIDS_RE=/(^|[^а-яё])(реб[её]н|дет(?:и|ей|ям|ьми|ях|ск)|сын(?:а|е|у|ом|ов|овья|овей)?(?![а-яё])|доч[ькеи]|внук|внучк|школьник|малыш|младен)/i;
+const REMARKS=["Уберите, пожалуйста, фотографии с детьми — в музее их не публикуем.","Уберите название реального города из названия или описания.","Загружайте только свои фотографии или те, что вы вправе публиковать.","Уберите лица и личные данные других людей.","Добавьте к предметам пару строк описания: что это и почему здесь."];
+function ruleHints(s){const txt=[s.title,s.descr].concat(s.objects.map(o=>o.name+" "+(o.descr||""))).join("\n").replace(CITY_OK," ");const out=[];
+  const c=CITY_RE.exec(txt);if(c)out.push("Похоже на название реального города: «"+c[2]+"…». Правило сайта — без реальных городов.");
+  const k=KIDS_RE.exec(txt);if(k)out.push("В тексте упоминаются дети («"+k[2]+"…»). Проверьте фотографии: снимки с детьми в музей не берём.");
+  const imgs=s.objects.filter(o=>o.img).length;if(imgs)out.push("Изображений у предметов: "+imgs+". Лица и детей проверяет только человек — посмотрите каждое.");
+  return out}
+function reviewArticle(s,staff){const r=s.room,imgs=[];const add=(k,l)=>{const x=k==="floor"?r.floor:k==="ceil"?r.ceil:r.walls[k];if(x&&x.img)imgs.push([B().url(x.img),l+" · "+(x.fit==="stretch"?"растянуть как фото":"повторять как обои")])};
   add("all","Все стены");if(r.walls.mode==="each")WALLS.forEach(([k,l])=>add(k,l));add("floor","Пол");add("ceil","Потолок");
   const col=k=>{const x=k==="floor"?r.floor:k==="ceil"?r.ceil:r.walls.all;return `<span style="display:inline-block;width:14px;height:14px;border:1px solid var(--line);vertical-align:middle;background:${esc(x.color)}"></span> ${esc(x.color)}`};
   return `<article class="spart" data-rev="${esc(s.id)}"><span class="spmeta">${esc(flName(s.floor))} · ${statusChip(s.status)} · автор: ${esc(s.author)} · изменено ${esc(new Date(s.updated_at).toLocaleString("ru-RU"))}</span>
@@ -367,8 +387,9 @@ function reviewArticle(s){const r=s.room,imgs=[];const add=(k,l)=>{const x=k==="
    ${imgs.length?`<div class="spimgs">${imgs.map(([u,l])=>`<figure><img src="${esc(u)}" alt="${esc(l)}" loading="lazy"><figcaption>${esc(l)}</figcaption></figure>`).join("")}</div>`:`<p class="sphint">Изображений комнаты нет — только цвета.</p>`}
    <b>Предметы · ${s.objects.length}</b>
    ${s.objects.length?`<div class="spimgs">${s.objects.map((o,i)=>`<figure>${o.img?`<img src="${esc(B().url(o.img))}" alt="${esc(o.name)}" loading="lazy">`:""}<figcaption><b style="color:var(--ink)">${i+1}. ${esc(o.name)}</b> · ${o.place.kind==="ped"?"на постаменте":"на стене"}${o.img?"":" · без изображения"}<br>${esc(o.descr)}</figcaption></figure>`).join("")}</div>`:`<p class="sphint">Предметов нет.</p>`}
-   <div class="sptools">${s.status!=="approved"?`<button type="button" class="spb" data-a="ok">Одобрить</button>`:""}<button type="button" class="spb gh" data-a="ret">Вернуть с замечанием</button>${s.status!=="hidden"?`<button type="button" class="spb gh" data-a="hide">Скрыть</button>`:""}<button type="button" class="spb gh" data-a="edit">Изменить</button><button type="button" class="spb warn" data-a="del">Удалить</button></div>
-   <form class="sped retw" hidden><label class="f">Замечание автору пространства (до 300 знаков)<textarea name="note" maxlength="300" style="min-height:80px">${esc(s.note)}</textarea></label><div class="sptools"><button type="submit" class="spb">Отправить замечание</button></div></form>
+   ${(()=>{const h=ruleHints(s);return `<div class="sprules"><b>Проверка по правилам</b>${h.length?`<ul>${h.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="sphint" style="margin:4px 0 0">Явных нарушений в тексте не нашлось.</p>`}<p class="sphint" style="margin:6px 0 0">Всегда: свои фото · без детей · без чужих лиц и личных данных · без названий реальных городов.</p></div>`})()}
+   <div class="sptools">${s.status==="pending"?`<label class="spsel"><input type="checkbox" data-sel="${esc(s.id)}"> отметить</label>`:""}${s.status!=="approved"?`<button type="button" class="spb" data-a="ok">Одобрить</button>`:""}<button type="button" class="spb gh" data-a="ret">Вернуть с замечанием</button>${s.status!=="hidden"?`<button type="button" class="spb gh" data-a="hide">Скрыть</button>`:""}${staff&&staff.owner?`<button type="button" class="spb gh" data-a="edit">Изменить</button><button type="button" class="spb warn" data-a="del">Удалить</button>`:""}</div>
+   <form class="sped retw" hidden><label class="f">Замечание автору пространства (до 300 знаков)<textarea name="note" maxlength="300" style="min-height:80px">${esc(s.note)}</textarea></label><div class="sptools spquick">${REMARKS.map((t,i)=>`<button type="button" class="spb gh sm" data-qr="${i}">${esc(t.split(/[,—.]/)[0])}</button>`).join("")}</div><div class="sptools"><button type="submit" class="spb">Отправить замечание</button></div></form>
    <span class="spmsg" role="alert"></span></article>`}
 
 /* ---------- предметы книги (только автор сайта) ---------- */

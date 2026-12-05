@@ -103,7 +103,7 @@ function login(){css();if(document.querySelector(".be-ov"))return;let mode="in";
       const b=f.querySelector(".go");b.disabled=true;try{const sb=await client();
         if(mode==="up"){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm}}});if(error)throw error;
           if(!data.session){msg.style.color="var(--ink)";msg.textContent="Мы отправили письмо со ссылкой. Откройте её и вернитесь сюда.";b.disabled=false;return}
-          await sb.from("profiles").upsert({id:data.user.id,name:nm.slice(0,32)});try{localStorage.setItem("cv2_onb_new","1")}catch(e){}}
+          await sb.from("profiles").upsert({id:data.user.id,name:nm.slice(0,32)});try{localStorage.setItem("cv2_onb_new","1")}catch(e){}try{track("signup","")}catch(e){}}
         else{const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;
           const nm2=data.user.user_metadata&&data.user.user_metadata.name;if(nm2)await sb.from("profiles").upsert({id:data.user.id,name:String(nm2).slice(0,32)})}
         location.reload()}catch(e){b.disabled=false;const m=String(e&&e.message||"");
@@ -147,7 +147,12 @@ const spRand=()=>{const a=new Uint8Array(9);(crypto.getRandomValues?crypto.getRa
 const spPathOk=p=>typeof p==="string"&&p.length<=300&&/^(book|[0-9a-f-]{36})\/[A-Za-z0-9_-]{4,80}\.(webp|jpg|png)$/.test(p);
 function spUrl(p){return spPathOk(p)?C.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/public/spaces/"+p:""}
 let spMeP=null;
-function spMe(){if(!spMeP)spMeP=(async()=>{const id=await uid().catch(()=>null);let owner=false;if(id){try{owner=await user.isOwner()}catch(e){}}return {id,owner}})();return spMeP}
+/* этап 25: роль куратора (schema5.sql) и режим «смотреть как посетитель» (sessionStorage cv2_asguest): владелец видит сайт без своих кнопок */
+const asGuest=()=>{try{return sessionStorage.getItem("cv2_asguest")==="1"}catch(e){return false}};
+let spRealP=null;
+function spReal(){if(!spRealP)spRealP=(async()=>{const id=await uid().catch(()=>null);let owner=false,curator=false;if(id){try{owner=await user.isOwner()}catch(e){}
+    if(!owner)try{const sb=await client();const {data,error}=await sb.from("curators").select("id").eq("id",id).maybeSingle();curator=!error&&!!data}catch(e){}}return {id,owner,curator}})();return spRealP}
+function spMe(){if(!spMeP)spMeP=spReal().then(r=>asGuest()?{id:r.id,owner:false,curator:false,guestView:r.owner||r.curator}:r);return spMeP}
 async function spNeedMe(){const me=await spMe();if(!me.id)throw spFail("login");return me}
 
 /* изображение: проверка, уменьшение до 1600 px по длинной стороне, WebP (или JPEG) не больше ~600 КБ, без метаданных */
@@ -228,12 +233,12 @@ const spaces={
     if("title" in patch){row.title=String(patch.title||"").trim().slice(0,60);if(!row.title)throw spFail("invalid")}
     if("descr" in patch)row.descr=String(patch.descr||"").slice(0,600);
     if("room" in patch)row.room=spRoom(patch.room);
-    if(!me.owner&&("status" in patch&&patch.status!=="pending"||"note" in patch))throw spFail("not_permitted");
-    if(me.owner){if("status" in patch&&["pending","approved","hidden"].indexOf(patch.status)>=0)row.status=patch.status;if("note" in patch)row.note=String(patch.note||"").slice(0,300)}
+    if(!me.owner&&!me.curator&&("status" in patch&&patch.status!=="pending"||"note" in patch))throw spFail("not_permitted");
+    if(me.owner||me.curator){if("status" in patch&&["pending","approved","hidden"].indexOf(patch.status)>=0)row.status=patch.status;if("note" in patch)row.note=String(patch.note||"").slice(0,300)}
     if(!Object.keys(row).length)throw spFail("invalid");const sb=await client();await spCols();
     const d=await spRun(sb.from("spaces").update(row).eq("id",String(id)).select(SP_COLS));if(!d||!d.length)throw spFail("not_permitted");return d[0]},
   async remove(id){await spNeedMe();const s=await spaces.get(id);if(!s.canEdit)throw spFail("not_permitted");const sb=await client();
-    const files=spRoomImgs(s.room).concat(s.objects.map(o=>o.img),haImgs(s.hall));
+    const files=s.kind==="hall"?[]:spRoomImgs(s.room).concat(s.objects.map(o=>o.img),haImgs(s.hall));
     const d=await spRun(sb.from("spaces").delete().eq("id",s.id).select("id"));if(!d||!d.length)throw spFail("not_permitted");
     let f={requested:0,removed:0};try{f=await spRemoveFiles(files)}catch(e){f.error=e.code}return {id:s.id,files:f}},
   async addObject(space,o){await spNeedMe();o=o||{};const sb=await client();
@@ -271,9 +276,9 @@ const spaces={
     const s=await spRun(sb.from("spaces").select("id,status").eq("id",o.space).limit(1));return {obj:Object.assign({},o,{place:spPlace(o.place)}),status:s&&s[0]?s[0].status:""}},
   uploadImage:spUpload,removeImages:spRemoveFiles,prepareImage:spPrepare,
   /* модерация: база пускает только админов, интерфейс лишь отражает */
-  async review(status){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");const sb=await client();
+  async review(status){const me=await spNeedMe();if(!me.owner&&!me.curator)throw spFail("not_permitted");const sb=await client();
     await spCols();let q=sb.from("spaces").select(SP_COLS);if(status)q=q.eq("status",status);return (await spDecorate(await spRun(q.order("updated_at",{ascending:false}).limit(500)))).filter(r=>!spIsHall(r))},
-  async pendingCount(){const me=await spMe();if(!me.owner)return 0;const sb=await client();const d=await spRun(sb.from("spaces").select("id").eq("status","pending").limit(500));return (d||[]).length},
+  async pendingCount(){const me=await spMe();if(!me.owner&&!me.curator)return 0;const sb=await client();const d=await spRun(sb.from("spaces").select("id").eq("status","pending").limit(500));return (d||[]).length},
   approve(id){return spaces.update(id,{status:"approved",note:""})},
   hide(id,note){return spaces.update(id,note==null?{status:"hidden"}:{status:"hidden",note})},
   returnWithNote(id,note){return spaces.update(id,{status:"pending",note:String(note||"").slice(0,300)})}
@@ -317,7 +322,7 @@ const halls={
     if(!Object.keys(row).length)throw spFail("invalid");const sb=await client();
     const d=await spRun(sb.from("spaces").update(row).eq("id",String(id)).select(SP_COLS));if(!d||!d.length)throw spFail("not_permitted");haP=null;
     const n=(await spDecorate(d))[0];const keep=new Set(spRoomImgs(n.room).concat(haImgs(n.hall),cur.objects.map(o=>o.img)));
-    const old=spRoomImgs(cur.room).concat(haImgs(cur.hall)).filter(p=>!keep.has(p));if(old.length)spRemoveFiles(old).catch(()=>{});return n},
+    void keep;return n},
   /* удалить зал: строка, предметы и все картинки (стены, картины, предметы) */
   async remove(id){await haNeedAdmin();const s=await spaces.get(id);if(!spIsHall(s))throw spFail("not_permitted");const r=await spaces.remove(id);haP=null;return r},
   uploadImage(file,opts){opts=opts||{};return haNeedAdmin().then(()=>spUpload(file,{onProgress:opts.onProgress,lim:{maxSide:HA_LIM.maxSide,targetBytes:HA_LIM.targetBytes}}))},
@@ -380,12 +385,10 @@ const hallStyles={
     const ex=await spRun(sb.from("hall_styles").select("id,data").eq("id",id).limit(1));
     const d=await spRun(ex&&ex.length?sb.from("hall_styles").update({data:nd}).eq("id",id).select("id,data"):sb.from("hall_styles").insert({id,data:nd}).select("id,data"));
     if(!d||!d.length)throw spFail("not_permitted");hsP=null;
-    const keep=new Set(hsImgs(nd)),old=ex&&ex[0]?hsImgs(ex[0].data).filter(p=>!keep.has(p)):[];if(old.length)spRemoveFiles(old).catch(()=>{});
-    return {id,data:hsNorm(d[0].data,id)}},
+        return {id,data:hsNorm(d[0].data,id)}},
   async remove(id){await hsNeedAdmin();id=String(id);const sb=await client();const ex=await spRun(sb.from("hall_styles").select("id,data").eq("id",id).limit(1));
     const d=await spRun(sb.from("hall_styles").delete().eq("id",id).select("id"));hsP=null;
-    if(ex&&ex[0]&&d&&d.length){const old=hsImgs(ex[0].data);if(old.length)spRemoveFiles(old).catch(()=>{})}
-    if(ex&&ex.length&&!(d&&d.length))throw spFail("not_permitted");return {id,removed:(d||[]).length}},
+        if(ex&&ex.length&&!(d&&d.length))throw spFail("not_permitted");return {id,removed:(d||[]).length}},
   /* картинка для зала: проверка, уменьшение до 2048 px, WebP/JPEG ≤ ~1,2 МБ, папка halls/<зал>/ */
   async uploadImage(file,hall,opts){opts=opts||{};await hsNeedAdmin();hall=String(hall);if(HS_IDS.indexOf(hall)<0)throw spFail("invalid");const onP=opts.onProgress;
     const prep=await spPrepare(file,onP,{maxSide:HS_LIM.maxSide,targetBytes:HS_LIM.targetBytes});
@@ -394,10 +397,73 @@ const hallStyles={
     if(onP)onP({stage:"done",p:1});return {path,url:hsUrl(path),w:prep.w,h:prep.h,bytes:prep.blob.size,type:prep.type}},
   removeImages(paths){return spRemoveFiles((paths||[]).filter(p=>hsPathOk(p)))}
 };
+/* ---------- этап 25: Мастерская автора (server/schema5.sql). Без schema5 методы отвечают кодом "no_schema" ---------- */
+const noSchema=e=>{const s=String(e&&(e.message||e.code)||"");return /does not exist|schema cache|42P01|42883|PGRST20[02]|Could not find/i.test(s)};
+async function adRun(q){try{return await spRun(q)}catch(e){if(noSchema(e&&e.detail||e))throw spFail("no_schema");throw e}}
+async function adRpc(fn,args){const sb=await client();const {data,error}=await sb.rpc(fn,args||{});if(error){if(noSchema(error))throw spFail("no_schema");throw spMap(error)}return data}
+const VID=(()=>{try{let v=localStorage.getItem("cv2_vid");if(!v||!/^[a-z0-9]{8,24}$/.test(v)){v=spRand().slice(0,16);localStorage.setItem("cv2_vid",v)}return v}catch(e){return "t"+spRand().slice(0,12)}})();
+let trOff=false;const trSeen=new Map();
+/* событие для статистики: анонимно (номер браузера), без текста и без личных данных */
+function track(kind,ref){if(trOff)return;ref=String(ref||"").slice(0,80);const k=kind+"|"+ref,now=Date.now();if(now-(trSeen.get(k)||0)<20000)return;trSeen.set(k,now);
+  client().then(sb=>sb.from("events").insert({kind,ref,vid:VID})).then(r=>{if(r&&r.error&&noSchema(r.error))trOff=true}).catch(()=>{})}
+const HLIB_FOLDERS=["book","halls/kv","halls/pr","halls/id","halls/sv","halls/dv","halls/ot","halls/se","halls/n","halls/kl","halls/kr","halls/hb"];
+const admin={
+  me:spMe,real:spReal,asGuest,setGuest(v){try{if(v)sessionStorage.setItem("cv2_asguest","1");else sessionStorage.removeItem("cv2_asguest")}catch(e){}spMeP=null},
+  async staffIds(){return (await adRpc("staff_ids"))||[]},
+  async staff(){return (await adRpc("list_staff"))||[]},
+  async setCurator(email,on){return adRpc("set_curator",{p_email:String(email||"").trim(),p_on:!!on})},
+  async history(f){f=f||{};const sb=await client();let q=sb.from("edit_history").select("id,tbl,row_id,op,data,by,at").order("at",{ascending:false}).limit(f.limit||200);
+    if(f.tbl)q=q.eq("tbl",f.tbl);if(f.row)q=q.eq("row_id",String(f.row));return (await adRun(q))||[]},
+  /* вернуть строку к состоянию из записи истории (data = как было ДО правки; null — строки тогда не было) */
+  async restore(h){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");const sb=await client();const d=h.data;
+    if(h.tbl==="obj_edits"){if(!d){await spRun(sb.from("obj_edits").delete().eq("id",h.row_id));oeP=null;return "deleted"}return objEdits.save(h.row_id,d.data).then(r=>{oeP=null;return r})}
+    if(h.tbl==="hall_styles"){if(!d){await spRun(sb.from("hall_styles").delete().eq("id",h.row_id));hsP=null;return "deleted"}
+      const ex=await spRun(sb.from("hall_styles").select("id").eq("id",h.row_id).limit(1));await spRun(ex&&ex.length?sb.from("hall_styles").update({data:d.data}).eq("id",h.row_id).select("id"):sb.from("hall_styles").insert({id:h.row_id,data:d.data}).select("id"));hsP=null;return "ok"}
+    if(h.tbl==="spaces"){if(!d){await spRun(sb.from("spaces").delete().eq("id",h.row_id).select("id"));haP=null;return "deleted"}
+      const ex=await spRun(sb.from("spaces").select("id").eq("id",h.row_id).limit(1));const row={floor:d.floor,title:d.title,descr:d.descr,room:d.room,hall:d.hall||{},status:"approved"};
+      await spRun(ex&&ex.length?sb.from("spaces").update(row).eq("id",h.row_id).select("id"):sb.from("spaces").insert(Object.assign({id:h.row_id,kind:"hall"},row)).select("id"));haP=null;return "ok"}
+    if(h.tbl==="space_objects"){if(!d){await spRun(sb.from("space_objects").delete().eq("id",h.row_id).select("id"));haP=null;return "deleted"}
+      const ex=await spRun(sb.from("space_objects").select("id").eq("id",h.row_id).limit(1));const row={name:d.name,descr:d.descr,img:d.img,place:d.place,sort:d.sort};
+      await spRun(ex&&ex.length?sb.from("space_objects").update(row).eq("id",h.row_id).select("id"):sb.from("space_objects").insert(Object.assign({id:h.row_id,space:d.space},row)).select("id"));haP=null;return "ok"}
+    throw spFail("invalid")},
+  async reports(status){const sb=await client();let q=sb.from("reports").select("id,at,by,kind,target,excerpt,reason,status").order("at",{ascending:false}).limit(200);if(status)q=q.eq("status",status);return (await adRun(q))||[]},
+  async setReport(id,status){const sb=await client();return adRun(sb.from("reports").update({status,handled_by:await uid()}).eq("id",id).select("id"))},
+  async report(kind,target,excerpt,reason){await spNeedMe();const sb=await client();return adRun(sb.from("reports").insert({kind,target:String(target||"").slice(0,120),excerpt:String(excerpt||"").slice(0,400),reason:String(reason||"").slice(0,500),by:await uid()}).select("id"))},
+  async blockedIds(){const sb=await client();const d=await adRun(sb.from("blocks").select("user_id,until").limit(1000));const now=Date.now();return (d||[]).filter(b=>!b.until||Date.parse(b.until)>now).map(b=>b.user_id)},
+  async blocks(){const sb=await client();return (await adRun(sb.from("blocks").select("user_id,until,reason,at").order("at",{ascending:false}).limit(500)))||[]},
+  async block(user,days,reason){const sb=await client();const until=days?new Date(Date.now()+days*864e5).toISOString():null;
+    return adRun(sb.from("blocks").upsert({user_id:user,until,reason:String(reason||"").slice(0,300),by:await uid()}).select("user_id"))},
+  async unblock(user){const sb=await client();return adRun(sb.from("blocks").delete().eq("user_id",user).select("user_id"))},
+  async stats(days){return adRpc("stats_summary",{p_days:days||30})},
+  /* библиотека картинок автора: book/, halls/<зал>/ и личная папка владельца (картинки залов автора); used — где используется */
+  async library(){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");const sb=await client();const out=[];
+    for(const f of HLIB_FOLDERS.concat([me.id])){const {data,error}=await sb.storage.from("spaces").list(f,{limit:1000,sortBy:{column:"created_at",order:"desc"}});if(error)continue;
+      (data||[]).filter(x=>x&&x.name&&x.id).forEach(x=>{const path=f+"/"+x.name;out.push({path,url:C.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/public/spaces/"+path,size:x.metadata&&x.metadata.size||0,at:x.created_at||x.updated_at||""})})}
+    const used=new Map();const mark=(p,where)=>{if(typeof p!=="string"||!p)return;const a=used.get(p)||[];a.push(where);used.set(p,a)};
+    const walk=(v,where)=>{if(!v)return;if(typeof v==="string"){if(/^(book|halls|[0-9a-f-]{36})\//.test(v))mark(v,where);return}if(typeof v==="object")Object.values(v).forEach(x=>walk(x,where))};
+    try{const e=await objEdits.load({fresh:true});Object.keys(e).forEach(id=>walk(e[id],"предмет "+id))}catch(e){}
+    try{const s=await hallStyles.load({fresh:true});Object.keys(s).forEach(id=>walk(s[id],"оформление зала "+id))}catch(e){}
+    try{const h=await halls.load({fresh:true});h.forEach(r=>{walk(r.room,"зал «"+r.title+"»");walk(r.hall,"зал «"+r.title+"»");(r.objects||[]).forEach(o=>walk(o.img,"зал «"+r.title+"»"))})}catch(e){}
+    return out.map(x=>Object.assign(x,{used:used.get(x.path)||[]}))},
+  async removeFiles(paths){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");const ps=(paths||[]).filter(p=>typeof p==="string"&&/^(book|halls\/[a-z]{1,3}|[0-9a-f-]{36})\/[A-Za-z0-9_.-]{4,90}$/.test(p));if(!ps.length)return {removed:0};
+    const sb=await client();const d=await spRun(sb.storage.from("spaces").remove(ps));return {removed:Array.isArray(d)?d.length:0}},
+  /* резервная копия: правки предметов, оформление залов, залы автора с предметами — одним JSON */
+  async exportAll(){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");const sb=await client();
+    const [oe,hs,hl]=await Promise.all([spRun(sb.from("obj_edits").select("*").limit(5000)),spRun(sb.from("hall_styles").select("*").limit(100)),halls.load({fresh:true}).catch(()=>[])]);
+    return {kind:"khroniki-backup",version:1,at:new Date().toISOString(),obj_edits:oe||[],hall_styles:hs||[],halls:(hl||[]).map(h=>({id:h.id,floor:h.floor,title:h.title,descr:h.descr,room:h.room,hall:h.hall,objects:(h.objects||[]).map(o=>({id:o.id,name:o.name,descr:o.descr,img:o.img,place:o.place,sort:o.sort}))}))}},
+  /* восстановить из копии правки предметов и оформление залов (залы автора — через «Историю», по одному) */
+  async importEdits(b,opts){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");if(!b||b.kind!=="khroniki-backup")throw spFail("invalid");opts=opts||{};let n=0;
+    for(const r of (b.obj_edits||[]))if(r&&r.id&&r.data){await objEdits.save(r.id,r.data);n++;if(opts.onProgress)opts.onProgress(n)}
+    const sb=await client();for(const r of (b.hall_styles||[]))if(r&&r.id&&r.data){const ex=await spRun(sb.from("hall_styles").select("id").eq("id",r.id).limit(1));await spRun(ex&&ex.length?sb.from("hall_styles").update({data:r.data}).eq("id",r.id).select("id"):sb.from("hall_styles").insert({id:r.id,data:r.data}).select("id"));n++;if(opts.onProgress)opts.onProgress(n)}
+    oeP=null;hsP=null;return {restored:n}},
+  names:ids=>user.profiles(ids),
+  async pending(){return spaces.pendingCount()},
+  track
+};
 const isAdmin=()=>spMe().then(m=>!!m.owner).catch(()=>false);
 /* этап 24: кто вошёл — для показа новичку (onboard.js) */
 const authUser=()=>session().then(s=>s?s.user:null).catch(()=>null);
-window.Backend={login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin,user:authUser};
+window.Backend={login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin,user:authUser,admin,track,isStaff:()=>spMe().then(m=>!!(m.owner||m.curator)).catch(()=>false)};
 /* кнопка «Войти» в шапке и в подсказках открывает окно входа, а не Claude */
 document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest(".whoin");if(a){ev.preventDefault();login()}},true);
 /* «Выйти» в подвале */
