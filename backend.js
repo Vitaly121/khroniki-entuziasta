@@ -103,7 +103,7 @@ function login(){css();if(document.querySelector(".be-ov"))return;let mode="in";
       const b=f.querySelector(".go");b.disabled=true;try{const sb=await client();
         if(mode==="up"){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm}}});if(error)throw error;
           if(!data.session){msg.style.color="var(--ink)";msg.textContent="Мы отправили письмо со ссылкой. Откройте её и вернитесь сюда.";b.disabled=false;return}
-          await sb.from("profiles").upsert({id:data.user.id,name:nm.slice(0,32)})}
+          await sb.from("profiles").upsert({id:data.user.id,name:nm.slice(0,32)});try{localStorage.setItem("cv2_onb_new","1")}catch(e){}}
         else{const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;
           const nm2=data.user.user_metadata&&data.user.user_metadata.name;if(nm2)await sb.from("profiles").upsert({id:data.user.id,name:String(nm2).slice(0,32)})}
         location.reload()}catch(e){b.disabled=false;const m=String(e&&e.message||"");
@@ -395,7 +395,9 @@ const hallStyles={
   removeImages(paths){return spRemoveFiles((paths||[]).filter(p=>hsPathOk(p)))}
 };
 const isAdmin=()=>spMe().then(m=>!!m.owner).catch(()=>false);
-window.Backend={login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin};
+/* этап 24: кто вошёл — для показа новичку (onboard.js) */
+const authUser=()=>session().then(s=>s?s.user:null).catch(()=>null);
+window.Backend={login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin,user:authUser};
 /* кнопка «Войти» в шапке и в подсказках открывает окно входа, а не Claude */
 document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest(".whoin");if(a){ev.preventDefault();login()}},true);
 /* «Выйти» в подвале */

@@ -160,10 +160,10 @@ async function museumHook(view){css();floorSection("-1",view);const m=await me()
 async function clubHook(){const v=document.querySelector("[data-clubview=club]");if(!v||!B())return;css();const host=A().view;if(host.querySelector("#spClub"))return;
   const m=await me();if(!document.querySelector("[data-clubview=club]"))return;const sec=document.createElement("section");sec.className="pblock spsec";sec.id="spClub";
   sec.innerHTML=`<div class="flsec"><h3>Пространства посетителей</h3><span class="hint">Своя комната на этаже 551, 43, 17 или −1: стены, пол, потолок и до 24 предметов. ${esc(RULE)}</span></div>
-   <div class="sptools">${m.id?`<button type="button" class="spb" data-c="mine">Мои пространства</button>`:`<button type="button" class="spb" data-c="login">Войдите, чтобы добавить</button>`}
+   <div class="sptools">${m.id?`<button type="button" class="spb" data-c="mine">Мои пространства</button>`:`<button type="button" class="spb" data-c="login">Войдите, чтобы добавить</button>`}<button type="button" class="spb gh" data-c="how">Как это работает · 1 минута</button>
    ${m.owner?`<button type="button" class="spb gh" data-c="rev">Заявки на пространства · …</button><button type="button" class="spb gh" data-c="objs">Все предметы книги</button>`:""}</div>`;
   const hb=host.querySelector("#hallsBlock");if(hb)hb.before(sec);else host.appendChild(sec);
-  sec.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(c==="login")window.Backend.login();else nav(c==="mine"?"spaces-mine":c==="rev"?"spaces-review":"objs-all")});
+  sec.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(c==="how"){if(window.Onboard)Onboard.open()}else if(c==="login")window.Backend.login();else nav(c==="mine"?"spaces-mine":c==="rev"?"spaces-review":"objs-all")});
   if(m.owner){const n=await pendingCount(true);const b=sec.querySelector("[data-c=rev]");if(b)b.textContent="Заявки на пространства · "+n}}
 
 /* ---------- маршруты ---------- */
@@ -185,9 +185,9 @@ async function pageMine(){const v=page("museum",`<div class="page-head"><div cla
   if(!body.isConnected)return;const L=B().LIMITS.spaces,full=!m.owner&&rows.length>=L;
   body.innerHTML=`<div class="sptools"><label class="sp-sr" for="spNewFl">Этаж нового пространства</label>
     <select id="spNewFl" style="min-height:44px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);color:var(--ink);padding:0 8px">${FL_ORDER.map(k=>`<option value="${k}" ${k==="17"?"selected":""}>${esc(flName(k))}</option>`).join("")}</select>
-    <button type="button" class="spb" id="spAdd" ${full?'aria-disabled="true"':""}>Добавить своё пространство</button><span class="spmeta">${rows.length} из ${m.owner?"∞":L}</span><span class="spmsg" id="spMsg" role="status"></span></div>
+    <button type="button" class="spb" id="spAdd" ${full?'aria-disabled="true"':""}>Добавить своё пространство</button><span class="spmeta">${rows.length} из ${m.owner?"∞":L}</span><button type="button" class="spb gh" id="spHow">Как это работает · 1 минута</button><span class="spmsg" id="spMsg" role="status"></span></div>
    ${rows.length?`<div class="spgrid">${rows.map(s=>spaceCard(s,{status:true,actions:`<button type="button" class="spb" data-sp-edit="${esc(s.id)}" aria-label="${esc("Изменить: "+s.title)}">Изменить</button><button type="button" class="spb gh" data-sp-enter="${esc(s.id)}" aria-label="${esc("Посмотреть: "+s.title)}">Посмотреть</button><button type="button" class="spb warn" data-sp-del="${esc(s.id)}" aria-label="${esc("Удалить: "+s.title)}">Удалить</button>`})).join("")}</div>`:`<p class="sphint">Пока ни одного. Выберите этаж и нажмите «Добавить своё пространство».</p>`}`;
-  wireCards(body);const ms=body.querySelector("#spMsg");
+  wireCards(body);const ms=body.querySelector("#spMsg");{const hw=body.querySelector("#spHow");if(hw)hw.onclick=()=>{if(window.Onboard)Onboard.open()}}
   body.querySelector("#spAdd").onclick=()=>{if(full){setMsg(ms,msg("limit_spaces"),true);return}nav("space-new-"+body.querySelector("#spNewFl").value)};
   body.querySelectorAll("[data-sp-del]").forEach(b=>b.onclick=async()=>{if(!confirmTwice(b,"Удалить навсегда? Нажмите ещё раз"))return;b.disabled=true;
     try{await B().remove(b.dataset.spDel);dropCache();pageMine()}catch(e){b.disabled=false;setMsg(ms,msg(e),true)}})}
