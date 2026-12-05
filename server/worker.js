@@ -14,8 +14,27 @@ export default {
     const cors = { "access-control-allow-origin": allowed.includes(origin) ? origin : allowed[0], "access-control-allow-headers": "authorization, content-type, x-sb-key", "access-control-allow-methods": "POST, OPTIONS", "vary": "origin" };
     const fail = (status, error) => new Response(JSON.stringify({ error }), { status, headers: { ...cors, "content-type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (!env.ANTHROPIC_API_KEY) return fail(503, "no_key");
     const url = new URL(req.url);
+    /* этап 25: уведомления автору в Telegram. Вызывает Supabase (Database → Webhooks) при новой заявке и новой жалобе.
+       Секреты (Settings → Variables and Secrets): TELEGRAM_TOKEN (от @BotFather, тип Secret), TELEGRAM_CHAT (ваш chat id), NOTIFY_SECRET (любая длинная строка, тип Secret).
+       В вебхуке Supabase добавьте заголовок x-notify-secret с тем же значением. */
+    if (req.method === "POST" && url.pathname === "/notify") {
+      if (!env.NOTIFY_SECRET || req.headers.get("x-notify-secret") !== env.NOTIFY_SECRET) return new Response("forbidden", { status: 403 });
+      if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT) return new Response("no telegram", { status: 503 });
+      let p; try { p = await req.json(); } catch (e) { return new Response("json", { status: 400 }); }
+      const r = p.record || {}, o = p.old_record || {}, site = (env.ALLOWED_ORIGIN || "https://vitaly121.github.io").split(",")[0].trim() + "/khroniki-entuziasta/";
+      let text = "";
+      if (p.table === "spaces" && r.kind !== "hall" && r.status === "pending") {
+        const changed = p.type === "INSERT" || o.status !== "pending" || o.title !== r.title || o.descr !== r.descr;
+        if (changed) text = (p.type === "INSERT" ? "Новая заявка" : "Заявка снова на проверке") + ": «" + String(r.title || "").slice(0, 80) + "» (этаж " + r.floor + ")\n" + site + "#admin/review";
+      } else if (p.table === "reports" && p.type === "INSERT") {
+        text = "Новая жалоба (" + r.kind + ")" + (r.reason ? ": «" + String(r.reason).slice(0, 120) + "»" : "") + (r.excerpt ? "\nТекст: «" + String(r.excerpt).slice(0, 160) + "»" : "") + "\n" + site + "#admin/mod";
+      }
+      if (!text) return new Response("skip", { status: 200 });
+      const t = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/sendMessage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT, text, disable_web_page_preview: true }) });
+      return new Response(t.ok ? "sent" : "telegram error", { status: t.ok ? 200 : 502 });
+    }
+    if (!env.ANTHROPIC_API_KEY) return fail(503, "no_key");
     if (req.method !== "POST" || url.pathname !== "/sample") return fail(404, "not found");
     if (origin && !allowed.includes(origin)) return fail(403, "origin");
 
