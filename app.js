@@ -155,9 +155,16 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 const view=$("#view");
 let cleanup=[];
 function clearView(){cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];view.innerHTML="";window.scrollTo(0,0)}
-function setNav(v){document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.view===v?"true":"false"));
-  const t=v===""?"home":(["media","map","tally","search","posts","meaning","museum","reels"].includes(v)?"more":v);document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t?"true":"false"));
-  const s=document.getElementById("msheet");if(s)s.hidden=true}
+/* этап 28: пять разделов вместо десяти; внутри раздела — строка подразделов */
+const NAVG={book:[["feed","Весь год"],["map","Хроника"],["meaning","Смыслы"],["tally","Счёт"]],voices:[["msgs","Переписка"],["posts","Посты"],["reels","Ролики"],["media","Плейлисты"],["voices","Кто говорит"]],
+  museum:[["museum","Залы книги"],["floor:inf","Библиотека"],["floor:mk","Супермаркет"]]};
+const NAVOF={feed:"book",map:"book",meaning:"book",tally:"book",msgs:"voices",posts:"voices",reels:"voices",media:"voices",voices:"voices",museum:"museum",floor:"museum",search:"search",club:"club"};
+function setNav(v){window.__curView=v;const g=NAVOF[v]||"";document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.grp===g&&g?"true":"false"));
+  document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",(v===""?b.dataset.tab==="home":(b.dataset.tab===g||(g==="book"&&b.dataset.tab==="feed")))?"true":"false"));
+  const sn=document.getElementById("subnav");if(!sn)return;const L=NAVG[g];if(!L){sn.hidden=true;sn.innerHTML="";return}
+  let cur=v;if(g==="museum"){const h=location.hash||"";cur=/inf/.test(h)?"floor:inf":/mk/.test(h)?"floor:mk":"museum"}
+  sn.hidden=false;sn.innerHTML=L.map(([k,t])=>`<button type="button" data-sub="${k}" aria-current="${k===cur}">${t}${k==="tally"?'<span class="count" id="tallyCount"></span>':""}</button>`).join("");try{updTally()}catch(e){}}
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-sub]");if(b)go(b.dataset.sub)});
 const group=e=>GROUP_OF[e.v]||"viktor";
 const color=e=>GROUPS[group(e)].color;
 function dateOf(e){const w=e.where||"";let s=w.split(/(?<=[^0-9])\.\s/)[0]||w;const yr=s.match(/^(.*?20\d\d(?:\s?года)?)/);if(yr&&yr[1].length<70)s=yr[1];s=s.replace(/\s*—\s*предложение ИИ.*$/,"").replace(/,?\s*рабочий вариант.*$/,"");return s.length>84?s.slice(0,82)+"…":s}
@@ -186,7 +193,7 @@ function collectNums(root,n){
     el.classList.add("got");
   });save();updTally();
 }
-function updTally(){$("#tallyCount").textContent=tally.length?" "+tally.length:""}
+function updTally(){const el=document.getElementById("tallyCount");if(el)el.textContent=tally.length?" "+tally.length:""}
 
 /* ---------- миниатюры предметов (заглушки до фото) ---------- */
 const IMG=new Set(["cards", "n11", "n13", "n31", "n36", "n41", "n48", "n54", "n55", "n56", "n63", "n69", "n94", "n124", "o0", "o1", "o2", "o3", "o4", "o8", "o10", "o15", "o19", "o20", "o21", "o22", "o39", "o42", "o45", "o46", "o47", "o106", "o129", "o130", "o131", "o132", "o133", "o143", "o194", "o199", "o201", "o214", "o232", "o238", "o239", "o240", "o242", "o244", "o252", "o273", "o279", "o325", "o384", "o395", "o424", "o442", "o449", "o500", "o507", "o542", "o543", "o545", "o560", "o616", "o618", "o731", "o754", "o755", "o776"]);
@@ -442,7 +449,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   w.querySelectorAll("[data-pv]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));w.querySelector(".twpm").textContent="Ваш голос записан в этом браузере. Ответ — в следующих записях."});
 function twCard(p){const A=window.Twins.ACC[p.a],S=window.Twins.SER[p.s];const first=String(p.t).split(/(?<=[.!?])\s/)[0];
   return `<article class="igpost twpost"><div class="ighead"><span class="igava" style="background:${A.col}">${esc(A.name.replace(/[«»]/g,"").slice(0,1))}</span><b>${esc(A.name)}</b><span>${esc(p.d)} · ${esc(S.title)}</span></div>
-   ${p.car&&window.TwAnim?`${p.title?`<p class="twtitle">${esc(p.title)}</p>`:""}${TwAnim.carousel(p,540)}`:`<div class="twsq" style="--tc:${A.col}"><span>${esc(first.length>150?first.slice(0,147)+"…":first)}</span><i>@${esc(A.h)}</i></div>`}
+   ${p.car&&window.TwAnim?`${p.title?`<p class="twtitle">${esc(p.title)}</p>`:""}${TwAnim.carousel(p,540)}`:window.TwAnim?`<canvas class="twcov" width="540" height="540" data-cov="${window.Twins.P.indexOf(p)}" role="img" aria-label="${esc("Иллюстрация к посту: "+first.slice(0,120))}"></canvas>`:`<div class="twsq" style="--tc:${A.col}"><span>${esc(first.length>150?first.slice(0,147)+"…":first)}</span><i>@${esc(A.h)}</i></div>`}
    ${p.tone||p.clk!=null?`<p class="twmeta">${p.tone?`<span class="twtone ${p.tone}">${p.tone==="dark"?"тёмный выпуск":"светлый выпуск"}</span>`:""}${p.clk!=null?`<span class="twclk" title="Часы сингулярности: минут до полуночи"><i style="--a:${(360-p.clk*6)}deg"></i>до полуночи ${p.clk} мин</span>`:""}</p>`:""}
    <p class="ighook">${esc(p.t)}</p>${p.sc?`<dl class="twsc">${["Удивляет","Тревожит","Останется"].map((k,i)=>`<div><dt>${k}</dt><dd aria-label="${p.sc[i]} из 5">${"●".repeat(p.sc[i])}${"○".repeat(5-p.sc[i])}</dd></div>`).join("")}</dl>`:""}${p.v?`<p class="twv">${esc(p.v)}</p>`:""}${p.q?`<p class="twq">Вопрос к вам: ${esc(p.q)}</p>`:""}${p.poll?twPoll(p):""}${p.src&&p.src.length?`<p class="twsrc">Источники: ${p.src.map(esc).join("; ")}</p>`:""}
    ${p.c&&p.c.length?`<ul class="twcom">${p.c.map(([w,t])=>`<li><b>${esc(w)}</b> ${esc(t)}</li>`).join("")}</ul>`:""}
@@ -459,7 +466,7 @@ function showPosts(){clearView();setNav("posts");const TW=window.Twins;
      <div class="seg" role="group" aria-label="Серии">${sers.length>1?`<button type="button" data-ts="" aria-pressed="${!twSer}">Все серии</button>`:""}${sers.map(([k,s])=>`<button type="button" data-ts="${k}" aria-pressed="${twSer===k||sers.length===1}">${esc(s.title)}</button>`).join("")}</div>
      <p class="hint">${esc((sers.find(([k])=>k===twSer)||sers[0])[1].note)}${vis.length<all.length?` · на выбранную дату сайта видно ${vis.length} из ${all.length}`:""}</p>
      <div class="igfeed">${vis.map(twCard).join("")||`<p class="hint">На эту дату сайта постов ещё нет.</p>`}</div>`;
-    if(window.TwAnim){TwAnim.css();TwAnim.wire(body)}
+    if(window.TwAnim){TwAnim.css();TwAnim.wire(body);body.querySelectorAll("canvas[data-cov]").forEach(c=>{const p=TW.P[+c.dataset.cov];if(p)TwAnim.mountCover(c,p)})}
     body.querySelectorAll("[data-ts]").forEach(b=>b.onclick=()=>{twSer=b.dataset.ts;draw()})};
   view.querySelectorAll("[data-tw]").forEach(b=>b.onclick=()=>{twAcc=b.dataset.tw;twSer="";try{sessionStorage.setItem("cv2_twacc",twAcc)}catch(e){}draw()});draw()}
 
@@ -502,7 +509,7 @@ async function reelsInUnit(e){const view_=view;const [all,adm]=await Promise.all
   else view.querySelector(".after").insertAdjacentHTML("afterbegin",html);
   const box=view.querySelector("#unitReels");if(window.Media)Media.wire(box);reelWire(box,list,e.n,()=>reelsInUnit(e))}
 /* страница «Ролики»: всё, что прикреплено к записям, по порядку книги и с учётом даты сайта */
-async function showReels(){clearView();setNav("media");
+async function showReels(){clearView();setNav("reels");
   view.innerHTML=`<div class="page-head"><div class="eyebrow">Повествование роликами</div><h2>Ролики</h2><div class="sub">К концу книги записи всё чаще становятся роликами с комментариями: Viktor говорит меньше, показывают за него. Порядок — по записям; дата сайта прячет то, что ещё не случилось.</div></div><div id="reelsList"><p class="hint">Загружаем…</p></div>`;
   const v_=view;const [all,adm]=await Promise.all([reelLoad(),window.Backend&&Backend.isAdmin?Backend.isAdmin():false]);if(!v_.isConnected)return;
   const SD=window.SiteDate,vis=all.filter(r=>!SD||(r.n!=null?SD.has(r.n):(!r.ym||r.ym<=SD.ym())));const box=view.querySelector("#reelsList");
@@ -510,7 +517,7 @@ async function showReels(){clearView();setNav("media");
   if(window.Media)Media.wire(box);reelWire(box,vis,null,()=>showReels())}
 function openUnit(n){
   const e=BY[n];if(!e)return;
-  clearView();setNav("");seen.add(n);(OBJ_OF[n]||[]).forEach(o=>found.add(o.id));save();
+  clearView();setNav("feed");seen.add(n);(OBJ_OF[n]||[]).forEach(o=>found.add(o.id));save();
   const i=ORDER.indexOf(n),prev=ORDER[i-1],next=ORDER[i+1];
   const medias=window.Media?Media.forText(textOf(e)+" "+e.det+" "+(e.snd||"")):[];
   view.innerHTML=`<div class="unit"><div>
@@ -523,8 +530,24 @@ function openUnit(n){
   render($("#carrier"),e);wireTraces(e);
   if(SAME[n]&&!view.querySelector("[data-same]"))$("#carrier").insertAdjacentHTML("beforeend",`<div class="nbtools"><button class="chip" type="button" data-same="${n}">Тот же день в другом файле →</button></div>`);
   if(window.Media)Media.wire(view);
-  reelsInUnit(e);
+  reelsInUnit(e);onThisDay(e);
 }
+/* этап 28: «В этот день» — всё, что привязано к записи в других разделах: посты, музыка, вещи музея, ролики */
+function onThisDay(e){const n=e.n,TW=window.Twins,vis=p=>!window.SiteDate||SiteDate.has(p.n);
+  const feed=FEED.filter(p=>p.n===n&&!p.hidden),tw=TW?TW.P.filter(p=>p.n===n&&TW.visible(p)):[];
+  const tracks=[];(window.BOOKDATA.playlists||[]).forEach(pl=>(pl.tracks||[]).forEach(t=>{if((t.n||[]).includes(n))tracks.push([pl.who,t])}));
+  const objs=(OBJ_OF[n]||[]).slice(0,12);const reels=view.querySelectorAll(".reel").length;
+  if(!feed.length&&!tw.length&&!tracks.length&&!objs.length&&!reels)return;
+  const first=t=>{const s=String(t).split(/(?<=[.!?])\s/)[0];return s.length>110?s.slice(0,107)+"…":s};
+  const sec=(h,body)=>`<div class="otd-sec"><h4>${h}</h4>${body}</div>`;
+  const html=`<section class="otd" aria-label="В этот день"><div class="eyebrow">В этот день · ${lab(n)}</div><h3>Что ещё случилось вокруг этой записи</h3><div class="otd-grid">
+   ${feed.length||tw.length?sec("Посты",`<ul>${feed.map(p=>`<li><button type="button" class="lnk" data-twgo="feed"><b>Viktor · научпоп</b> ${esc(first(p.hook))}</button></li>`).join("")}${tw.map(p=>{const A=TW.ACC[p.a];return `<li><button type="button" class="lnk" data-twgo="${esc(p.a)}"><b style="color:${A.col}">${esc(A.name)}</b> ${esc(p.title||first(p.t))}</button></li>`}).join("")}</ul>`):""}
+   ${reels?sec("Ролики",`<p>${reels} ${reels===1?"ролик":"ролика"} прямо в записи выше. <button type="button" class="lnk" data-sub="reels">Все ролики →</button></p>`):""}
+   ${tracks.length?sec("Музыка",`<ul>${tracks.slice(0,8).map(([w,t])=>`<li><b>${esc(w)}</b> ${esc(t.a)} — ${esc(t.t)}${t.y?` <span class="hint">${esc(t.y)}</span>`:""}</li>`).join("")}</ul><button type="button" class="lnk" data-sub="media">Плейлисты →</button>`):""}
+   ${objs.length?sec("Вещи в музее",`<ul>${objs.map(o=>`<li><button type="button" class="lnk" data-obj="${esc(o.id)}">${esc(o.name)}</button> <span class="hint">${esc(o.h&&o.h!=="n"?hallName(o.h):"в каталоге")}</span></li>`).join("")}</ul>${(OBJ_OF[n]||[]).length>12?`<p class="hint">и ещё ${(OBJ_OF[n]||[]).length-12}</p>`:""}`):""}
+  </div></section>`;
+  const host=view.querySelector(".unit")||view;host.insertAdjacentHTML("afterend",html);
+  view.querySelectorAll("[data-twgo]").forEach(b=>b.onclick=()=>{twAcc=b.dataset.twgo;twSer="";try{sessionStorage.setItem("cv2_twacc",twAcc)}catch(x){}go("posts")})}
 function showSame(n){
   const a=BY[n],b=BY[SAME[n]];clearView();setNav("");seen.add(a.n);seen.add(b.n);save();
   view.innerHTML=`<div class="page-head"><div class="eyebrow">Одно событие — два файла</div><h2>${esc(a.t)} · ${esc(b.t)}</h2></div>
@@ -541,7 +564,7 @@ function showHome(){
   setHash("");
   /* гость без входа видит книгу, вошедший — клуб «Онлайн» */
   const guest=!(window.claude&&typeof window.claude.use==="function")||(window.Backend&&window.Backend.guest);
-  const tl=document.querySelector('.tabbar [data-tab="home"] span');if(tl)tl.textContent=guest?"Книга":"Онлайн";
+  const tl=document.querySelector('.tabbar [data-tab="home"] span');if(tl)tl.textContent=guest?"Главная":"Онлайн";
   if(window.Floors&&window.__APP&&!guest){Floors.home();return}
   clearView();setNav("");
   /* облака условной карты эмбеддингов: x,y — доля ширины и высоты */
@@ -1466,9 +1489,9 @@ document.addEventListener("keydown",ev=>{if(ev.key==="/"&&!/input|textarea/i.tes
   if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("num")){ev.preventDefault();ev.target.classList.add("got")}});
 $("#brand").onclick=showHome;
 document.getElementById("tabbar").addEventListener("click",ev=>{const b=ev.target.closest("[data-tab]");if(!b)return;const t=b.dataset.tab;
-  if(t==="more"){document.getElementById("msheet").hidden=false;return}if(t==="home")showHome();else go(t)});
-document.getElementById("msheet").addEventListener("click",ev=>{const s=ev.currentTarget,b=ev.target.closest("[data-tab]");if(b&&b.dataset.tab!=="close"){go(b.dataset.tab);return}if(b||ev.target===s)s.hidden=true});
-const em=$("#embedMode");if(window.Media){em.checked=Media.embedOn();em.onchange=()=>{Media.setEmbed(em.checked);const cur=document.querySelector("#nav button[aria-current=true]");if(cur&&cur.dataset.view==="media")showMedia()}}
+  if(t==="home")showHome();else go(t==="voices"?"msgs":t)});
+document.getElementById("msheet")&&document.getElementById("msheet").addEventListener("click",ev=>{const s=ev.currentTarget,b=ev.target.closest("[data-tab]");if(b&&b.dataset.tab!=="close"){go(b.dataset.tab);return}if(b||ev.target===s)s.hidden=true});
+const em=$("#embedMode");if(window.Media){em.checked=Media.embedOn();em.onchange=()=>{Media.setEmbed(em.checked);if(window.__curView==="media")showMedia()}}
 updTally();
 const h=(location.hash||"").slice(1);
 

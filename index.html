@@ -79,6 +79,10 @@ h1,h2,h3{text-wrap:balance;font-weight:400}
 .nav{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto}
 .nav button{background:none;border:0;padding:6px 9px;border-radius:4px;cursor:pointer;font-size:14px;color:var(--muted)}
 .nav button:hover{color:var(--ink)}
+.otd{margin:36px 0 0;padding:22px 0 0;border-top:2px solid var(--ink)}.otd h3{margin:6px 0 14px;font-size:22px}.otd-grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.otd-sec h4{margin:0 0 8px;font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--stamp)}.otd-sec ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.otd-sec li{font-size:14.5px;line-height:1.4}.otd-sec .lnk{text-align:left;font:inherit;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.otd-sec b{font-weight:600}
+.subnav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0 0;margin-bottom:-12px}.subnav::-webkit-scrollbar{display:none}
+.subnav button{flex:0 0 auto;background:none;border:1px solid var(--line-soft,#ddd);padding:5px 12px;border-radius:2px;cursor:pointer;font-size:13.5px;color:var(--muted);min-height:34px}
+.subnav button:hover{color:var(--ink)}.subnav button[aria-current="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .navgrp{font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);align-self:center;margin-right:4px}
 .nav button[aria-current="true"]{color:var(--ink);background:var(--stamp-soft)}
 .nav .count{font-family:var(--f-mono);font-size:11px;margin-left:4px;color:var(--stamp)}
@@ -318,6 +322,7 @@ input[type=search]{font:inherit;border:1px solid var(--line);background:var(--sh
 .twsrc{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);line-height:1.5}.twmeta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 0;font:12px/1.3 var(--f-mono,monospace)}.twtone{padding:2px 8px;border-radius:10px;border:1px solid currentColor}.twtone.dark{color:#B0302A}.twtone.light{color:#3F6B4E}.twclk{display:inline-flex;gap:6px;align-items:center}.twclk i{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;position:relative}.twclk i:after{content:"";position:absolute;left:50%;top:2px;width:1.5px;height:6px;background:currentColor;transform-origin:50% 100%;transform:translateX(-50%) rotate(var(--a))}
 .twsc{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0;font-size:13px}.twsc div{display:flex;gap:6px}.twsc dt{color:var(--muted,#666)}.twsc dd{margin:0;letter-spacing:.1em}.twv{font-style:italic;margin:4px 0}.twq{font-weight:600;margin:8px 0}
 .twpoll{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:10px;border:1px dashed var(--line,#ccc);border-radius:6px}.twpoll b{width:100%;font-size:13.5px}.twpoll button{min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid var(--line,#bbb);background:transparent;font:inherit;font-size:13.5px;cursor:pointer}.twpoll button[aria-pressed=true]{background:var(--ink,#16191D);color:var(--paper,#fff)}.twpm{width:100%;font-size:12.5px;color:var(--muted,#666)}
+.twcov{width:min(100%,420px);height:auto;display:block;border-radius:4px;margin:10px 0}
 .twtitle{font-weight:700;font-size:17px;margin:10px 0 0}
 .twcom{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px}.twcom li{font-size:13.5px;line-height:1.45}.twcom b{font-weight:600;margin-right:4px}.media.vert .frame16{aspect-ratio:9/16}
 .reel{display:grid;gap:10px;margin:0 0 26px;padding:0 0 22px;border-bottom:1px solid var(--line)}.reel .rhead{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em}.reel .rnote{margin:0;font-size:15px;line-height:1.5}
@@ -599,19 +604,15 @@ a{text-decoration-thickness:1px;text-underline-offset:3px}
   <header class="bar">
     <button class="brand" id="brand" type="button">Хроники энтузиаста</button>
     <nav class="nav" id="nav" aria-label="Разделы">
-      <button type="button" data-view="feed">Весь год</button>
-      <button type="button" data-view="map">Хроника</button>
-      <button type="button" data-view="meaning">Смыслы</button>
-      <button type="button" data-view="msgs">Переписка</button>
-      <button type="button" data-view="posts">Посты</button>
-      <button type="button" data-view="media">Плейлисты</button>
-      <button type="button" data-view="museum">Музей</button>
-      <button type="button" data-view="search" aria-label="Поиск">Поиск</button>
-      <button type="button" data-view="tally">Счёт<span class="count" id="tallyCount"></span></button>
+      <button type="button" data-view="feed" data-grp="book">Книга</button>
+      <button type="button" data-view="msgs" data-grp="voices">Голоса</button>
+      <button type="button" data-view="museum" data-grp="museum">Музей</button>
+      <button type="button" data-view="search" data-grp="search">Поиск</button>
       <span class="navsep" aria-hidden="true"></span>
-      <button type="button" data-view="club" class="navclub">Клуб</button>
+      <button type="button" data-view="club" data-grp="club" class="navclub">Клуб</button>
     </nav>
   </header>
+  <nav class="subnav" id="subnav" aria-label="Подразделы" hidden></nav>
   <main id="view"><p class="hint">Загружается база…</p></main>
   <footer class="foot">
     <span>«Хроники энтузиаста» — второй слой романа. Тексты записей — наброски по документу 3 версии 24 (редакция 7, 154 записи). Изображения сгенерированы.</span>
@@ -623,20 +624,13 @@ a{text-decoration-thickness:1px;text-underline-offset:3px}
 
 <nav class="tabbar" id="tabbar" aria-label="Разделы">
   <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2"/><circle cx="17" cy="6" r="1.6"/><circle cx="12" cy="13" r="2.4"/><circle cx="5" cy="18" r="1.5"/><circle cx="18" cy="17" r="2"/><path d="M7.6 8.3 10.4 11.4M13.9 11.6 16 7.3M10 14.3 6.3 17M14.3 14.2 16.3 15.8" stroke-width="1.1"/></svg><span>Онлайн</span></button>
-  <button type="button" data-tab="feed"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg><span>Год</span></button>
-  <button type="button" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="11" cy="18" r="1.6"/></svg><span>Хроника</span></button>
-  <button type="button" data-tab="msgs"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Переписка</span></button>
+  <button type="button" data-tab="feed"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg><span>Книга</span></button>
+  <button type="button" data-tab="voices"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Голоса</span></button>
+  <button type="button" data-tab="museum"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5 10v9M19 10v9M9 10v9M15 10v9M3 20h18"/></svg><span>Музей</span></button>
   <button type="button" data-tab="club"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><circle cx="9" cy="10.5" r=".8"/><circle cx="12" cy="10.5" r=".8"/><circle cx="15" cy="10.5" r=".8"/></svg><span>Клуб</span></button>
-  <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg><span>Ещё</span></button>
+  <button type="button" data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><span>Поиск</span></button>
 </nav>
-<div class="msheet" id="msheet" hidden><div class="msheet-in" role="dialog" aria-label="Ещё разделы"><i class="grab"></i>
-  <button type="button" data-tab="posts"><b>Посты</b><span>ленты Viktor и его двойников: истории в каруселях</span></button>
-  <button type="button" data-tab="meaning"><b>Смыслы</b><span>карта тем: записи, вещи, двойники, музыка вперемешку</span></button>
-  <button type="button" data-tab="museum"><b>Музей</b><span>залы книги и лифт по этажам</span></button>
-  <button type="button" data-tab="media"><b>Плейлисты</b><span>что слушает каждый персонаж</span></button>
-  <button type="button" data-tab="search"><b>Поиск</b><span>записи, переписки, предметы и люди</span></button>
-  <button type="button" data-tab="tally"><b>Счёт</b><span>год Viktor в цифрах</span></button>
-  <button type="button" class="mclose" data-tab="close">Закрыть</button></div></div>
+
 <script src="config.js"></script>
 <script src="backend.js?v=27"></script>
 <script src="data-core.js"></script>
@@ -651,7 +645,7 @@ a{text-decoration-thickness:1px;text-underline-offset:3px}
 })();
 </script>
 <script src="media.js?v=27"></script>
-<script src="museum.js?v=27"></script>
+<script src="museum.js?v=28"></script>
 <script src="bots.js"></script>
 <script src="bots24.js"></script>
 <script src="floors.js?v=27"></script>
@@ -664,11 +658,11 @@ a{text-decoration-thickness:1px;text-underline-offset:3px}
 <script src="data-chron.js"></script>
 <script src="chron.js"></script>
 <script src="live.js?v=25"></script>
-<script src="twanim.js?v=28"></script>
-<script src="twins.js?v=28"></script>
+<script src="twanim.js?v=30"></script>
+<script src="twins.js?v=30"></script>
 <script src="dno.js?v=27"></script>
 <script src="onboard.js?v=26"></script>
 <script src="admin.js?v=27"></script>
-<script src="app.js?v=29"></script>
+<script src="app.js?v=30"></script>
 
 </html>
