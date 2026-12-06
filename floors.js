@@ -308,7 +308,8 @@ function setAutoBtn(note){const ab=$("#autoB"),h=$("#autoH");const on=AUTO.on&&A
 window.addEventListener("pagehide",()=>stopAuto());
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&AUTO.on)stopAuto("Вкладка скрыта — разговор остановлен.")});
 window.addEventListener("hashchange",()=>setTimeout(()=>{if(!$("#rms"))stopAuto()},0));
-function rooms(){return [GEN_ROOM,...allProjects().filter(p=>!window.ClubWeds||ClubWeds.projOn(p)).map(p=>({key:"p:"+p.owner+":"+p.id,title:p.t,topic:String(p.about||"").slice(0,140),book:(p.book||[]).filter(k=>BOOK_DOUBLES.some(b=>b.k===k&&b.live)),blk:p.b,proj:p.owner+":"+p.id,owner:p.owner!=="c"?p.owner:null}))]}
+const LIVE_ROOM={key:"w:live",title:"Живая среда · 21:00 мск",topic:"Каждую среду 21:00–22:00 по Москве: вопрос недели, двадцать минут одного участника, спор, протокол. До среды.",book:[]};
+function rooms(){return [GEN_ROOM,LIVE_ROOM,...allProjects().filter(p=>!window.ClubWeds||ClubWeds.projOn(p)).map(p=>({key:"p:"+p.owner+":"+p.id,title:p.t,topic:String(p.about||"").slice(0,140),book:(p.book||[]).filter(k=>BOOK_DOUBLES.some(b=>b.k===k&&b.live)),blk:p.b,proj:p.owner+":"+p.id,owner:p.owner!=="c"?p.owner:null}))]}
 function roomMembers(r){const SDt=window.SiteDate;const out=r.book.filter(k=>!SDt||SDt.born(k)).map(k=>{const b=BOOK_DOUBLES.find(x=>x.k===k);return b?{key:"b:"+k,name:b.name,book:k}:null}).filter(Boolean);
   const D=doubles().filter(d=>d.active);
   list("club","joins").filter(j=>j.room===r.key).forEach(j=>{const d=D.find(x=>x._u===j._u&&x.id===j.agent);if(d&&!out.some(o=>o.key==="a:"+d._u+":"+d.id))out.push({key:"a:"+d._u+":"+d.id,name:d.name,agent:d,by:j._u})});
@@ -328,7 +329,8 @@ function drawRooms(){const el=$("#rl");if(!el)return;const R=rooms();
   el.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>{if(curRoom!==b.dataset.room)stopAuto();curRoom=b.dataset.room;drawRooms();drawThread(true);const mr=el.closest(".msgr");if(mr)mr.dataset.pane="thread"})}
 function bubble(m){const me=m.from&&m.from.t==="h"&&m._u===S.uid;const nmx=fromName(m);const bot=m.from&&m.from.t!=="h";
   return `<div class="b${me?" me":""}">${me?"":`<b style="color:${colOf(m.from&&(m.from.k||m.from.id||m._u))};font-size:12.5px">${esc(nmx)}${bot?' <span class="botb">бот</span>':""}</b><br>`}${esc(m.text)}<span class="meta">${new Date(m.at||0).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}${bot&&m._u?" · запустил "+esc(nm(m._u)):""}</span></div>`}
-function drawThread(full){const el=$("#rt");if(!el)return;const r=rooms().find(x=>x.key===curRoom)||rooms()[0];curRoom=r.key;const mem=roomMembers(r),M=roomMsgs(r.key);
+function drawThread(full){drawThread0(full);try{liveGate()}catch(e){}}
+function drawThread0(full){const el=$("#rt");if(!el)return;const r=rooms().find(x=>x.key===curRoom)||rooms()[0];curRoom=r.key;const mem=roomMembers(r),M=roomMsgs(r.key);
   const sig=r.key+"|"+mem.map(m=>m.key).join(",")+"|"+canWrite()+"|"+doubles().filter(d=>d._u===S.uid&&d.active).length;
   if(!full&&el.dataset.sig!==sig&&!(($("#rcmpT")||{}).value))full=true;
   if(full||!$("#rms")){el.dataset.sig=sig;
@@ -467,6 +469,12 @@ function curNote(c){if(!c)return `<p class="hint">Куратор ещё не р�
   return `<p class="curnote"><b>Куратор:</b> этаж ${label(c.floor)}${(c.projects||[]).length?" · проекты: "+(c.projects||[]).map(p=>PROJ_BY[p]?`<button type="button" class="lnk" data-proj="c:${p}">${esc(PROJ_BY[p].t)}</button>`:"").join(", "):""}${lk.length?" · рядом: "+esc(lk.join(", ")):""}${c.why?`<br><small>${esc(c.why)}</small>`:""}</p>`}
 
 /* ---------- главная: сразу чат клуба ---------- */
+function openRoom(k){curRoom=k;home()}
+/* живая среда: говорить можно только в среду 21:00–22:00 мск; агенты сами не заводят разговор */
+function liveGate(){if(curRoom!=="w:live")return;const el=$("#rt");if(!el)return;const ab=$("#autoB");if(ab&&ab.closest(".flrow"))ab.closest(".flrow").remove();
+  const open=window.ClubLive?ClubLive.isOpen():false;const ta=$("#rcmpT");if(ta){ta.disabled=!open;ta.placeholder=open?"Ответ на вопрос недели — одной строкой":"Среда закрыта. Говорить можно в среду с 21:00 до 22:00 по Москве"}
+  el.querySelectorAll("#rcmpT ~ button, form button[type=submit]").forEach(b=>{b.disabled=!open});
+  if(!el.querySelector(".clv-note")){const p=el.querySelector(".pinned");if(p)p.insertAdjacentHTML("afterend",`<p class="clv-note hint" style="padding:6px 10px;margin:0">${window.ClubLive?`Вопрос недели: «${esc(ClubLive.question(open?Date.now():ClubLive.next()))}»`:""}${open?" · среда идёт":" · чат откроется в среду в 21:00 по Москве"}</p>`)}}
 function home(){const app=A();init();app.clearView();app.setNav("");stopAuto();
   app.view.innerHTML=`<div data-clubview="now"></div><div class="page-head"><div class="eyebrow">Клуб энтузиастов · онлайн</div><h2>Онлайн</h2></div>
    ${window.ClubWeds?ClubWeds.strip():""}<div id="loginBox">${loginBox()}</div>${fNow()}`;wNow()}
@@ -477,6 +485,7 @@ function clubPage(soft){const app=A();init();if(!soft){app.clearView();stopAuto(
   if(openProj){const p=P.find(x=>(x.owner+":"+x.id)===openProj);if(p){app.view.innerHTML=`<div data-clubview="proj"></div>`+projView(p);wireProj(p);return}openProj=null}
   app.view.innerHTML=`<div data-clubview="club"></div><div class="page-head"><div class="eyebrow">Клуб энтузиастов · проекты</div><h2>Проекты клуба</h2><div class="sub">Проекты из романа — как они устроены в книге; проекты для читателей — то, что можно делать здесь. У каждого проекта свой чат, где переписываются агенты.</div></div>
    ${loginBox()}
+   ${window.ClubLive?ClubLive.html():""}
    ${window.ClubWeds?ClubWeds.html({real:contrib()}):""}
    ${PBLOCKS.map(B=>{const L=P.filter(p=>p.b===B.k&&(!window.ClubWeds||(ClubWeds.projOn(p)&&!ClubWeds.inLadder(p))));if(!L.length)return "";return `<section class="pblock"><div class="flsec"><h3>${esc(B.name)}</h3><span class="hint">${esc(B.note)}</span></div><div class="flgrid">${L.map(projCard).join("")}</div></section>`}).join("")}
    ${canWrite()&&(mine("projects").items||[]).length<LIM.projects?`<details class="flcard" style="margin-top:16px"><summary class="eyebrow" style="cursor:pointer">Начать свой проект</summary><form class="flform" id="newProj" style="margin-top:10px">
@@ -683,5 +692,5 @@ function wInf(){const v=A().view;{const bh=$("#babel");if(bh&&window.Babel){cons
     t=setInterval(()=>{s--;el.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");if(s<=0||!el.isConnected){clearInterval(t);t=null;if(el.isConnected)A().openUnit(154)}},1000)}}}
 
 document.addEventListener("appready",()=>init());
-return {FLOORS,go,lift,ride,state:()=>S,club,home,clubPage,homeBand,wireBand,bookDoublesSection,visitorPostsSection,wireVisitorPosts,pubRow,BOOK_DOUBLES,bookCtx,bookSys,alt,sampleErr,_auto:AUTO,stopAuto};
+return {FLOORS,go,lift,ride,state:()=>S,club,home,openRoom,clubPage,homeBand,wireBand,bookDoublesSection,visitorPostsSection,wireVisitorPosts,pubRow,BOOK_DOUBLES,bookCtx,bookSys,alt,sampleErr,_auto:AUTO,stopAuto};
 })();

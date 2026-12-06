@@ -448,7 +448,7 @@ function twPoll(p){let my=null;try{my=localStorage.getItem("cv2_poll_"+p.a+p.n)}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".twpoll [data-pv]");if(!b)return;const w=b.closest(".twpoll");try{localStorage.setItem("cv2_poll_"+w.dataset.poll,b.dataset.pv)}catch(x){}
   w.querySelectorAll("[data-pv]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));w.querySelector(".twpm").textContent="Ваш голос записан в этом браузере. Ответ — в следующих записях."});
 /* этап 28: тело поста по правилам аккаунта */
-function twRough(t){const s=String(t);let n=0;s.split(/(?<=[.!?])\s+/).forEach(x=>{if(/^[а-яё]/.test(x))n++});n+=(s.match(/\b(щас|чтоб|ок|короче|наверн\w*|ваще)\b/gi)||[]).length;if(!/[.!?»)]$/.test(s.trim()))n++;n+=(s.match(/[а-яё] что\b/g)||[]).length;return n}
+function twRough(t){const s=String(t);let n=0;s.split(/(?<=[.!?])\s+/).forEach(x=>{if(/^[а-яё]/.test(x))n++});n+=(s.match(/(?<![а-яё])(щас|чтоб|ок|короче|наверн[а-яё]*|ваще)(?![а-яё])/gi)||[]).length;if(!/[.!?»)]$/.test(s.trim()))n++;n+=(s.match(/[а-яё] что\b/g)||[]).length;return n}
 function twText(p){const TW=window.Twins;
   if(p.cl)return `<ol class="twcl">${p.cl.map(([t,ok])=>`<li>${ok?esc(t):`<s>${esc(t)}</s> <span class="hint">не проверяется</span>`}</li>`).join("")}</ol>${p.car&&p.t?"":""}`;
   if(p.st)return `${p.vs?`<p class="twvs">Спор исследований</p>`:""}<dl class="twst"><div><dt>Факт</dt><dd>${esc(p.st.f)}</dd></div><div><dt>Механизм</dt><dd>${esc(p.st.m)}</dd></div><div><dt>Для героя</dt><dd>${esc(p.st.h)}</dd></div><div><dt>Предел вывода</dt><dd>${esc(p.st.l)}</dd></div></dl>`;
@@ -1491,6 +1491,7 @@ function route(h){_routing=true;try{
   if(!h||h==="home")showHome();
   else if(h==="admin"||/^admin\//.test(h)){if(window.AdminShop)AdminShop.route(h);else showHome()}
   else if(h==="reels")showReels();
+  else if(h==="club/copy"){if(window.CopyGuide)CopyGuide.show();else go("club")}
   else if(h==="club/dno"){if(window.ClubDno)ClubDno.show();else go("club")}
   else if(/^(floor[-:]|invite:)/.test(h)&&window.Floors)Floors.go(h);
   else if(/^e\d+$/.test(h))openUnit(+h.slice(1));
@@ -1500,7 +1501,7 @@ function route(h){_routing=true;try{
   else if(VIEWS.includes(h.split(":")[0]))go(h);
   else showHome()}finally{_routing=false}}
 window.addEventListener("popstate",()=>{document.querySelectorAll(".overlay,.loupe").forEach(x=>x.remove());route((location.hash||"").slice(1))});
-function go(v){const [a,b]=String(v).split(":");
+function go(v){if(v==="club/copy"){setHash("club/copy");if(window.CopyGuide)CopyGuide.show();return}const [a,b]=String(v).split(":");
   /* этап 11: «essay:07» — из полки в музее; адрес страницы — #club/essay-07 */
   if(a==="essay"){if(window.Essays&&Essays.enabled())Essays.show(b||"");else go("club");return}
   if(a!=="museum"&&a!=="floor")setHash(a==="search"?"search":String(v));({feed:showFeed,voices:showVoices,map:()=>(window.Chron?Chron.show():showMap()),msgs:()=>showMsgs(b),media:showMedia,museum:()=>(window.Floors?Floors.go(b||"-1"):showMuseum()),floor:()=>(window.Floors?Floors.go(b):showMuseum()),posts:showPosts,reels:showReels,club:()=>(window.Floors?Floors.club():showHome()),meaning:()=>(window.Meaning?Meaning.show():showHome()),tally:()=>(window.Stats?Stats.show():showTally()),home:showHome,search:()=>showSearch(b?decodeURIComponent(b):"")})[a]()}
