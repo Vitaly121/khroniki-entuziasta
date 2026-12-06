@@ -67,7 +67,7 @@ function remountMuseum(){const m=document.getElementById("mus");if(!m||!m.queryS
 /* пространства посетителей и редакторы — отдельный файл, грузится только при подключённом сервере */
 let spacesP=null;
 function loadSpaces(){if(!(window.Backend&&Backend.spaces))return Promise.resolve(null);
-  if(!spacesP)spacesP=new Promise(res=>{if(window.Spaces)return res(window.Spaces);const sc=document.createElement("script");sc.src="spaces.js?v=27";sc.onload=()=>res(window.Spaces||null);sc.onerror=()=>res(null);document.head.appendChild(sc)});return spacesP}
+  if(!spacesP)spacesP=new Promise(res=>{if(window.Spaces)return res(window.Spaces);const sc=document.createElement("script");sc.src="spaces.js?v=30";sc.onload=()=>res(window.Spaces||null);sc.onerror=()=>res(null);document.head.appendChild(sc)});return spacesP}
 const withSpaces=fn=>{loadSpaces().then(S=>{if(S)try{fn(S)}catch(e){}})};
 
 /* ---------- хранение у читателя ---------- */
@@ -157,12 +157,12 @@ let cleanup=[];
 function clearView(){cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];view.innerHTML="";window.scrollTo(0,0)}
 /* этап 28: пять разделов вместо десяти; внутри раздела — строка подразделов */
 const NAVG={book:[["feed","Весь год"],["map","Хроника"],["meaning","Смыслы"],["tally","Счёт"]],voices:[["msgs","Переписка"],["posts","Посты"],["reels","Ролики"],["media","Плейлисты"],["voices","Кто говорит"]],
-  museum:[["museum","Залы книги"],["floor:inf","Библиотека"],["floor:mk","Супермаркет"]]};
+  museum:[["museum","Залы книги"],["floor:cl","Крыло клуба"],["floor:inf","Библиотека"],["floor:mk","Супермаркет"]]};
 const NAVOF={feed:"book",map:"book",meaning:"book",tally:"book",msgs:"voices",posts:"voices",reels:"voices",media:"voices",voices:"voices",museum:"museum",floor:"museum",search:"search",club:"club"};
 function setNav(v){window.__curView=v;const g=NAVOF[v]||"";document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.grp===g&&g?"true":"false"));
   document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",(v===""?b.dataset.tab==="home":(b.dataset.tab===g||(g==="book"&&b.dataset.tab==="feed")))?"true":"false"));
   const sn=document.getElementById("subnav");if(!sn)return;const L=NAVG[g];if(!L){sn.hidden=true;sn.innerHTML="";return}
-  let cur=v;if(g==="museum"){const h=location.hash||"";cur=/inf/.test(h)?"floor:inf":/mk/.test(h)?"floor:mk":"museum"}
+  let cur=v;if(g==="museum"){const h=location.hash||"";cur=/inf/.test(h)?"floor:inf":/mk/.test(h)?"floor:mk":/floor-cl/.test(h)?"floor:cl":"museum"}
   sn.hidden=false;sn.innerHTML=L.map(([k,t])=>`<button type="button" data-sub="${k}" aria-current="${k===cur}">${t}${k==="tally"?'<span class="count" id="tallyCount"></span>':""}</button>`).join("");try{updTally()}catch(e){}}
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-sub]");if(b)go(b.dataset.sub)});
 const group=e=>GROUP_OF[e.v]||"viktor";
