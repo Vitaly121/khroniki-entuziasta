@@ -97,12 +97,12 @@ function wireGo(p){p.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{con
 async function paneReview(p){p.innerHTML=`<p class="adnote">Открываем заявки…</p>`;go("spaces-review")}
 
 /* ---------- История правок ---------- */
-const TBL={obj_edits:"предмет книги",hall_styles:"оформление зала",spaces:"зал автора",space_objects:"вещь в зале автора"};
+const TBL={obj_edits:"предмет книги",hall_styles:"оформление зала",spaces:"зал автора",space_objects:"вещь в зале автора",story_media:"ролик в повествовании"};
 function rowLabel(h){const app=A();const d=h.data;
   if(h.tbl==="obj_edits"){const o=(app.OBJ_ALL||[]).find(x=>x.id===h.row_id);return (o?o.name:h.row_id)}
   if(h.tbl==="hall_styles")return app.hallName?app.hallName(h.row_id):h.row_id;
   if(h.tbl==="spaces")return d&&d.title?d.title:"новый зал";
-  if(h.tbl==="space_objects")return d&&d.name?d.name:"новая вещь";return h.row_id}
+  if(h.tbl==="space_objects")return d&&d.name?d.name:"новая вещь";if(h.tbl==="story_media")return d?(d.title||d.url||"ролик")+(d.n?" · запись "+d.n:""):"новый ролик";return h.row_id}
 async function paneHistory(p){let f=p._f||"";const L=await AD().history({tbl:f||undefined,limit:300});let names={};try{names=await AD().names([...new Set(L.map(h=>h.by).filter(Boolean))])}catch(e){}
   p.innerHTML=`<p class="adnote">Перед каждой правкой и удалением база сохраняет, как было. «Вернуть так» восстанавливает это состояние (текущее при этом тоже попадёт в историю — откат можно откатить). Хранится год.</p>
    <div class="adform"><label>Что<select id="adHf"><option value="">всё</option>${Object.keys(TBL).map(k=>`<option value="${k}" ${f===k?"selected":""}>${TBL[k]}</option>`).join("")}</select></label><span class="adnote" style="border:0;margin:0" id="adHm" role="status"></span></div>

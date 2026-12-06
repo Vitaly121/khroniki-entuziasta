@@ -397,6 +397,18 @@ const hallStyles={
     if(onP)onP({stage:"done",p:1});return {path,url:hsUrl(path),w:prep.w,h:prep.h,bytes:prep.blob.size,type:prep.type}},
   removeImages(paths){return spRemoveFiles((paths||[]).filter(p=>hsPathOk(p)))}
 };
+/* ---------- этап 27: ролики в повествовании (server/schema6.sql). Без него — пустой список ---------- */
+let smP=null;
+const SM_URL=/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|instagram\.com|vimeo\.com)\/[^\s"'<>]{3,300}$/i;
+function smClean(r){const c=Array.isArray(r.comments)?r.comments.filter(x=>x&&typeof x.text==="string").slice(0,40).map(x=>({who:String(x.who||"").slice(0,60),text:String(x.text).slice(0,600)})):[];
+  return {n:r.n==null||r.n===""?null:Math.max(0,Math.min(999,Math.round(+r.n)||0)),ym:r.ym?Math.round(+r.ym)||null:null,url:String(r.url||"").trim(),title:String(r.title||"").slice(0,160),who:String(r.who||"").slice(0,60),note:String(r.note||"").slice(0,1200),comments:c,sort:Math.round(+r.sort||0)}}
+const storyMedia={
+  async load(o){if(o&&o.fresh)smP=null;if(!smP)smP=(async()=>{const sb=await client();const {data,error}=await sb.from("story_media").select("*").order("n",{ascending:true,nullsFirst:false}).order("sort",{ascending:true}).limit(2000);
+      if(error){if(noSchema(error))return [];throw spMap(error)}return data||[]})().catch(e=>{smP=null;throw e});return smP},
+  async save(row){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");const r=smClean(row);if(!SM_URL.test(r.url))throw spFail("invalid");const sb=await client();
+    const q=row.id?sb.from("story_media").update(r).eq("id",row.id).select("*"):sb.from("story_media").insert(r).select("*");const d=await adRun(q);smP=null;return d&&d[0]},
+  async remove(id){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");const sb=await client();await adRun(sb.from("story_media").delete().eq("id",id).select("id"));smP=null}
+};
 /* ---------- этап 25: Мастерская автора (server/schema5.sql). Без schema5 методы отвечают кодом "no_schema" ---------- */
 const noSchema=e=>{const s=String(e&&(e.message||e.code)||"");return /does not exist|schema cache|42P01|42883|PGRST20[02]|Could not find/i.test(s)};
 async function adRun(q){try{return await spRun(q)}catch(e){if(noSchema(e&&e.detail||e))throw spFail("no_schema");throw e}}
@@ -425,6 +437,9 @@ const admin={
     if(h.tbl==="space_objects"){if(!d){await spRun(sb.from("space_objects").delete().eq("id",h.row_id).select("id"));haP=null;return "deleted"}
       const ex=await spRun(sb.from("space_objects").select("id").eq("id",h.row_id).limit(1));const row={name:d.name,descr:d.descr,img:d.img,place:d.place,sort:d.sort};
       await spRun(ex&&ex.length?sb.from("space_objects").update(row).eq("id",h.row_id).select("id"):sb.from("space_objects").insert(Object.assign({id:h.row_id,space:d.space},row)).select("id"));haP=null;return "ok"}
+    if(h.tbl==="story_media"){if(!d){await spRun(sb.from("story_media").delete().eq("id",h.row_id).select("id"));smP=null;return "deleted"}
+      const ex=await spRun(sb.from("story_media").select("id").eq("id",h.row_id).limit(1));const row=smClean(d);
+      await spRun(ex&&ex.length?sb.from("story_media").update(row).eq("id",h.row_id).select("id"):sb.from("story_media").insert(Object.assign({id:h.row_id},row)).select("id"));smP=null;return "ok"}
     throw spFail("invalid")},
   async reports(status){const sb=await client();let q=sb.from("reports").select("id,at,by,kind,target,excerpt,reason,status").order("at",{ascending:false}).limit(200);if(status)q=q.eq("status",status);return (await adRun(q))||[]},
   async setReport(id,status){const sb=await client();return adRun(sb.from("reports").update({status,handled_by:await uid()}).eq("id",id).select("id"))},
@@ -463,7 +478,7 @@ const admin={
 const isAdmin=()=>spMe().then(m=>!!m.owner).catch(()=>false);
 /* этап 24: кто вошёл — для показа новичку (onboard.js) */
 const authUser=()=>session().then(s=>s?s.user:null).catch(()=>null);
-window.Backend={login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin,user:authUser,admin,track,isStaff:()=>spMe().then(m=>!!(m.owner||m.curator)).catch(()=>false)};
+window.Backend={login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin,user:authUser,admin,track,storyMedia,isStaff:()=>spMe().then(m=>!!(m.owner||m.curator)).catch(()=>false)};
 /* кнопка «Войти» в шапке и в подсказках открывает окно входа, а не Claude */
 document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest(".whoin");if(a){ev.preventDefault();login()}},true);
 /* «Выйти» в подвале */

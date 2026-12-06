@@ -162,6 +162,7 @@ function go(k){const app=A();if(!app)return;k=String(k||"-1").replace(/^floor[-:
   /* этап 8, часть 2: #floor-17/3d — пройти по этажу в 3D (только с сервером; без него — обычная страница этажа) */
   /* этап 20: этаж ∞ — библиотека в том же 3D-движке; «inf/2d» — прежняя страница этажа (полки и касса) */
   let inf2d=false;if(k==="inf/2d"){k="inf";inf2d=true}else if(k==="inf"&&window.Backend&&Backend.spaces&&app.spaces&&window.Babel&&window.Babel.geo)k="inf/3d";
+  if(k==="mk")k="mk/3d";if(k==="mk/3d"){if(window.Backend&&Backend.spaces&&app.spaces){try{if(location.hash!=="#floor-mk/3d")history.pushState(null,"","#floor-mk/3d")}catch(e){}app.spaces(Sp=>Sp.world3d&&Sp.world3d("mk"));return}k="-1"}
   {const m3=/^(m1|-1|17|43|551|inf)\/3d$/.exec(k);if(m3){const f=m3[1]==="m1"?"-1":m3[1];if(window.Backend&&Backend.spaces&&app.spaces){cur=f;st.set("cur",f);visited.add(f);st.set("visited",[...visited]);if(f==="inf")try{if(location.hash!=="#floor-inf/3d")history.pushState(null,"","#floor-inf/3d")}catch(e){}app.spaces(Sp=>Sp.world3d&&Sp.world3d(f));return}k=f}}
   k=k.replace(/^m1$/,"-1");
   if(/^invite:/.test(k)){const c=k.slice(7).toUpperCase();cur="43";st.set("pendingInvite",c);render("43");return}

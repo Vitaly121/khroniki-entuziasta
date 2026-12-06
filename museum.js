@@ -154,12 +154,14 @@ Object.assign(AIR,{
  w17:{sky:0xFFE6C4,gnd:0x5C4A36,hi:.7,amb:0xFFE0BC,ai:.2,fog:0xD8C6AC,fn:8,ff:40,lc:0xFFE1B5,li:.8,em:.28,lo:[.66,.58,.48],pool:[.42,.32,.18],r:2.0},
  wm1:{sky:0x9DB4D8,gnd:0x101418,hi:.32,amb:0x7F96B8,ai:.12,fog:0x141A22,fn:6,ff:28,lc:0xBFD4FF,li:.6,em:.4,lo:[.22,.26,.32],pool:[.3,.38,.52],r:1.8},
  wi:{sky:0xFFE2B8,gnd:0x2A1E14,hi:.6,amb:0xFFD9A8,ai:.2,fog:0x120E0A,fn:5,ff:27,lc:0xFFD49A,li:.9,em:.3,lo:[.3,.25,.2],pool:[.1,.08,.05],r:3},
+ wmk:{sky:0xF6F9FF,gnd:0xB8BEC4,hi:.95,amb:0xFFFFFF,ai:.34,fog:0xEEF2F6,fn:34,ff:140,lc:0xF4F8FF,li:.8,em:.25,lo:[.95,.96,.98],pool:[.05,.05,.06],r:4},
  vr:{sky:0xFFFFFF,gnd:0x8A8784,hi:.85,amb:0xFFFFFF,ai:.28,fog:0xE8E6E2,fn:14,ff:60,lc:0xFFF8F0,li:.7,em:.2,lo:[.93,.92,.9],pool:[.08,.08,.07],r:3}});
 /* этажи: 551 — мастерская (бетон, тёплый белый), 43 — голоса (мягкие приглушённые стены, ковролин), 17 — квартиры (тёплый дом, доски), −1 — неотвеченное (тускло, холодно) */
 const WFLOOR={"551":{name:"Верстак",air:"w551",wall:"#CBC4B8",floorTex:"concrete",ceil:"#DAD7D1",trim:0x5A5148,door:0x3B3A38,lamp:0xFFF1D6},
  "43":{name:"Голоса",air:"w43",wall:"#A9B9BC",floorTex:"carpet",ceil:"#E4E8E8",trim:0x3E5A5E,door:0x2F4A4E,lamp:0xF2F6FF},
  "17":{name:"Квартиры",air:"w17",wall:"#D8C8AE",floorTex:"planks",ceil:"#EFE8DC",trim:0x6B5238,door:0x5A4532,lamp:0xFFE1B5},
  "inf":{name:"Библиотека",air:"wi",wall:"#4B3828",floorTex:"concreteDark",ceil:"#2A2019",trim:0x5E4832,door:0x35281D,lamp:0xFFD49A},
+ "mk":{name:"Супермаркет",air:"wmk",wall:"#E6ECF0",floorTex:"smtiles",ceil:"#F2F5F8",trim:0x9AA3AB,door:0x8D969E,lamp:0xF4F8FF},
  "-1":{name:"Неотвеченное",air:"wm1",wall:"#47505A",floorTex:"concreteDark",ceil:"#2A3038",trim:0x22282F,door:0x1E2329,lamp:0xBFD4FF}};
 /* переход между мирами через лифт: следующий мир открывается без заставки и, если был, в полноэкранном виде */
 let CARRY=null;
@@ -236,6 +238,14 @@ const CSS=`.hallwrap .mz-lift{position:absolute;inset:0;z-index:30;display:flex;
 .hallwrap .mz-liftb b{font:600 18px/1.2 "Golos Text",system-ui,sans-serif}.hallwrap .mz-liftb>span{font-size:13px;color:#9FB0BA;margin-bottom:4px}
 .hallwrap .mz-liftb button{min-height:44px;padding:8px 14px;border:1px solid #3A4046;border-radius:8px;background:#1E2226;color:#F2F4F6;font:500 15px "Golos Text",system-ui,sans-serif;text-align:left;cursor:pointer}
 .hallwrap .mz-liftb button[aria-current="true"]{border-color:#7FE3CC;color:#7FE3CC}.hallwrap .mz-liftb button:focus-visible{outline:2px solid #7FE3CC;outline-offset:2px}.hallwrap .mz-liftb .mz-liftx{text-align:center;background:transparent}
+.mz-liftaddr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid rgba(255,255,255,.18);padding-top:8px;margin-top:4px;font-size:12.5px}.mz-liftaddr span{width:100%;opacity:.8}.mz-liftaddr input{width:5.2em;font:inherit;padding:4px 6px;border-radius:3px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:inherit}.mz-liftaddr button{width:auto!important;padding:5px 10px!important}
+.mz-mkc{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(8,10,12,.45);padding:16px}
+.mz-mkcb{width:min(440px,100%);background:#FBFBFA;color:#16191D;border-radius:6px;padding:18px 20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6);font:15px/1.5 "Golos Text",system-ui,sans-serif}
+.mz-mkcb b{display:block;font-size:18px;margin-bottom:6px}.mz-mkcb p{margin:0 0 10px}.mz-mkcs{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#5A6470}
+.mz-mkcr{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.mz-mkcr button{min-height:40px;padding:8px 14px;border-radius:4px;border:1px solid #16191D;background:#16191D;color:#FBFBFA;font:inherit;cursor:pointer}.mz-mkcr button+button{background:transparent;color:#16191D;border-color:#C9CED4}
+.mz-dnob{background:#1E1812;color:#EADCC0;font-family:Literata,Georgia,serif}.mz-dnob .mz-mkcs{color:#B8A57E}.mz-dnob .mz-mkcr button{background:#EADCC0;color:#1E1812;border-color:#EADCC0}.mz-dnob .mz-mkcr button+button{background:transparent;color:#EADCC0;border-color:#6B5A40}
+.mz-dream{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:12;pointer-events:none;color:#fff;font:500 clamp(18px,2.4vw,28px)/1.2 Literata,Georgia,serif;letter-spacing:.02em;text-shadow:0 2px 18px rgba(0,0,0,.45);opacity:0;transition:opacity 1.2s;text-align:center;max-width:80%}
+.mz-dream.on{animation:mzDr 9s ease-in-out}@keyframes mzDr{0%{filter:blur(6px);opacity:0}15%,80%{filter:blur(0);opacity:1}100%{filter:blur(4px);opacity:0}}
 .hallwrap .mz-arrp{position:absolute;left:10px;top:calc(64px + var(--mz-top,0px));z-index:12;width:min(330px,calc(100% - 20px));max-height:calc(100% - 190px);overflow:auto;padding:12px;border-radius:10px;background:rgba(20,23,26,.93);color:#F2F4F6;font:14px/1.35 "Golos Text",system-ui,sans-serif;pointer-events:auto}
 .hallwrap .mz-arrh{display:flex;justify-content:space-between;align-items:center;gap:8px}.hallwrap .mz-arrh b{font-weight:600}
 .hallwrap .mz-arrp button{min-height:44px;border:1px solid #3A4046;border-radius:8px;background:#1E2226;color:#F2F4F6;font:inherit;cursor:pointer;padding:6px 10px}
@@ -1088,6 +1098,8 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
     let MPX=0,WID=WORLD?"f:"+WORLD.floor:"";
     /* этап 20: этаж ∞ — библиотека как мир того же движка (геометрия и счёт адресов — в babel.js) */
     const LB=WORLD&&WORLD.lib&&window.Babel&&window.Babel.geo?{G:window.Babel.geo,q:0,r:0,L:0,oy:0,cells:new Map(),climb:null,rail:null,railCool:false,seen:new Set(),sk:"",near:false,book:null,ui:null,dlg:null,lamp:null,dust:null}:null;
+    /* этап 27: супермаркет — отдельный мир того же движка: большой зал, ряды с товаром, холодильники, касса */
+    const MK=WORLD&&WORLD.market?{W:46,L:78,H:6.2,rects:[],cards:[],dlg:null}:null;
     if(LB)try{(localStorage.getItem("cv2_babel_seen")||"").split(";").forEach(k=>{if(/^-?\d+,-?\d+,-?\d+$/.test(k))LB.seen.add(k)})}catch(e){}
     const WR=[],WN={},WAIR=[],WTEX=new Set(),WF=WORLD?Object.assign({floor:String(WORLD.floor)},WFLOOR[WORLD.floor]||WFLOOR["17"]):null,WHI={};
     const W_CW=1.5,W_LW=3,W_LZ=5,W_WT=.15,W_DW=1.2,W_DH=2.2,W_H=2.9;let W_LC=10,W_START=0;
@@ -1406,9 +1418,10 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
     let liftEl=null;
     function liftClose(){if(!liftEl)return;liftEl.remove();liftEl=null;try{canvas.focus({preventScroll:true})}catch(e){}}
     function liftOpen(){const go=WORLD?WORLD.onLift:(opt.lift&&opt.lift.go);if(!go||liftEl)return;if(locked())document.exitPointerLock();pause();
-      const here=WORLD?WF.floor:"book",L=[["551","Этаж 551 · Верстак"],["43","Этаж 43 · Голоса"],["17","Этаж 17 · Квартиры"],["-1","Этаж −1 · Неотвеченное"],["book","Музей книги · десять залов"],["inf","Этаж ∞ · Библиотека"]];
+      const here=WORLD?WF.floor:"book",L=[["551","Этаж 551 · Верстак"],["43","Этаж 43 · Голоса"],["17","Этаж 17 · Квартиры"],["-1","Этаж −1 · Неотвеченное"],["book","Музей книги · десять залов"],["inf","Этаж ∞ · Библиотека"],["mk","Супермаркет"]];
       const el=document.createElement("div");el.className="mz-lift";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Лифт: куда поехать");
-      el.innerHTML=`<div class="mz-liftb"><b>Лифт</b><span>Этажи посетителей и музей книги</span>${L.map(([k,t])=>`<button type="button" data-lift="${k}"${k===here?' aria-current="true"':""}>${t}${k===here?" · вы здесь":""}</button>`).join("")}<button type="button" class="mz-liftx" data-lift="">Остаться</button></div>`;
+      el.innerHTML=`<div class="mz-liftb"><b>Лифт</b><span>Этажи посетителей и музей книги</span>${L.map(([k,t])=>`<button type="button" data-lift="${k}"${k===here?' aria-current="true"':""}>${t}${k===here?" · вы здесь":""}</button>`).join("")}${LB?`<form class="mz-liftaddr" data-addr><span>Адрес зала библиотеки</span><label>ярус <input name="L" inputmode="numeric" value="${LB.L}" size="6"></label><label>зал <input name="q" inputmode="numeric" value="${LB.q}" size="6"> , <input name="r" inputmode="numeric" value="${LB.r}" size="6"></label><button type="submit">перейти</button></form>`:""}<button type="button" class="mz-liftx" data-lift="">Остаться</button></div>`;
+      {const fa=el.querySelector("[data-addr]");if(fa){fa.addEventListener("click",ev=>ev.stopPropagation());fa.onsubmit=ev=>{ev.preventDefault();const v=k=>parseInt(String(fa[k].value).replace(/[−–]/g,"-"),10);const q=v("q"),r=v("r"),L=v("L");if([q,r,L].every(Number.isFinite)){liftClose();libJump(q,r,L)}}}}
       el.addEventListener("click",ev=>{const b=ev.target.closest("[data-lift]");if(!b){if(ev.target===el)liftClose();return}const k=b.dataset.lift;if(!k||k===here){liftClose();return}
         CARRY={at:Date.now(),fs:FS&&FS.mode?1:0,view:C.want};snd.cue("chat");liftClose();
         /* этап 22: пока собирается следующий этаж, полноэкранный вид закрыт шторкой — страница под ним не мелькает */
@@ -1537,7 +1550,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
       if(q){const Q=WR[q[4]],left=Q.side===0;P.x=left?-W_CW+.75:W_CW-.75;P.z=Q.zc;P.yaw=left?Math.PI/2:-Math.PI/2;P.y=0;C.yaw=P.yaw;C.pitch=clampPitch(-.15);V.x=V.z=V.vy=0;V.ground=true;target=null;piv.set(P.x,1.55,P.z);try{canvas.focus({preventScroll:true})}catch(e){}return}
       if(x<30)goHall(0)}
     function wBar(){return HALLZ.map((h,i)=>`<button type="button" data-h="${i}"${i?` class="mz-branch" title="${String(h.name).replace(/"/g,"&quot;")}"`:""}>${i?"↳ ":""}${String(h.short).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</button>`).join("")}
-    if(LB)libLayout();else if(WORLD)wLayout();else bLayout();
+    if(LB)libLayout();else if(MK)mkLayout();else if(WORLD)wLayout();else bLayout();
     const hallAt=(zz,xx)=>{if(WORLD){if(xx!=null)for(let i=1;i<HALLZ.length;i++){const q=HALLZ[i].hit;if(xx>=q[0]&&xx<=q[1]&&zz>=q[2]&&zz<=q[3])return i}return 0}if(xx!=null){for(let q=0;q<BRQ.length;q++){const b=HALLZ[BRQ[q].hi].hit;if(xx>=b[0]&&xx<=b[1]&&zz>=b[2]&&zz<=b[3])return BRQ[q].hi}if(xx>BASE.xm)return xx>BASE2.xm?IB2:IB;if(xx<CORR.xm){for(let i=IC+1;i<HALLZ.length;i++){const q=HALLZ[i].hit;if(xx>=q[0]&&xx<=q[1]&&zz>=q[2]&&zz<=q[3])return i}return IC}}
       for(let i=0;i<NH;i++)if(zz<=HALLZ[i].z0+.1&&zz>=HALLZ[i].z1-.1)return i;return zz>0?0:NH-1};
     /* соседство пространств: по анфиладе — через один проём; «База» и коридор — только с «Квартирами»; комнаты — с коридором и друг с другом по дверям */
@@ -1963,7 +1976,7 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
     on(document,"pointerlockerror",()=>{plFail++;hint0()});
     on(document,"mousemove",ev=>{if(locked())look(ev.movementX||0,ev.movementY||0,.0024)});
     let drag=null,moved=0;const ray=new T.Raycaster(),mv=new T.Vector2();
-    function pickAt(nx,ny){mv.set(nx,ny);ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(clickable,true);if(hits.length&&hits[0].distance<9+C.d){let o=hits[0].object;while(o&&!o.userData.id&&!o.userData.go&&!o.userData.photo&&!o.userData.sobj&&!o.userData.lift)o=o.parent;if(o)return o}return null}
+    function pickAt(nx,ny){mv.set(nx,ny);ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(clickable,true);if(hits.length&&hits[0].distance<9+C.d){let o=hits[0].object;while(o&&!o.userData.id&&!o.userData.go&&!o.userData.photo&&!o.userData.sobj&&!o.userData.lift&&!o.userData.pill&&!o.userData.dno&&!o.userData.mkc)o=o.parent;if(o)return o}return null}
     function interact(){const o=nearObj||pickAt(0,0);if(o)activate(o)}
     on(canvas,"pointerdown",ev=>{try{canvas.focus({preventScroll:true})}catch(e){}
       if(locked()){if(ev.button===0){if(LB&&!nearObj&&libOpen(libPickC()))return;interact()}return}
@@ -2084,14 +2097,168 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
       HOLD.fp=pr?pr.group.clone():holdMake(id);if(pr)HOLD.fp.userData.shared=true;HOLD.fp.position.set(.22,-.14,-.55);HOLD.fp.rotation.set(.1,-.5,0);HOLD.S.add(HOLD.fp);if(markFound(id))snd.cue("found");else snd.cue("chat")}
     window.__mzSmallProps=()=>{const out=[];((PROPS&&PROPS.meshes)||[]).forEach(me=>{if(!me.visible)return;(me.userData.items||[]).forEach(it=>{if(it.geo===PROPS.G.plane||it.v0==null)return;it.m.decompose(prP,prQ,prS);if(Math.max(Math.abs(prS.x),Math.abs(prS.y),Math.abs(prS.z))<=.3&&Math.min(Math.abs(prS.x),Math.abs(prS.y),Math.abs(prS.z))>=.07&&prP.y>.7&&prP.y<1.3)out.push([+prP.x.toFixed(2),+prP.y.toFixed(2),+prP.z.toFixed(2)])})});return out};
     stopFns.push(()=>{holdFree(HOLD.g);holdFree(HOLD.fp);if(HOLD.lod)HOLD.lod.th.visible=true;if(HOLD.restore)try{HOLD.restore()}catch(e){}});
-    function activate(o){if(locked())document.exitPointerLock();pause();if(o.userData.lift){liftOpen();return}if(o.userData.sobj){wOpenObj(o);return}if(o.userData.photo){openPhoto(o.userData.photo);return}if(o.userData.go){snd.cue("chat");const nav=(window.__APP&&window.__APP.go)||window.__goMsgs;if(nav)nav(o.userData.go);return}if(o.userData.id){if(INS.on&&INS.id===o.userData.id){insCard();return}if(markFound(o.userData.id))snd.cue("found");if(opt.onObj)opt.onObj(o.userData.id)}}
+    function activate(o){if(locked())document.exitPointerLock();pause();if(o.userData.lift){liftOpen();return}if(o.userData.pill){pillCard();return}if(o.userData.dno){dnoOpen();return}if(o.userData.mkc){mkCard(o.userData.mkc);return}if(o.userData.sobj){wOpenObj(o);return}if(o.userData.photo){openPhoto(o.userData.photo);return}if(o.userData.go){snd.cue("chat");const nav=(window.__APP&&window.__APP.go)||window.__goMsgs;if(nav)nav(o.userData.go);return}if(o.userData.id){if(INS.on&&INS.id===o.userData.id){insCard();return}if(markFound(o.userData.id))snd.cue("found");if(opt.onObj)opt.onObj(o.userData.id)}}
+
+    /* ---------- этап 27: таблетка и регулируемый сон ---------- */
+    const DREAM={k:0,t0:0,dur:0,el:null,line:-1};
+    const DREAM_L=["всё на своих местах","никто ничего не ждёт","можно не думать","решать не нужно","здесь всё так, как ты хочешь","тепло","свет ровный, ни одной сбитой ноты","ну и ладно"];
+    function pillMesh(x,y,z,ry){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry||0;
+      const cb=new T.Mesh(new T.BoxGeometry(.16,.055,.11),mat(0xF4F5F7));cb.position.y=.03;g.add(cb);
+      const st=new T.Mesh(new T.BoxGeometry(.161,.012,.111),mat(0x3B6FB0));st.position.y=.046;g.add(st);
+      const bl=new T.Mesh(new T.BoxGeometry(.12,.008,.075),mat(0xC9CED4));bl.position.set(.13,.006,.02);bl.rotation.y=.4;g.add(bl);
+      for(let i=0;i<6;i++){const d=new T.Mesh(new T.CylinderGeometry(.011,.011,.012,10),mat(0xFFFFFF));d.position.set(.13+((i%3)-1)*.03*Math.cos(.4)+(i<3?-.012:.012)*Math.sin(.4),.014,.02+((i%3)-1)*-.03*Math.sin(.4)+(i<3?-.012:.012)*Math.cos(.4));g.add(d)}
+      g.userData={pill:true,label:"Таблетки · «фон»"};S.add(g);clickable.push(g);return g}
+    function bookPill(){const h=HALLZ.find(q=>q.k==="kl");if(h){const x=HW-.75,z=h.cz+2.2;box(.62,.82,.46,mat(0xF0EFEC),x,.41,z,true);pillMesh(x-.02,.82,z,-Math.PI/2)}
+      /* конец «Красоты»: автоматические двери в большой супермаркет */
+      const k=HALLZ.find(q=>q.k==="kr");if(k&&opt.lift){const gm=new T.MeshLambertMaterial({color:0xBFD8E6,transparent:true,opacity:.42});KRD.z=k.z1;
+        KRD.L=box(.98,2.5,.05,gm,-.5,1.25,k.z1+.12);KRD.R=box(.98,2.5,.05,gm,.5,1.25,k.z1+.12);box(2.3,.14,.12,mat(0x8D969E),0,2.57,k.z1+.1);
+        textPlane(textCanvas("Супермаркет","двери открываются сами",{w:900,h:220,ts:64,bs:30,pad:30,bg:"#E9EEF2",fg:"#1E242A",font:"Golos Text, sans-serif"}),1.9,.46,0,3.05,k.z1+.14)}}
+    const KRD={z:0,L:null,R:null,busy:false,open:0};
+    function goFloor(k,label){const go=WORLD?WORLD.onLift:(opt.lift&&opt.lift.go);if(!go)return;CARRY={at:Date.now(),fs:FS&&FS.mode?1:0,view:C.want};snd.cue("chat");
+      if(CARRY.fs){let cv=document.getElementById("mzCarry");if(!cv){cv=document.createElement("div");cv.id="mzCarry";cv.setAttribute("aria-hidden","true");cv.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#0C0E10;color:#CFC6B4;display:grid;place-items:center;font:500 14px/1 system-ui,sans-serif;letter-spacing:.08em";cv.textContent=label||"переход";document.body.appendChild(cv)}clearTimeout(window.__mzCarryT);window.__mzCarryT=setTimeout(()=>{const c=document.getElementById("mzCarry");if(c)c.remove()},9000)}
+      go(k)}
+    function krDoorStep(now){if(!KRD.L)return;const d=Math.hypot(P.x,P.z-KRD.z);const want=d<4.2?1:0;KRD.open+=(want-KRD.open)*.12;KRD.L.position.x=-.5-KRD.open*.95;KRD.R.position.x=.5+KRD.open*.95;
+      if(!KRD.busy&&P.z<KRD.z+1.25&&Math.abs(P.x)<1.2){KRD.busy=true;goFloor("mk","супермаркет")}}
+    function pillCard(){if(locked())document.exitPointerLock();pause();const old=wrap.querySelector(".mz-pill");if(old)old.remove();
+      const d=document.createElement("div");d.className="mz-pill mz-mkc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Таблетки");
+      const n=+(lsGet("cv2_pills")||0);
+      d.innerHTML=`<div class="mz-mkcb"><b>Таблетки · «фон»</b><p>Регуляция сна. По одной перед сном. Сны становятся спокойнее и предсказуемее; днём — ровнее.</p>
+        <p class="mz-mkcs">Оборот: «Партия −7 · 23 · 41. Годен до: май 2028. Не является лекарственным средством».</p>${n?`<p class="mz-mkcs">Принято: ${n}</p>`:""}
+        <div class="mz-mkcr"><button type="button" data-p="take">Принять</button><button type="button" data-p="x">Положить</button></div></div>`;
+      wrap.appendChild(d);const close=()=>{d.remove();try{canvas.focus({preventScroll:true})}catch(e){}};
+      d.addEventListener("click",ev=>{const b=ev.target.closest("[data-p]");if(ev.target===d||(b&&b.dataset.p==="x")){close();return}if(b&&b.dataset.p==="take"){close();pillTake()}});
+      d.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.preventDefault();close()}});setTimeout(()=>{const b=d.querySelector("[data-p=take]");if(b)b.focus()},20)}
+    function pillTake(){lsSet("cv2_pills",String(+(lsGet("cv2_pills")||0)+1));try{if(window.Backend&&Backend.track)Backend.track("obj","pill")}catch(e){}
+      DREAM.t0=performance.now();DREAM.dur=reduce?40000:120000;DREAM.line=-1;snd.cue("found");
+      if(!DREAM.el){DREAM.el=document.createElement("div");DREAM.el.className="mz-dream";DREAM.el.setAttribute("aria-live","polite");wrap.appendChild(DREAM.el)}}
+    function dreamStep(now){if(!DREAM.t0){return}const t=now-DREAM.t0,D=DREAM.dur,fi=6000,fo=9000;let k=t<fi?t/fi:t>D-fo?Math.max(0,(D-t)/fo):1;k=k*k*(3-2*k);DREAM.k=k;
+      canvas.style.filter=k>.01?`saturate(${(1+.5*k).toFixed(3)}) brightness(${(1+.07*k).toFixed(3)}) hue-rotate(${(-14*k).toFixed(1)}deg) blur(${(.7*k).toFixed(2)}px)`:"";
+      if(!reduce&&k>.05)C.yaw+=Math.sin(now/2600)*.00045*k;
+      const li=Math.floor(t/9000);if(DREAM.el){if(li!==DREAM.line&&t<D-fo){DREAM.line=li;DREAM.el.textContent=DREAM_L[li%DREAM_L.length];DREAM.el.classList.remove("on");void DREAM.el.offsetWidth;DREAM.el.classList.add("on")}DREAM.el.style.opacity=String(k)}
+      if(t>=D){DREAM.t0=0;DREAM.k=0;canvas.style.filter="";if(DREAM.el){DREAM.el.remove();DREAM.el=null}}}
+    stopFns.push(()=>{canvas.style.filter=""});
+
+    /* ---------- этап 27: вход в клуб через библиотеку. Адрес — на обороте упаковки таблеток; книга со светлым корешком появляется после минуты тишины ---------- */
+    const DNO={q:23,r:41,L:-7,still:0,shown:false,grp:null,whisper:null,hinted:false};
+    function libJump(q,r,L){if(!LB)return;LB.cells.forEach(libDrop);LB.cells.clear();LB.q=q|0;LB.r=r|0;LB.L=L|0;LB.oy=0;LB.climb=null;LB.rail=null;LB.glide=null;
+      P.x=0;P.z=2.4;P.y=0;V.x=V.z=V.vy=0;V.ground=true;target=null;piv.set(P.x,1.55,P.z);libWid();libSync();libSave();mapDirty=true;snd.cue("chat")}
+    function dnoWhisper(t){if(!DNO.whisper){DNO.whisper=document.createElement("div");DNO.whisper.className="mz-dream on";wrap.appendChild(DNO.whisper)}DNO.whisper.textContent=t;DNO.whisper.style.opacity="1";
+      clearTimeout(DNO.wt);DNO.wt=setTimeout(()=>{if(DNO.whisper){DNO.whisper.remove();DNO.whisper=null}},6000)}
+    function dnoHide(){if(DNO.grp){S.remove(DNO.grp);const i=clickable.indexOf(DNO.grp);if(i>=0)clickable.splice(i,1);DNO.grp=null}DNO.shown=false}
+    function dnoStep(dt,now){const here=LB.q===DNO.q&&LB.r===DNO.r&&LB.L===DNO.L&&!LB.climb;
+      if(!here){if(DNO.grp||DNO.shown)dnoHide();DNO.still=0;DNO.t0=0;DNO.hinted=false;return}
+      if(DNO.shown)return;const moving=Math.hypot(V.x,V.z)>.06||target;if(moving||!DNO.t0)DNO.t0=now;DNO.still=(now-DNO.t0)/1000;
+      if(!DNO.hinted&&DNO.still>3){DNO.hinted=true;dnoWhisper("Здесь тихо. Постойте.")}
+      if(DNO.still>=40)dnoShow()}
+    function dnoShow(){const G=LB.G;let dx=-G.SX,dz=-G.SZ,dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;let x=dx*(G.SH+1.2),z=dz*(G.SH+1.2);
+      for(let a=0;a<12&&!libValid(x,z);a++){const t=a*.5;x=Math.cos(t)*(G.SH+1.2);z=Math.sin(t)*(G.SH+1.2)}
+      const g=new T.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);
+      const lec=new T.Mesh(new T.BoxGeometry(.5,1.02,.38),mat(0x3A2A1E));lec.position.y=.51;g.add(lec);
+      const bk=new T.Mesh(new T.BoxGeometry(.34,.06,.25),new T.MeshLambertMaterial({color:0xF3E6C4,emissive:0xFFE9B0,emissiveIntensity:.55}));bk.position.y=1.06;bk.rotation.x=-.18;g.add(bk);
+      g.userData={dno:true,label:"Книга со светлым корешком"};S.add(g);clickable.push(g);DNO.grp=g;DNO.shown=true;snd.cue("found");dnoWhisper("На пюпитре — книга. Корешок светлее остальных.")}
+    function dnoOpen(){if(locked())document.exitPointerLock();pause();const d=document.createElement("div");d.className="mz-mkc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Книга со светлым корешком");
+      d.innerHTML=`<div class="mz-mkcb mz-dnob"><b>Страница 1 из 410</b><p>Все остальные книги здесь случайны. Эта — нет, и ты это понял, потому что стоял и молчал. Молчание засчитывается как согласие.</p>
+        <p>Ты прочитал номер партии как адрес. Ты поверил дежурному, который задаёт скучные вопросы. Ты не спросил, кто ты снаружи, — и мы не спросим.</p>
+        <p>Ниже берега, воды и глубины есть комната, о которой остальные не знают. Капли туда не приносят. Туда спускаются.</p>
+        <p class="mz-mkcs">До среды.</p><div class="mz-mkcr"><button type="button" data-d="go">Спуститься на дно</button><button type="button" data-d="x">Закрыть книгу</button></div></div>`;
+      wrap.appendChild(d);const close=()=>{d.remove();try{canvas.focus({preventScroll:true})}catch(e){}};
+      d.addEventListener("click",ev=>{const b=ev.target.closest("[data-d]");if(ev.target===d||(b&&b.dataset.d==="x")){close();return}
+        if(b&&b.dataset.d==="go"){lsSet("cv2_dno","1");try{if(window.Backend&&Backend.track)Backend.track("view","dno")}catch(e){}close();
+          if(FS&&FS.mode)try{FS.exit()}catch(e){}try{history.pushState(null,"","#club/dno")}catch(e){}if(window.ClubDno)window.ClubDno.show();else location.hash="#club/dno"}});
+      d.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.preventDefault();close()}});setTimeout(()=>{const b=d.querySelector("[data-d=go]");if(b)b.focus()},20)}
+
+    /* ---------- этап 27: большой супермаркет (WORLD.market) ---------- */
+    function mkLayout(){const W=MK.W,L=MK.L,H=MK.H;WN.wmk="Супермаркет";WID="f:mk";
+      const pools=[];for(let z=-6;z>-L+2;z-=9)for(let x=-W/2+6;x<W/2-2;x+=9)pools.push({x,z,r:5.2,w:1});
+      HALLZ.push({k:"wmk",side:true,bz:0,world:"c",wid:WID,floor:"smtiles",D:L,z0:0,z1:-L,x0:-W/2,x1:W/2,H,cz:-L/2,cx:0,pools,name:"Супермаркет",short:"Супермаркет",spawn:{x:0,z:-3.2,yaw:0},hit:[-W/2,W/2,-L,0]});
+      WHI[WID]=0;
+      const g=new T.PlaneGeometry(W,L,Math.ceil(W/1.2),Math.ceil(L/1.2));const fm=new T.Mesh(g,bmat({map:tex("smtiles","",[W/2.4,L/2.4])}));fm.rotation.x=-Math.PI/2;fm.position.set(0,0,-L/2);S.add(fm);floors.push(fm);surf.push(fm);
+      walk.push([-W/2+.45,W/2-.45,-L+.45,-.55])}
+    const MKDEP=[["Память","то, что было, — без пыли",[0x8A6A4A,0xB89A72,0x6B5238,0xD8C8AE,0x5A4532]],["Голоса","любимые, 0,5 л",[0x2F6E73,0x5FA8A8,0x9FD3C8,0x1E4A4E,0xC9E6E0]],["Сны","по рецепту и без",[0x5B5FA8,0x8C8FD6,0xB9BBEA,0x3A3D7A,0xE0E1F7]],["Утешение","тёплое, мягкое",[0xE08A6A,0xF2B48C,0xC95A4A,0xF7D2B8,0xA84A3A]],
+      ["Внимание","концентрат",[0xD23A2A,0xF2C230,0x1E1E1E,0xF7F2E0,0xB0302A]],["Детство","как в девять лет",[0x2E6DB4,0xE0B020,0xC0392B,0x3C9A4A,0xF2F2F2]],["Тишина","без добавок",[0xF2F2F0,0xD8DCE0,0xB9BEC4,0xE9EBEE,0xA9AEB3]],["Согласие второй стороны","нет в наличии",[0xE9EBEE]]];
+    function mkDecor(){const K=PROPS.kit("wmk"),W=MK.W,L=MK.L,H=MK.H,lite=matchMedia("(pointer:coarse)").matches;let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+      const R=(x0,x1,z0,z1,kind)=>MK.rects.push([x0,x1,z0,z1,kind]);
+      /* стены, потолок, колонны, световые полосы */
+      K.box(0,0,0,W,H,.2,0xE6ECF0);K.solid(-W/2,W/2,-.05,.3,H,"ns");K.box(0,0,-L,W,H,.2,0xE6ECF0);K.solid(-W/2,W/2,-L-.3,-L+.05,H,"ns");
+      [-1,1].forEach(s=>{K.box(s*W/2,0,-L/2,.2,H,L,0xE6ECF0);K.solid(s>0?W/2-.05:-W/2-.3,s>0?W/2+.3:W/2*-1+.05,-L,0,H,"ns");K.box(s*(W/2-.12),0,-L/2,.06,.3,L,0x9AA3AB)});
+      K.quad(0,H-.01,-L/2,W,L,0xF2F5F8,{rx:Math.PI/2});
+      for(let z=-12;z>-L+4;z-=12)[-W/2+6,0,W/2-6].forEach(x=>{if(Math.abs(x)<1&&z>-14)return;K.box(x,0,z,.5,H,.5,0xD8DEE3);K.solid(x-.25,x+.25,z-.25,z+.25,H,"ns");R(x-.25,x+.25,z-.25,z+.25,"col")});
+      for(let x=-W/2+3;x<W/2-1;x+=6)K.box(x,H-.18,-L/2,.22,.06,L-4,0xFFFFFF,{em:.9});
+      /* вход: стеклянная стена, двери, лифт, тележки, корзины */
+      [-1,1].forEach(s=>{for(let i=0;i<4;i++)K.box(s*(3+i*2.6),.6,-.18,2.5,2.4,.04,0xBFD8E6,{glass:true})});
+      K.box(0,3.05,-.25,4.4,.5,.08,0x1E242A);liftAt(W/2-3.2,-.02,Math.PI,"Супермаркет · выход");
+      for(let i=0;i<7;i++){const x=-W/2+3+i*.55,z=-2.4;K.box(x,.12,z,.5,.04,.85,0x9AA3AB);K.box(x,.16,z,.5,.5,.85,0xB9BEC4,{glass:true});K.box(x,.66,z+.35,.5,.3,.05,0x8D969E)}
+      K.solid(-W/2+2.7,-W/2+7,-2.9,-1.9,.95);R(-W/2+2.7,-W/2+7,-2.9,-1.9,"cart");
+      for(let i=0;i<6;i++)K.box(-W/2+8.2,i*.09,-2.4,.45,.24,.35,0xC0392B);
+      /* кассы */
+      for(let i=0;i<6;i++){const x=-16+i*6.4,z=-8.5;K.box(x,0,z,.85,.9,3.2,0x55606A);K.box(x,.9,z+.2,.8,.03,2.6,0x22262B);K.box(x+.55,0,z+1.25,.4,.75,.4,0x3A3D41);K.box(x,.95,z-1.3,.3,.35,.05,0x111111);K.box(x,1.6,z-1.5,.05,1.6,.05,0x9AA3AB);
+        K.solid(x-.45,x+.45,z-1.6,z+1.6,.9,"ns");R(x-.45,x+.45,z-1.6,z+1.6,"till");
+        const tp=textPlane(textCanvas("Касса "+(i+1),i===2?"работает":"",{w:420,h:160,ts:54,bs:28,pad:22,bg:"#1E242A",fg:"#F2F5F8",fg2:"#9FD3C8",font:"Golos Text, sans-serif"}),.8,.3,x,2.55,z-1.5,0)}
+      mkSpecial(-16+2*6.4+.7,1.05,-8.5+.6,"Касса 3 · пластырь","Кассирша с пластырем на пальце. Во всём зале это единственная неровность: всё остальное лежит так, как ты хотел.",154,0x3A3D41,[.25,.2,.25]);
+      /* ряды: шесть стеллажей, у каждого две половины с поперечным проходом */
+      const gx=[-15,-9,-3,3,9,15],segs=[[-15,-33],[-37,-55]];let di=0;const step=lite?.55:.38;
+      gx.forEach(x=>segs.forEach(([z0,z1])=>{const dep=MKDEP[di%MKDEP.length];di++;const len=z0-z1,cz=(z0+z1)/2,empty=dep[2].length===1;
+        K.box(x,0,cz,1.2,.12,len,0xB9BEC4);K.box(x,0,cz,.08,2.2,len,0xD8DEE3);K.solid(x-.6,x+.6,z1,z0,2.2,"ns");R(x-.6,x+.6,z1,z0,"g");
+        [-1,1].forEach(s=>{for(let k=0;k<4;k++){const y=.22+k*.5;K.box(x+s*.33,y,cz,.52,.025,len,0xC9CCCF);
+            if(empty){K.box(x+s*.6,y+.05,cz,.01,.05,len,0xF2C230);continue}
+            for(let zz=z0-.3;zz>z1+.2;zz-=step){const c=dep[2][Math.floor(rnd()*dep[2].length)],t=rnd();const px=x+s*(.22+rnd()*.12);
+              if(t<.4){const hh=.18+rnd()*.16;K.box(px,y+.013,zz,.12,hh,.2,c)}else if(t<.7){K.cyl(px,y+.013,zz,.035,.24+rnd()*.06,c);K.cyl(px,y+.27,zz,.014,.05,0xF2F2F2)}else if(t<.88){K.cyl(px,y+.013,zz,.04,.11,c)}else{K.box(px,y+.013,zz,.16,.08,.14,c)}}}});
+        [z0+.3,z1-.3].forEach((zs,e)=>textPlane(textCanvas(dep[0],dep[1],{w:900,h:240,ts:66,bs:32,pad:30,bg:empty?"#F7F2E0":"#FFFFFF",fg:"#1E242A",fg2:empty?"#B0302A":"#5A6470",font:"Golos Text, sans-serif"}),1.6,.42,x,3.4,zs+(e?-.05:.05),e?Math.PI:0));
+        if(empty)mkSpecial(x+.62,1.2,cz,"Полка «Согласие второй стороны»","Нет в наличии. Поставок не ожидается. Ценник висит — на случай, если кто-то спросит.",85,0xF2C230,[.05,.5,1.2])}));
+      /* холодильники вдоль дальней стены */
+      for(let x=-W/2+2;x<W/2-2;x+=2.1){const z=-L+.7;K.box(x,0,z,2,2.3,.9,0x2B3138);K.box(x,.2,z+.46,1.86,1.95,.02,0xD8F0FF,{glass:true,em:.35});
+        for(let k=0;k<4;k++){const y=.32+k*.48;K.box(x,y,z,1.86,.02,.7,0x9AA3AB);for(let i=0;i<7;i++)K.cyl(x-.78+i*.26,y+.02,z+.1,.035,.26,[0xC0392B,0xF2F2F2,0x3C9A4A,0xE0B020,0x2E6DB4][(i+k)%5])}}
+      K.solid(-W/2,W/2,-L,-L+1.2,2.3,"ns");R(-W/2+1,W/2-1,-L+.2,-L+1.2,"fr");
+      /* фрукты и выпечка вдоль левой стены */
+      for(let z=-14;z>-58;z-=5){const x=-W/2+1.6;K.box(x,0,z,1.6,.75,3.2,0x7A5A3A);K.solid(x-.8,x+.8,z-1.6,z+1.6,.75,"ns");R(x-.8,x+.8,z-1.6,z+1.6,"fruit");
+        const fc=[0xF28C28,0xC0392B,0x8DBF3A,0xF2D23A,0x6A2E5A][Math.abs(z)%5];const n=lite?10:22;for(let i=0;i<n;i++){const r=.07+rnd()*.02;K.sph(x-.55+rnd()*1.1,.8+r+Math.floor(i/8)*.06,z-1.4+rnd()*2.8,r,fc)}}
+      for(let z=-60;z>-70;z-=3.4){const x=-W/2+1.4;K.box(x,0,z,1.2,1.6,3,0xC8A27A);K.solid(x-.6,x+.6,z-1.5,z+1.5,1.6,"ns");for(let k=0;k<3;k++)for(let i=0;i<6;i++)K.tube(x-.35,x+.35,.42+k*.5,z-1.2+i*.48,.07,0xC98A4A)}
+      /* аптека и цветы вдоль правой стены */
+      {const x=W/2-1.6,z=-44;K.box(x,0,z,1.2,1.05,5,0xF4F5F7);K.solid(x-.6,x+.6,z-2.5,z+2.5,1.05,"ns");R(x-.6,x+.6,z-2.5,z+2.5,"ph");K.box(W/2-.35,0,z,.5,2.4,6,0xE9EEF2);
+        for(let k=0;k<4;k++)for(let i=0;i<14;i++)K.box(W/2-.4,.4+k*.5,z-2.7+i*.4,.12,.16,.22,[0x3B6FB0,0xF4F5F7,0x3A9A6A,0xD23A2A][(i+k)%4]);
+        textPlane(textCanvas("Аптека","сон, фон, ровный день",{w:900,h:240,ts:66,bs:32,pad:30,bg:"#FFFFFF",fg:"#1E242A",fg2:"#3B6FB0",font:"Golos Text, sans-serif"}),1.6,.42,W/2-.6,3,z,-Math.PI/2);
+        pillMesh(x-.2,1.05,z+.6,-Math.PI/2);pillMesh(x-.1,1.05,z-.8,-Math.PI/2)}
+      for(let z=-16;z>-30;z-=3.5){const x=W/2-1.4;K.box(x,0,z,1,.6,2.6,0x3A4A3A);K.solid(x-.5,x+.5,z-1.3,z+1.3,.6,"ns");for(let i=0;i<10;i++){const fx=x-.3+rnd()*.6,fz=z-1.1+rnd()*2.2;K.cyl(fx,.6,fz,.012,.4,0x3C7A3C);K.sph(fx,1.02,fz,.07,[0xE05A8A,0xF2F2F2,0xE0B020,0xC0392B][i%4])}}
+      /* остров у входа: пирамида колы с именем, печенье, ракушка, кружки */
+      {const z=-12.5;K.box(0,0,z,3.2,.5,1.6,0xC0392B);K.solid(-1.6,1.6,z-.8,z+.8,.5);R(-1.6,1.6,z-.8,z+.8,"isle");
+        for(let l=0;l<5;l++)for(let i=0;i<9-l*2;i++)K.cyl(-1.2+l*.24+i*.28,.5+l*.3,z,.045,.28,0xC0392B);
+        mkSpecial(0,1.3,z,"Кола с именем","Бутылка, которую Vera нашла на полке в январе. На этикетке — его имя. Здесь таких бутылок целая пирамида, и на всех то же имя: ни одной чужой.",79,0xC0392B,[2.6,1.2,.9])}
+      {const x=-4.5,z=-12.5;K.box(x,0,z,1.4,.9,1,0x2B2B2B);K.solid(x-.7,x+.7,z-.5,z+.5,.9);R(x-.7,x+.7,z-.5,z+.5,"isle");for(let i=0;i<12;i++)K.cyl(x-.5+(i%6)*.2,.9+Math.floor(i/6)*.07,z,.06,.06,0x1E1A18);
+        mkSpecial(x,1.05,z,"Печенье, которое берёт Vera","Чёрное печенье с белым кремом. Vera разламывает его пополам и отдаёт половину без крема. Всегда. Здесь все упаковки уже разломаны правильно.",79,0x1E1A18,[1.2,.3,.8])}
+      {const x=4.5,z=-12.5;K.box(x,0,z,1.4,.9,1,0xE9EEF2);K.solid(x-.7,x+.7,z-.5,z+.5,.9);R(x-.7,x+.7,z-.5,z+.5,"isle");for(let i=0;i<8;i++){K.cyl(x-.5+(i%4)*.33,.9,z-.2+Math.floor(i/4)*.4,.05,.1,[0xF2F2F2,0x2E6DB4,0xE0B020,0xC0392B][i%4])}
+        mkSpecial(x,1.05,z,"Кружки","Vera всегда выбирает не ту кружку. Здесь все кружки — та. Выбирать не из чего.",154,0x2E6DB4,[1.2,.3,.8])}
+      {const x=0,z=-58.5;K.box(x,0,z,.6,1,.6,0xF0EFEC);K.solid(x-.3,x+.3,z-.3,z+.3,1);R(x-.3,x+.3,z-.3,z+.3,"isle");K.sph(x,1.06,z,.06,0xEDE2D2);
+        mkSpecial(x,1.1,z,"Пустая ракушка · 0,94","Дом, откуда ушли. Число на табличке — оценка лучшего разговора канала. Ракушка отсканирована идеально: без песка внутри.",112,0xEDE2D2,[.5,.4,.5])}
+      /* цифровая Vera — у полки «Детство» */
+      {const f=figure(0xE0B020,null);f.scale.setScalar(.66);f.position.set(-7.2,0,-24);f.rotation.y=Math.PI/2;S.add(f);
+        mkSpecial(-7.2,.6,-24,"Цифровая Vera","Берёт то, что берёт всегда. Не спрашивает, зачем ты здесь. Ей восемь, и ей будет восемь.",154,0xE0B020,[.5,1.2,.5])}
+      textPlane(textCanvas("Из колонок — то, что он любил в девять лет","Всё сходится: ни одной сбитой ноты.",{w:1100,h:260,ts:48,bs:30,pad:34,bg:"#FFFFFF",fg:"#1E242A",font:"Golos Text, sans-serif"}),2.6,.62,0,4.3,-15.6,0)}
+    /* особые вещи супермаркета: невидимый объём для выбора + карточка */
+    function mkSpecial(x,y,z,title,text,n,col,sz){const s=sz||[.4,.4,.4];const me=new T.Mesh(new T.BoxGeometry(s[0],s[1],s[2]),new T.MeshBasicMaterial({visible:false}));me.position.set(x,y,z);S.add(me);
+      me.userData={mkc:{title,text,n},label:title};clickable.push(me);MK.cards.push([x,z]);return me}
+    function mkCard(c){if(locked())document.exitPointerLock();pause();const d=document.createElement("div");d.className="mz-mkc";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label",c.title);
+      d.innerHTML=`<div class="mz-mkcb"><b>${c.title.replace(/[&<>]/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[s]))}</b><p>${c.text.replace(/[&<>]/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[s]))}</p><div class="mz-mkcr">${c.n?`<button type="button" data-k="open">Запись ${c.n} →</button>`:""}<button type="button" data-k="x">Закрыть</button></div></div>`;
+      wrap.appendChild(d);const close=()=>{d.remove();try{canvas.focus({preventScroll:true})}catch(e){}};
+      d.addEventListener("click",ev=>{const b=ev.target.closest("[data-k]");if(ev.target===d||(b&&b.dataset.k==="x")){close();return}if(b&&b.dataset.k==="open"){close();if(FS&&FS.mode)try{FS.exit()}catch(e){}location.hash="#e"+c.n}});
+      d.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.preventDefault();close()}});setTimeout(()=>{const b=d.querySelector("[data-k]");if(b)b.focus()},20)}
+    function mkStep(now){if(now-(mkStep.t||0)<200)return;mkStep.t=now;if(P.z>-.9&&Math.abs(P.x)<2.2&&!mkStep.busy){mkStep.busy=true;goFloor("book","музей книги")}}
+    function mkMap(){const W=mapC.clientWidth||232,dpr=Math.min(2,window.devicePixelRatio||1),Hh=MTOT,g=mg;if(!W)return;if(mapC.width!==Math.round(W*dpr)||mapC.height!==Math.round(Hh*dpr)){mapC.width=Math.round(W*dpr);mapC.height=Math.round(Hh*dpr);mapC.style.height=Hh+"px"}
+      g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle="#EEF2F6";g.fillRect(0,0,W,Hh);const sc=Math.min((W-16)/MK.W,(Hh-26)/MK.L),ox=W/2,oy=8,mx=x=>ox+x*sc,my=z=>oy-z*sc;
+      g.strokeStyle="#5A6470";g.lineWidth=1.5;g.strokeRect(mx(-MK.W/2),my(0),MK.W*sc,MK.L*sc);
+      const C2={g:"#B9BEC4",till:"#55606A",fr:"#2B3138",fruit:"#C98A4A",ph:"#3B6FB0",isle:"#C0392B",cart:"#9AA3AB",col:"#D8DEE3"};
+      MK.rects.forEach(([x0,x1,z0,z1,k])=>{g.fillStyle=C2[k]||"#B9BEC4";g.fillRect(mx(x0),my(z1),(x1-x0)*sc,(z1-z0)*sc)});
+      g.fillStyle="#E03A1E";MK.cards.forEach(([x,z])=>{g.beginPath();g.arc(mx(x),my(z),2.2,0,7);g.fill()});
+      PEERS.forEach(p=>{g.fillStyle=p.color||"#8AB";g.beginPath();g.arc(mx(p.x),my(p.z),3,0,7);g.fill()});
+      {const x=mx(P.x),y=my(P.z),c=Math.cos(P.yaw),sn=-Math.sin(P.yaw);g.save();g.translate(x,y);g.rotate(Math.atan2(sn,c)+Math.PI/2);g.fillStyle="#1E242A";g.beginPath();g.moveTo(0,-6);g.lineTo(4,4);g.lineTo(0,2);g.lineTo(-4,4);g.closePath();g.fill();g.restore()}
+      g.fillStyle="#1E242A";g.font="11px ui-monospace,Menlo,monospace";g.textBaseline="middle";g.fillText("супермаркет · вход снизу · красные — особые вещи",6,Hh-9);g.textBaseline="alphabetic";mapDirty=false}
+
     /* кнопки залов */
     /* «База Героев» в полосе залов — сразу после «Квартир», как ответвление */
     /* этап 9: ветка у «Квартир» — «↳ Коридор» и квартиры — тоже ответвления после «Базы» */
     const BRI=HALLZ.map((h,i)=>h.branch&&!(h.room&&h.room.bar===false)?i:-1).filter(i=>i>=0);
     /* этап 13: ветка зала автора — сразу после своего зала */
     const ABI=p=>BRQ.filter(Q=>Q.br.i===p).map(Q=>Q.hi);
-    bar.innerHTML=LB?'<button type="button" data-h="0">Библиотека</button>':WORLD?wBar():[0,...BRI.filter(i=>!HALLZ[i].abr),...ABI(0),...HALLZ.slice(1,NH).flatMap((_,i)=>(i+1===BASE_HALL?[i+1,IB,IB2]:[i+1]).concat(ABI(i+1)))].map(i=>{const h=HALLZ[i],bs=i===IB||i===IB2,br=bs||h.branch;
+    bar.innerHTML=LB?'<button type="button" data-h="0">Библиотека</button>':MK?'<button type="button" data-h="0">Супермаркет</button>':WORLD?wBar():[0,...BRI.filter(i=>!HALLZ[i].abr),...ABI(0),...HALLZ.slice(1,NH).flatMap((_,i)=>(i+1===BASE_HALL?[i+1,IB,IB2]:[i+1]).concat(ABI(i+1)))].map(i=>{const h=HALLZ[i],bs=i===IB||i===IB2,br=bs||h.branch;
       return `<button type="button" data-h="${i}"${br?` class="mz-branch" title="${bs?"Боковой зал у «Предметов» · "+TN(h.k):h.abr?"Зал автора у зала «"+HN(SPEC[h.par].k)+"» · "+HN(h.k):"Боковая ветка у «Квартир» · "+HN(h.k)}"`:""}>${br?"↳ ":""}${h.branch?h.short:bs?BASE_T[h.k][1]:HN(h.k)}</button>`}).join("");
     function goHall(i){const hz=HALLZ[i];if(!hz)return;const sd=!!hz.side,sp=hz.spawn;P.x=sp?sp.x:sd?BASE.x0+1.2:0;P.z=sp?sp.z:sd?BASE.DZ:hz.z0-2.2;P.yaw=sp?sp.yaw:sd?-Math.PI/2:0;P.y=0;C.yaw=P.yaw;C.pitch=clampPitch(-.2);V.x=V.z=V.vy=0;V.ground=true;target=null;piv.set(P.x,1.55,P.z);try{canvas.focus({preventScroll:true})}catch(e){}}
     bar.querySelectorAll("button").forEach(b=>b.onclick=()=>goHall(+b.dataset.h));
@@ -2102,7 +2269,7 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
     /* смена облика (панель «персонаж»): фигура пересобирается на месте, облик уходит в присутствие (поле k) */
     onLook=L=>{if(stopped)return;const old=me;me=figure(0x3F7F8E,L);me.position.copy(old.position);me.rotation.y=old.rotation.y;S.remove(old);old.userData.fig.mats.forEach(m=>m.dispose());S.add(me);P.k=lookStr(L);canvas.__mz.me=me};
     const piv=new T.Vector3(P.x,1.55,P.z),pivT=new T.Vector3(),back=new T.Vector3(),cray=new T.Raycaster();
-    canvas.__mz={P,C,V,me,get near(){return nearObj},get fp(){return fpMode()}};
+    canvas.__mz={P,C,V,me,get dno(){return typeof DNO!=="undefined"&&DNO.grp?[DNO.grp.position.x,DNO.grp.position.z]:null},get lib(){return LB?[LB.L,LB.q,LB.r,DNO.still]:null},get dream(){return typeof DREAM!=="undefined"?DREAM.k:0},get near(){return nearObj},get fp(){return fpMode()}};
     /* другие посетители: та же фигура своего цвета, имя, реплика */
     const AV={};
     const nameTex=n=>new T.CanvasTexture(textCanvas(n,"",{w:512,h:96,ts:44,pad:22,bg:"#141619",fg:"#E9EDF0",font:"Golos Text, sans-serif"}));
@@ -3132,7 +3299,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
           R_.list.push(["скрытая дверь (закрыта)",dr.wall,0])});
         const L=ROOMB;(r.props||[]).forEach(p=>{const f=L[p[0]];if(f)f(K,R_,p[1],p[2],p[3]||{})})});
     })();
-    if(WORLD&&!LB)wDecor();
+    if(WORLD&&!LB&&!MK)wDecor();if(MK)mkDecor();if(BOOK)bookPill();
     const PR=PROPS.finish();
     if(BOOK)bookLate();
     /* этап 9: фотографии владельца — ленивая загрузка, крупный просмотр (просмотрщик сайта, если он доступен как window.__lightbox(src, подпись, opener); иначе — свой) */
@@ -3276,7 +3443,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       {const x=ox,y=oy,c=Math.cos(P.yaw),sn=-Math.sin(P.yaw),px=-sn,py=c;g.fillStyle="#FFFFFF";g.strokeStyle="#0E1013";g.lineWidth=1.2;g.beginPath();g.moveTo(x+c*6.5,y+sn*6.5);g.lineTo(x-c*4+px*4,y-sn*4+py*4);g.lineTo(x-c*2,y-sn*2);g.lineTo(x-c*4-px*4,y-sn*4-py*4);g.closePath();g.fill();g.stroke()}
       g.restore();
       g.fillStyle="#0E0B08";g.fillRect(0,MH,W,18);g.fillStyle="#CFC6B4";g.font="11px ui-monospace,Menlo,monospace";g.textBaseline="middle";g.textAlign="left";g.fillText("ярус "+LB.L+" · зал "+LB.q+", "+LB.r,8,MH+9);g.textAlign="left";g.textBaseline="alphabetic";mapDirty=false}
-    function drawMap(){if(LB){libMap();return}if(WORLD){drawMapW();return}if(MPX!==drawMap.mpx){drawMap.mpx=MPX;MP=null}const W=mapC.clientWidth||232,dpr=Math.min(2,window.devicePixelRatio||1),g=mg;if(!W)return;
+    function drawMap(){if(LB){libMap();return}if(MK){mkMap();return}if(WORLD){drawMapW();return}if(MPX!==drawMap.mpx){drawMap.mpx=MPX;MP=null}const W=mapC.clientWidth||232,dpr=Math.min(2,window.devicePixelRatio||1),g=mg;if(!W)return;
       if(mapC.width!==Math.round(W*dpr)||mapC.height!==Math.round(MTOT*dpr)){mapC.width=Math.round(W*dpr);mapC.height=Math.round(MTOT*dpr)}
       if(!MP)MP=clickable.filter(o=>o.userData.id&&!o.userData.go).map(o=>({o,b:hb(o),id:o.userData.id}));
       /* в «Базе» окрестность сдвигается поперёк, чтобы зал был виден целиком */
@@ -3327,7 +3494,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       {const[x,y]=cell(P.z,P.x);g.fillStyle="#FFFFFF";g.strokeStyle="#0E1013";g.beginPath();g.arc(x,y,2.8,0,7);g.fill();g.stroke()}
       mapDirty=false}
     on(mapC,"pointerdown",ev=>ev.stopPropagation());
-    on(mapC,"click",ev=>{if(LB)return;if(WORLD){mapClickW(ev);return}const rc=mapC.getBoundingClientRect();if(!rc.width)return;const x=(ev.clientX-rc.left)*(mapC.clientWidth/rc.width),y=(ev.clientY-rc.top)*(MTOT/rc.height),W=mapC.clientWidth;let i=-1;
+    on(mapC,"click",ev=>{if(LB||MK)return;if(WORLD){mapClickW(ev);return}const rc=mapC.getBoundingClientRect();if(!rc.width)return;const x=(ev.clientX-rc.left)*(mapC.clientWidth/rc.width),y=(ev.clientY-rc.top)*(MTOT/rc.height),W=mapC.clientWidth;let i=-1;
       if(y>=MLH+MGAP+MSH+1){const row1=y<MP_.br[1]+MP_.br[3]+2;if(row1&&x>=MP_.br[0]-1&&x<=MP_.br[0]+MP_.br[2]+1)i=IB;else if(row1&&MP_.br2&&x>=MP_.br2[0]-1&&x<=MP_.br2[0]+MP_.br2[2]+1)i=IB2;else{const q=(MP_.bb||[]).find(q=>x>=q[0]-1&&x<=q[0]+q[2]+1&&(row1?q[1]===MP_.br[1]:q[1]!==MP_.br[1]));if(q)i=q[4]}}
       else if(y>=MLH+MGAP/2)i=Math.floor(x/(W/NH));else{const zz=P.z-(x-W*.42)/MSC,xx=(y-MLH/2)/MSC+MP_.mcx,ab=BRQ.find(Q=>{const b=HALLZ[Q.hi].hit;return xx>=b[0]&&xx<=b[1]&&zz>=b[2]&&zz<=b[3]});i=ab?ab.hi:xx>BASE.xm&&zz<=BASE.z0&&zz>=BASE.z1&&xx<=BASE.x1+.2?IB:xx>BASE2.xm&&zz<=BASE2.z0&&zz>=BASE2.z1&&xx<=BASE2.x1?IB2:xx<CORR.xm?(k=>{const h=HALLZ[k];return xx>=h.x0-.3&&xx<=h.x1+.3&&zz<=h.z0+.3&&zz>=h.z1-.3?k:-1})(hallAt(zz,xx)):HALLZ.findIndex(h=>!h.side&&zz<=h.z0&&zz>=h.z1)}
       if(i>=0&&i<HALLZ.length)goHall(i)});
@@ -3379,7 +3546,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       if(joy){f-=joy.dy;s+=joy.dx}
       C.tv=(C.tv||0)+(turn*2-(C.tv||0))*(1-Math.exp(-dt*10));if(Math.abs(C.tv)<1e-3)C.tv=0;C.yaw+=C.tv*dt;if(turn)lastLook=now;
       const sy=Math.sin(C.yaw),cy=Math.cos(C.yaw);let ix=-sy*f+cy*s,iz=-cy*f-sy*s,m=Math.hypot(ix,iz);if(m>1){ix/=m;iz/=m;m=1}
-      const spd=(keys.ShiftLeft||keys.ShiftRight||keys.RunTap)?RUN:WALK;let tx=ix*spd,tz=iz*spd;
+      const spd=((keys.ShiftLeft||keys.ShiftRight||keys.RunTap)?RUN:WALK)*(1-.35*DREAM.k);let tx=ix*spd,tz=iz*spd;
       const rail_=LB?libRail(dt,ix,iz,m,spd,f):false;
       if(m>.05)target=null;else if(target){const dx=target.x-P.x,dz=target.z-P.z,d=Math.hypot(dx,dz);if(d<.15){target=null;tx=tz=0}else{const v=WALK*Math.min(1,d/.6);tx=dx/d*v;tz=dz/d*v}}
       if(GS.sit&&(m>.05||target||jumpQ))toggleSit(false);if(GS.waveT>0){GS.waveT-=dt;if(GS.waveT<=0){GS.waveT=0;syncG()}}
@@ -3409,13 +3576,13 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       /* шаги по фазе походки: каждый полупериод — шаг (бег — чаще и громче) */
       {const ss_=Math.sin(me.userData.fig.ph)>=0;if(V.ground&&sp>.6){if(ss_!==frame._ss)snd.step(sp>WALK+.6,V.gy>.05?"furn":HALLZ[hi].floor)}frame._ss=ss_}
       {const gy=groundAt(P.x,P.z,P.y,0);me.userData.fig.blob.position.y=gy+.013-P.y;me.userData.fig.blob.scale.setScalar(Math.max(.5,1-(P.y-gy)*.6))}
-      if(hi!==lastHall){lastHall=hi;const hz=HALLZ[hi];try{if(window.Backend&&Backend.track&&hz)Backend.track("hall",String(hz.space&&hz.space.title||hz.k||"").slice(0,80))}catch(e){}whereEl.textContent=TN(hz.k);whereSm.textContent=WORLD?(hz.world==="r"?(isHallRow(hz.space)?"ЗАЛ АВТОРА":"ПРОСТРАНСТВО ПОСЕТИТЕЛЯ"):"ЭТАЖ "+wLab(WF.floor)):hz.abr?"ЗАЛ АВТОРА":hz.branch?"БОКОВАЯ ВЕТКА":hz.side?"БОКОВОЙ ЗАЛ":`ЗАЛ ${hi+1} ИЗ ${NH}`;
+      if(hi!==lastHall){lastHall=hi;const hz=HALLZ[hi];try{if(window.Backend&&Backend.track&&hz)Backend.track("hall",String(hz.space&&hz.space.title||hz.k||"").slice(0,80))}catch(e){}whereEl.textContent=TN(hz.k);whereSm.textContent=WORLD?(hz.world==="r"?(isHallRow(hz.space)?"ЗАЛ АВТОРА":"ПРОСТРАНСТВО ПОСЕТИТЕЛЯ"):(WF.floor==="mk"?"СУПЕРМАРКЕТ · ЭТАЖ М":"ЭТАЖ "+wLab(WF.floor))):hz.abr?"ЗАЛ АВТОРА":hz.branch?"БОКОВАЯ ВЕТКА":hz.side?"БОКОВОЙ ЗАЛ":`ЗАЛ ${hi+1} ИЗ ${NH}`;
         bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.h===hi)));updFound();showTitle(hi);mapDirty=true}
       /* этап 13: из ветки зала автора видны её зал и соседи — дальние слои не отключаются */
       const ab_=!!HALLZ[hi].abr;if(BOOK&&(hi>=IB&&!ab_)!==farOff){farOff=hi>=IB&&!ab_;if(farOff)cam.layers.disable(FAR);else cam.layers.enable(FAR)}
       {const mo=BOOK&&hi>=IB&&hi!==IB&&!ab_;if(mo!==midOff){midOff=mo;if(mo)cam.layers.disable(MID);else cam.layers.enable(MID)}}
       {const no=HALLZ[hi].branch==="r"||hi===IB2;if(no!==nearOff){nearOff=no;if(no)cam.layers.disable(NEAR);else cam.layers.enable(NEAR)}}
-      stepAir(dt);stepLights();stepDbl(dt,t,hi);stepProps(hi,t,dt);if(BOOK){stepNiche(t,hi);stepTower(t,hi);stepEmb(hi)}stepPhotos(hi);if(BOOK)hsStep(hi);if(LB)libStep(dt,now);else if(WORLD)stepWorld(hi,now);else stepBranch(hi,now);if(hi!==arrSync.h){arrSync.h=hi;arrSync(hi)}mus.want(HALLZ[hi].room&&HALLZ[hi].room.mus||HALLZ[hi].k);
+      stepAir(dt);stepLights();stepDbl(dt,t,hi);stepProps(hi,t,dt);if(BOOK){stepNiche(t,hi);stepTower(t,hi);stepEmb(hi)}stepPhotos(hi);if(BOOK)hsStep(hi);if(LB)libStep(dt,now);else if(MK)mkStep(now);else if(WORLD)stepWorld(hi,now);else stepBranch(hi,now);dreamStep(now);if(LB)dnoStep(dt,now);if(BOOK)krDoorStep(now);if(hi!==arrSync.h){arrSync.h=hi;arrSync(hi)}mus.want(HALLZ[hi].room&&HALLZ[hi].room.mus||HALLZ[hi].k);
       /* звуковые постели: тот же переход у проёмов, что и у воздуха залов (±2,5 м) */
       if(now-(frame._am||0)>120){const ddt=(now-(frame._am||now))/1000;frame._am=now;const {i,j,t:tt}=blendAt(P.x,P.z),W={};
         W[HALLZ[i].k]=1-tt;if(j!==i)W[HALLZ[j].k]=tt;snd.mix(W,ddt)}

@@ -47,7 +47,10 @@ const GROUPS=[
 const BY=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
 function parse(url){
   if(!url)return null;let m;
-  if((m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/)))return {kind:"yt",id:m[1],embed:`https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0`,open:`https://www.youtube.com/watch?v=${m[1]}`};
+  /* этап 27: Shorts и Instagram (пост, рилс) — вертикальные */
+  if((m=url.match(/youtube\.com\/shorts\/([\w-]{11})/)))return {kind:"yt",vert:true,id:m[1],embed:`https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0`,open:`https://www.youtube.com/shorts/${m[1]}`};
+  if((m=url.match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]{5,40})/))){const t=m[1]==="reels"?"reel":m[1];return {kind:"ig",vert:true,id:m[2],embed:`https://www.instagram.com/${t}/${m[2]}/embed/captioned/`,open:`https://www.instagram.com/${t}/${m[2]}/`}}
+  if((m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/live\/)([\w-]{11})/)))return {kind:"yt",id:m[1],embed:`https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0`,open:`https://www.youtube.com/watch?v=${m[1]}`};
   if((m=url.match(/vimeo\.com\/(\d+)/)))return {kind:"vimeo",id:m[1],embed:`https://player.vimeo.com/video/${m[1]}?autoplay=1`,open:url};
   if((m=url.match(/music\.yandex\.\w+\/album\/(\d+)\/track\/(\d+)/)))return {kind:"yandex",audio:true,embed:`https://music.yandex.ru/iframe/#track/${m[2]}/${m[1]}`,open:url};
   if((m=url.match(/open\.spotify\.com\/(track|album|playlist)\/(\w+)/)))return {kind:"spotify",audio:true,embed:`https://open.spotify.com/embed/${m[1]}/${m[2]}`,open:url};
@@ -64,10 +67,10 @@ function block(id,compact,book){
   const x=BY[id];if(!x)return "";const p=ready(x)?parse(x.url):null;const hh=hue(x.title);
   const refs=book?book.filter(e=>x.kw&&x.kw.test(e.seg.map(s=>s.t||"").join(" "))).map(e=>e.n):[];
   const canEmbed=embed&&p&&p.embed;
-  return `<div class="media${p&&p.audio?" audio":""}" data-mid="${id}">
-   <div class="frame16"><button type="button" class="poster" data-play="${id}" style="--mc1:hsl(${hh},30%,30%);--mc2:hsl(${(hh+40)%360},25%,8%)" aria-label="${canEmbed?"Смотреть":"Открыть на YouTube"}: ${x.by} — ${x.title}">
+  return `<div class="media${p&&p.audio?" audio":""}${p&&p.vert?" vert":""}" data-mid="${id}">
+   <div class="frame16"><button type="button" class="poster" data-play="${id}" style="--mc1:hsl(${hh},30%,30%);--mc2:hsl(${(hh+40)%360},25%,8%)" aria-label="${canEmbed?"Смотреть":"Открыть"}: ${x.by} — ${x.title}">
      <span class="pl">▶</span><span class="ttl">${x.title}<small>${x.by}${x.year?" · "+x.year:""}</small></span></button></div>
-   <div class="cap"><span><b>${x.by}</b> — ${x.title}</span><a href="${openUrl(x)}" target="_blank" rel="noopener">${p?({yt:"YouTube",vimeo:"Vimeo",yandex:"Яндекс Музыка",spotify:"Spotify",link:"Ссылка"})[p.kind]:"Поиск на YouTube"} ↗</a>
+   <div class="cap"><span><b>${x.by}</b> — ${x.title}</span><a href="${openUrl(x)}" target="_blank" rel="noopener">${p?({yt:"YouTube",ig:"Instagram",vimeo:"Vimeo",yandex:"Яндекс Музыка",spotify:"Spotify",link:"Ссылка"})[p.kind]:"Поиск на YouTube"} ↗</a>
    ${refs.length?`<span style="width:100%">Звучит в записях: ${refs.slice(0,8).map(n=>`<button type="button" class="chip" style="padding:0 7px;font-size:11.5px" data-open="${n}">${n}</button>`).join(" ")}</span>`:""}</div></div>`;
 }
 function wire(root){root.querySelectorAll("[data-play]").forEach(b=>{if(b._w)return;b._w=1;b.onclick=()=>{const x=BY[b.dataset.play];const p=ready(x)?parse(x.url):null;
@@ -79,6 +82,9 @@ return {
   groups:()=>GROUPS.map(g=>({...g,items:ITEMS.filter(x=>x.g===g.g).map(x=>x.id)})),
   embedOn:()=>embed,setEmbed:v=>{embed=!!v;store.set(embed)},
   modeNote:()=>embed?"Плееры встраиваются прямо в страницу. Если блок остался пустым, площадка не пускает сторонние плееры — откройте ссылку под блоком.":"Здесь страница открыта внутри Claude, где сторонние плееры заблокированы, поэтому блоки открывают видео в новой вкладке. На собственном хостинге (например, GitHub Pages) включите «встраивать плееры» внизу — видео будут играть прямо в записи.",
-  add:x=>{ITEMS.push(x);BY[x.id]=x}
+  add:x=>{ITEMS.push(x);BY[x.id]=x},
+  /* этап 27: блок для любой ссылки (ролики, прикреплённые автором к записям). title/by — подписи на постере */
+  fromUrl(url,meta){meta=meta||{};const p=parse(url);if(!p||p.kind==="link")return null;const id="u_"+(p.kind+"_"+(p.id||hue(url)));if(!BY[id]){const x={id,url,title:meta.title||({yt:"Ролик YouTube",ig:"Рилс в Instagram",vimeo:"Ролик Vimeo"})[p.kind]||"Ролик",by:meta.by||({yt:"YouTube",ig:"Instagram",vimeo:"Vimeo"})[p.kind]||"",year:meta.year||"",g:"story"};ITEMS.push(x);BY[id]=x}return id},
+  parse
 };
 })();
