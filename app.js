@@ -442,7 +442,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   w.querySelectorAll("[data-pv]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));w.querySelector(".twpm").textContent="Ваш голос записан в этом браузере. Ответ — в следующих записях."});
 function twCard(p){const A=window.Twins.ACC[p.a],S=window.Twins.SER[p.s];const first=String(p.t).split(/(?<=[.!?])\s/)[0];
   return `<article class="igpost twpost"><div class="ighead"><span class="igava" style="background:${A.col}">${esc(A.name.replace(/[«»]/g,"").slice(0,1))}</span><b>${esc(A.name)}</b><span>${esc(p.d)} · ${esc(S.title)}</span></div>
-   <div class="twsq" style="--tc:${A.col}"><span>${esc(first.length>150?first.slice(0,147)+"…":first)}</span><i>@${esc(A.h)}</i></div>
+   ${p.car&&window.TwAnim?`${p.title?`<p class="twtitle">${esc(p.title)}</p>`:""}${TwAnim.carousel(p,540)}`:`<div class="twsq" style="--tc:${A.col}"><span>${esc(first.length>150?first.slice(0,147)+"…":first)}</span><i>@${esc(A.h)}</i></div>`}
    ${p.tone||p.clk!=null?`<p class="twmeta">${p.tone?`<span class="twtone ${p.tone}">${p.tone==="dark"?"тёмный выпуск":"светлый выпуск"}</span>`:""}${p.clk!=null?`<span class="twclk" title="Часы сингулярности: минут до полуночи"><i style="--a:${(360-p.clk*6)}deg"></i>до полуночи ${p.clk} мин</span>`:""}</p>`:""}
    <p class="ighook">${esc(p.t)}</p>${p.sc?`<dl class="twsc">${["Удивляет","Тревожит","Останется"].map((k,i)=>`<div><dt>${k}</dt><dd aria-label="${p.sc[i]} из 5">${"●".repeat(p.sc[i])}${"○".repeat(5-p.sc[i])}</dd></div>`).join("")}</dl>`:""}${p.v?`<p class="twv">${esc(p.v)}</p>`:""}${p.q?`<p class="twq">Вопрос к вам: ${esc(p.q)}</p>`:""}${p.poll?twPoll(p):""}${p.src&&p.src.length?`<p class="twsrc">Источники: ${p.src.map(esc).join("; ")}</p>`:""}
    ${p.c&&p.c.length?`<ul class="twcom">${p.c.map(([w,t])=>`<li><b>${esc(w)}</b> ${esc(t)}</li>`).join("")}</ul>`:""}
@@ -459,6 +459,7 @@ function showPosts(){clearView();setNav("posts");const TW=window.Twins;
      <div class="seg" role="group" aria-label="Серии">${sers.length>1?`<button type="button" data-ts="" aria-pressed="${!twSer}">Все серии</button>`:""}${sers.map(([k,s])=>`<button type="button" data-ts="${k}" aria-pressed="${twSer===k||sers.length===1}">${esc(s.title)}</button>`).join("")}</div>
      <p class="hint">${esc((sers.find(([k])=>k===twSer)||sers[0])[1].note)}${vis.length<all.length?` · на выбранную дату сайта видно ${vis.length} из ${all.length}`:""}</p>
      <div class="igfeed">${vis.map(twCard).join("")||`<p class="hint">На эту дату сайта постов ещё нет.</p>`}</div>`;
+    if(window.TwAnim){TwAnim.css();TwAnim.wire(body)}
     body.querySelectorAll("[data-ts]").forEach(b=>b.onclick=()=>{twSer=b.dataset.ts;draw()})};
   view.querySelectorAll("[data-tw]").forEach(b=>b.onclick=()=>{twAcc=b.dataset.tw;twSer="";try{sessionStorage.setItem("cv2_twacc",twAcc)}catch(e){}draw()});draw()}
 
