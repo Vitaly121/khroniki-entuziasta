@@ -25,7 +25,7 @@ function build(kind,A){const BOOK=A.BOOK,BY=A.BY,G=A.GROUPS,gcol=e=>{try{return 
     const N=BOOK.filter(e=>deg[e.n]).map(e=>({id:"e"+e.n,label:`${e.n} · ${e.t}`,short:String(e.n),r:3.5+Math.sqrt(deg[e.n])*1.4,col:gcol(e),go:"e"+e.n,info:`вещей возвращается: ${deg[e.n]}`}));
     const E=Object.entries(W).map(([k,w])=>{const [a,b]=k.split("-");return {a:"e"+a,b:"e"+b,w,col:"rgba(176,48,42,.22)",label:names[k].slice(0,3).join(", ")+(names[k].length>3?"…":"")}});
     return {N,E,legend:Object.entries(G).map(([k,g])=>[g.color,g.name]).concat([["rgba(176,48,42,.5)","линия — вещь из одной записи возвращается в другой"]]),note:"Вещи книги возвращаются: кружка, тетрадь, коробки. Линия соединяет запись, где вещь появилась, с записью, куда она вернулась. Наведите на линию узла — увидите вещи."}}}
-const TABS=[["people","Люди и двойники"],["diss","Растворение связей"],["near","Рядом по смыслу"],["objs","Вещи возвращаются"]];
+const TABS=[["near","Мысли"],["objs","Вещи"],["people","Люди"]];
 function stateAt(steps,n){let s=null;for(const st of steps){if(st[0]<=n)s=st;else break}return s}
 function mount(host){const A=window.__APP;if(!A||!host)return;
   host.className="gbox";host.innerHTML=`<div class="g-head"><div class="eyebrow">графы книги · ${A.BOOK.length} записей · ${(window.CHRON||[]).length} персонажей · ${((window.BOOKDATA||{}).objs||[]).length} вещей</div><h1>Год Viktor в&nbsp;графах</h1>
@@ -70,7 +70,7 @@ function mount(host){const A=window.__APP;if(!A||!host)return;
   host.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{host.querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));stopPlay();load(b.dataset.g)});
   host.querySelector("#gSlR").oninput=ev=>{slN=+ev.target.value;host.querySelector("#gSlN").textContent=slN;stopPlay();draw()};
   host.querySelector("#gPlay").onclick=()=>{if(play){stopPlay();return}play=1;if(slN>=154)slN=1;host.querySelector("#gPlay").textContent="❚❚ пауза";if(!raf)raf=requestAnimationFrame(loop)};
-  const ro=new ResizeObserver(()=>{const ow=W,oh=H;size();if(ow&&oh)nodes.forEach(n=>{n.x*=W/ow;n.y*=H/oh});draw()});ro.observe(cv);size();load("people");
+  const ro=new ResizeObserver(()=>{const ow=W,oh=H;size();if(ow&&oh)nodes.forEach(n=>{n.x*=W/ow;n.y*=H/oh});draw()});ro.observe(cv);size();load("near");
   try{A.cleanup().push(()=>{alive=false;ro.disconnect();if(raf)cancelAnimationFrame(raf)})}catch(e){}}
 const CSS=`.gbox{position:relative;background:var(--sheet,#fff);border:1px solid var(--line,#ddd);border-radius:2px;padding:20px 22px 14px;display:flex;flex-direction:column;gap:10px}
 .gbox h1{margin:4px 0 6px;font-size:clamp(28px,4vw,44px)}.g-tabs{display:flex;gap:6px;flex-wrap:wrap}.g-tabs button{min-height:36px;padding:6px 12px;border:1px solid var(--line,#ccc);background:transparent;border-radius:2px;font:inherit;font-size:14px;cursor:pointer;color:var(--muted)}

@@ -28,6 +28,7 @@ function show(){const app=window.__APP;if(!app)return;css();app.clearView();app.
     <table><thead><tr><th>Имя в клубе</th><th>Что даёт</th><th>По чему узнают</th></tr></thead><tbody>${CORE.map(r=>`<tr><td><i>${esc(r[0])}</i></td><td>${esc(r[1])}</td><td>«${esc(r[2])}»</td></tr>`).join("")}</tbody></table>
     <div class="ey">Протокол дна · среда, 24 мая 2028</div><ol>${PROT.map(([t,x])=>`<li><span>${esc(t)}</span>${esc(x)}</li>`).join("")}</ol>
     <p style="margin-top:20px">Вы прошли три загадки, и ответом на каждую было действие: поверили комментарию, прочитали протокол, промолчали. По правилам клуба это и есть вступление. Имени вам не дадут — его даёт тот, кто первым над вами посмеётся.</p>
+    ${window.Twins?(()=>{const D=Twins.P.filter(p=>p.del);return D.length?`<div class="ey" style="margin-top:24px">Удалённые посты · хранятся здесь</div><ol>${D.map(p=>`<li><span>${esc(p.d.replace(/ 20\d\d$/,""))}</span>${esc((Twins.ACC[p.a]||{}).name||"")}: ${esc(p.t)}</li>`).join("")}</ol>`:""})():""}
     <button type="button" data-go="club">Наверх, в клуб</button></div>`}
 return {show,open};
 })();

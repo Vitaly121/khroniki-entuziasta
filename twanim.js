@@ -269,7 +269,8 @@ const CV={
 };
 function drawCover(g,W,H,t,P){const S=P.s||"self",R=seed((P.a||"")+(P.n||0)+(P.d||""));g.setTransform(1,0,0,1,0,0);g.fillStyle=(BG[P.a]||["#fff"])[0];g.fillRect(0,0,W,H);try{(CV[S]||CV.self)(g,W,H,t,P,R)}catch(e){}
   const c=S==="sing"?["#17171B","#F4E8CE"]:(BG[P.a]||["#fff","#111"]);let txt=String(P.t||"").split(/(?<=[.!?])\s/)[0];if(txt.length>70)txt=txt.slice(0,67)+"…";
-  g.fillStyle=c[0]+"E6";g.fillRect(0,H*.86,W,H*.14);g.fillStyle=c[1];let fs=W*.042;g.font=`600 ${fs}px Golos Text,system-ui,sans-serif`;while(g.measureText(txt).width>W*.9&&fs>W*.026){fs-=1;g.font=`600 ${fs}px Golos Text,system-ui,sans-serif`}g.textBaseline="middle";g.fillText(txt,W*.05,H*.93);g.fillStyle=ACOL[P.a]||c[1];g.fillRect(0,H*.86,W,4)}
+  g.fillStyle=c[0]+"E6";g.fillRect(0,H*.86,W,H*.14);g.fillStyle=c[1];let fs=W*.042;g.font=`600 ${fs}px Golos Text,system-ui,sans-serif`;while(g.measureText(txt).width>W*.9&&fs>W*.026){fs-=1;g.font=`600 ${fs}px Golos Text,system-ui,sans-serif`}g.textBaseline="middle";g.fillText(txt,W*.05,H*.93);g.fillStyle=ACOL[P.a]||c[1];g.fillRect(0,H*.86,W,4);
+  if(P.clue){g.save();g.translate(W*.88,H*.1);g.rotate(-.18);g.strokeStyle="#B0302A";g.lineWidth=3;g.beginPath();g.arc(0,0,W*.055,0,Math.PI*2);g.stroke();g.fillStyle="#B0302A";g.font=`700 ${W*.06}px Golos Text,system-ui`;g.textAlign="center";g.textBaseline="middle";g.fillText(P.clue,0,2);g.restore();g.textAlign="left"}}
 function mountCover(c,P){c.width=c.width||540;c.height=c.height||540;const o={c,g:c.getContext("2d"),P,k:0,vis:!io,cov:1};c.__tw=o;live.add(o);drawCover(o.g,c.width,c.height,2.5,P);if(io)io.observe(c);else if(!raf&&!reduce)raf=requestAnimationFrame(loop)}
 /* живые холсты: рисуем только видимые */
 const live=new Set();let raf=0;const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
