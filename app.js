@@ -156,7 +156,7 @@ const view=$("#view");
 let cleanup=[];
 function clearView(){cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];view.innerHTML="";window.scrollTo(0,0)}
 function setNav(v){document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.view===v?"true":"false"));
-  const t=v===""?"home":(["media","map","tally","search"].includes(v)?"more":v);document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t?"true":"false"));
+  const t=v===""?"home":(["media","map","tally","search","posts","meaning","museum","reels"].includes(v)?"more":v);document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t?"true":"false"));
   const s=document.getElementById("msheet");if(s)s.hidden=true}
 const group=e=>GROUP_OF[e.v]||"viktor";
 const color=e=>GROUPS[group(e)].color;
@@ -448,7 +448,7 @@ function twCard(p){const A=window.Twins.ACC[p.a],S=window.Twins.SER[p.s];const f
    ${p.c&&p.c.length?`<ul class="twcom">${p.c.map(([w,t])=>`<li><b>${esc(w)}</b> ${esc(t)}</li>`).join("")}</ul>`:""}
    <button type="button" class="lnk" data-open="${p.n}">${lab(p.n)} · ${esc(BY[p.n]?BY[p.n].t:"")} →</button></article>`}
 function showPosts(){clearView();setNav("posts");const TW=window.Twins;
-  view.innerHTML=`<div class="page-head"><div class="eyebrow">Лента Viktor · ${FEED.length} ${(n=>n%10===1&&n%100!==11?"пост":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"поста":"постов")(FEED.length)} · ноябрь 2027 — после финала</div><h2>Посты</h2><div class="sub">Каждый пост — факт из исследования и вывод на шаг дальше. Чего в посте нет, лежит в записи рядом. До февраля пишет Viktor, в феврале — «Viktor от N», с конца февраля каждый день в 9:00 — «Viktor от Valentina».</div></div>
+  view.innerHTML=`<div class="page-head"><div class="eyebrow">Лента Viktor · ${FEED.length} ${(n=>n%10===1&&n%100!==11?"пост":n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"поста":"постов")(FEED.length)} · ноябрь 2027 — после финала</div><h2>Посты</h2><div class="sub">Соцсети книги. Первая лента — научпоп Viktor: факт из исследования и вывод на шаг дальше (до февраля пишет он сам, в феврале — «Viktor от N», с конца февраля каждый день в 9:00 — «Viktor от Valentina»). Остальные — ленты его двойников и близких: у каждого свои серии, истории в каруселях и голосования. Посты «из будущего» прячутся, пока дата сайта до них не дошла.</div></div>
    ${TW?`<nav class="twtabs" aria-label="Ленты"><button type="button" data-tw="feed" aria-pressed="${twAcc==="feed"}"><span class="igava">V</span>Viktor · научпоп</button>${Object.entries(TW.ACC).map(([k,a])=>`<button type="button" data-tw="${k}" aria-pressed="${twAcc===k}"><span class="igava" style="background:${a.col}">${esc(a.name.replace(/[«»]/g,"").slice(0,1))}</span>${esc(a.name)}</button>`).join("")}</nav><div id="twBody"></div>`:""}
    <div id="twFeed">${window.Floors?Floors.visitorPostsSection():""}<div class="flsec"><h3>Лента Viktor</h3></div><div class="igfeed">${FEED.map(p=>postCard(p,true)).join("")}</div></div>`;if(window.Floors)Floors.wireVisitorPosts();
   if(!TW)return;const body=view.querySelector("#twBody"),feedEl=view.querySelector("#twFeed");
