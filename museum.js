@@ -1110,7 +1110,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
        Зоны отличаются полом, светом и подвесными табличками: галерея ядра, предбанник, амфитеатр с лекциями, приливная,
        архив протоколов, «Двадцать минут», пожертвования, портал в Вавилонскую библиотеку. За северным проёмом — берег океана. ---------- */
     const CLR=[
-     {k:"cor",name:"Галерея ядра",x0:-2.4,x1:2.4,z0:0,z1:-24,fl:"concreteDark",c:[.9,.75,.5]},
+     {k:"cor",name:"Круг ядра",x0:-8,x1:8,z0:0,z1:-24,fl:"concreteDark",c:[.9,.75,.5]},
      {k:"hub",name:"Предбанник",x0:-8,x1:8,z0:-24,z1:-38,fl:"tiles"},
      {k:"lec",name:"Амфитеатр",x0:-27,x1:-8,z0:-20,z1:-44,fl:"planks"},
      {k:"srv",name:"Приливная",x0:8,x1:23,z0:-22,z1:-42,fl:"concreteDark",c:[.1,.3,.35]},
@@ -2312,7 +2312,7 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
       {const w=B.x1-B.x0,d=B.z0-B.z1;const g=new T.PlaneGeometry(w,d,Math.ceil(w/1.2),Math.ceil(d/1.2));const fm=new T.Mesh(g,bmat({map:tex("concreteDark","",[w/2.4,d/2.4])}));fm.rotation.x=-Math.PI/2;fm.position.set((B.x0+B.x1)/2,-.012,(B.z0+B.z1)/2);S.add(fm);floors.push(fm);surf.push(fm)}
       {const cv=document.createElement("canvas");cv.width=cv.height=256;const g=cv.getContext("2d");g.fillStyle="#E4D3A8";g.fillRect(0,0,256,256);for(let i=0;i<5000;i++){g.fillStyle=`rgba(${120+Math.random()*80|0},${100+Math.random()*60|0},${60+Math.random()*40|0},${Math.random()*.25})`;g.fillRect(Math.random()*256,Math.random()*256,1.5,1.5)}
         const tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(20,8);const sm=new T.Mesh(new T.PlaneGeometry(80,34),new T.MeshLambertMaterial({map:tx}));sm.rotation.x=-Math.PI/2;sm.position.set(0,0,-80);S.add(sm);floors.push(sm);stopFns.push(()=>{tx.dispose();sm.geometry.dispose()})}
-      walk.push([B.x0+.45,B.x1-.45,B.z1+.45,B.z0-.45]);walk.push([-1.2,1.2,-1.0,-.2]);walk.push([-9.6,9.6,B.z1-.8,B.z1+.8]);walk.push([-38,38,-94.6,B.z1-.3]);walk.push([-.8,.8,-131.5,-94]);
+      walk.push([B.x0+.45,B.x1-.45,B.z1+.45,B.z0-.45]);walk.push([-5.6,5.6,-1.0,-.2]);walk.push([-9.6,9.6,B.z1-.8,B.z1+.8]);walk.push([-38,38,-94.6,B.z1-.3]);walk.push([-.8,.8,-131.5,-94]);
 }
     const sign=(t,sub,x,y,z,ry,w,dark)=>textPlane(textCanvas(t,sub||"",{w:900,h:sub?240:170,ts:62,bs:30,pad:28,bg:dark?"#16191D":"#F4EFE6",fg:dark?"#F4EFE6":"#16191D",fg2:dark?"#C9B98F":"#6B5A40",font:"Golos Text, sans-serif"}),w||1.8,(w||1.8)*(sub?240:170)/900,x,y,z,ry||0);
     function clSpecial(x,y,z,title,text,o,sz){const s=sz||[.5,.5,.5];const me=new T.Mesh(new T.BoxGeometry(s[0],s[1],s[2]),new T.MeshBasicMaterial({visible:false}));me.position.set(x,y,z);S.add(me);
@@ -2320,16 +2320,16 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
     function clDecor(){const K=PROPS.kit("wcl"),B=CLB,t=.25,wc=0x2B2D33;
       /* внешние стены: вход с юга, широкий проём к океану на севере */
       const wallX=(z,a,b)=>{K.box((a+b)/2,0,z,b-a,B.H,t,wc);K.solid(a,b,z-t/2,z+t/2,B.H,"ns")},wallZ=(x,a,b)=>{K.box(x,0,(a+b)/2,t,B.H,b-a,wc);K.solid(x-t/2,x+t/2,a,b,B.H,"ns")};
-      wallX(B.z0+t/2,B.x0,-1.4);wallX(B.z0+t/2,1.4,B.x1);K.box(0,2.7,B.z0+t/2,2.8,B.H-2.7,t,wc);
+      wallX(B.z0+t/2,B.x0,-6);wallX(B.z0+t/2,6,B.x1);
       wallX(B.z1-t/2,B.x0,-10);wallX(B.z1-t/2,10,B.x1);K.box(0,4.6,B.z1-t/2,20,B.H-4.6,t,wc);
       wallZ(B.x0-t/2,B.z1,B.z0);wallZ(B.x1+t/2,B.z1,B.z0);
       K.quad((B.x0+B.x1)/2,B.H-.01,(B.z0+B.z1)/2,B.x1-B.x0,B.z0-B.z1,0x1C1D21,{rx:Math.PI/2});
       for(let x=-24;x<22;x+=6)for(let z=-4;z>-62;z-=6)K.box(x,B.H-.08,z,.8,.04,.8,0xFFF1D6,{em:.9});
       const hang=(txt,sub,x,z,ry)=>{K.rod(x,4.6,z,x,B.H,z,.012,0x666666);sign(txt,sub,x,4.3,z,ry||0,1.9,true)};
       /* — галерея ядра: ковровая дорожка и таблички ядра на стойках — */
-      K.box(0,0,-12,1.6,.012,23,0x5A2020);
+      K.cyl(0,0,-13,3.2,.012,0x5A2020);
       const CORE=[["Zerg","Одно проверяемое утверждение"],["Anton","Кто давал согласие?"],["«Mosaic»","Медленно"],["«Shield»","Сбудется у кого?"],["«Лектор»","Можно я перескажу?"],["«Инженер»","У меня вопрос скучный"],["«Omega»","Вы спорите о годе"],["«Wave»","Внесите в протокол"]];
-      CORE.forEach((c,i)=>{const s=i%2?1:-1,z=-4-Math.floor(i/2)*5.2,x=s*2.0;K.box(x,0,z,.08,1.1,.08,0x9A8466);K.box(x,1.1,z,.06,.9,.9,0xB89A62);K.solid(x-.1,x+.1,z-.45,z+.45,2,"ns");sign(c[0],"«"+c[1].replace(/[«»]/g,"")+"»",x-s*.05,1.55,z,s>0?-Math.PI/2:Math.PI/2,.8,true)});
+      CORE.forEach((c,i)=>{const a=Math.PI*(.12+.76*i/7),R=7,x=-Math.cos(a)*R,z=-13-Math.sin(a)*R*.55,ry=Math.atan2(-x,-13-z);K.box(x,0,z,.08,1.1,.08,0x9A8466);K.box(x,1.1,z,.9,.9,.06,0xB89A62,{ry});K.solid(x-.3,x+.3,z-.3,z+.3,2,"ns");sign(c[0],"«"+c[1].replace(/[«»]/g,"")+"»",x+Math.sin(ry)*.05,1.55,z+Math.cos(ry)*.05,ry,.8,true)});
       clSpecial(0,1.2,-3,"Вход для своих","Снаружи у клуба названия нет. Внутри говорят «среда». Не спрашивать, кто ты снаружи, — первое правило.",{go:"club"},[3,2,.4]);
       sign("Клуб энтузиастов","вход для своих · до среды",0,3.4,-.3,Math.PI,2.6,true);
       /* — предбанник: вешалка имён, доски на стойках, скамьи — */
@@ -2410,7 +2410,7 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
       if(!reduce&&CL.leds.length&&Math.random()<.3)CL.leds[Math.floor(Math.random()*CL.leds.length)].visible=Math.random()>.35;
       if(CL.water&&!reduce&&P.z<-40){const a=CL.water.geometry.attributes.position,o=CL.w0,t=now/1000;for(let i=0;i<a.count;i++){const x=o[i*3],y=o[i*3+1];a.array[i*3+2]=Math.sin(x*.06+t*1.1)*.22+Math.sin(y*.09-t*1.6)*.18}a.needsUpdate=true;if(CL.foam)CL.foam.material.opacity=.4+.3*Math.sin(t*1.6)}
       const r=clRoomAt(P.x,P.z);if(r&&r.name!==CL.cur){CL.cur=r.name;mapDirty=true}
-      if(!CL.busy&&P.z>-.9&&Math.abs(P.x)<1.4){CL.busy=true;goFloor("book","музей книги")}
+      if(!CL.busy&&P.z>-.9&&Math.abs(P.x)<6){CL.busy=true;goFloor("book","музей книги")}
       if(!CL.busy&&P.x>4.5&&P.x<6.5&&P.z<-44.45&&P.z>-45.2){CL.busy=true;goFloor("inf","библиотека")}}
     function clMap(){const W=mapC.clientWidth||232,dpr=Math.min(2,window.devicePixelRatio||1),Hh=MTOT,g=mg;if(!W)return;if(mapC.width!==Math.round(W*dpr)||mapC.height!==Math.round(Hh*dpr)){mapC.width=Math.round(W*dpr);mapC.height=Math.round(Hh*dpr);mapC.style.height=Hh+"px"}
       g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle="#1A1C20";g.fillRect(0,0,W,Hh);const X0=-40,X1=40,Z1=-134,sc=Math.min((W-12)/(X1-X0),(Hh-24)/(-Z1)),ox=W/2,oy=6,mx=x=>ox+x*sc,my=z=>oy-z*sc;
