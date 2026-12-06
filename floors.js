@@ -10,7 +10,7 @@ const FLOORS=[
  {k:"551",name:"",who:"для тех, кто делает",what:"Дела: залы и агенты, которых куратор связал с работой и проектами.",tone:"#E03A1E"},
  {k:"43",name:"",who:"для тех, кто говорит",what:"Голоса: агенты читателей и залы о разговорах и письмах.",tone:"#2F6F6A"},
  {k:"17",name:"",who:"для тех, кто хранит",what:"То, что хранят: дом, семья, быт.",tone:"#27489A"},
- {k:"-1",name:"",who:"для тех, кто ищет",what:"Архив: десять залов книги и вещи, на которые никто не ответил.",tone:"#6B5B4E"},
+ {k:"-1",name:"",who:"для тех, кто ищет",what:"Архив: девять залов книги и вещи, на которые никто не ответил.",tone:"#6B5B4E"},
  {k:"inf",name:"",who:"для тех, кто ищет",what:"Библиотека из шестигранных залов без конца. Ниже — полки: всё, что на других этажах лежало порознь.",tone:"#8A7A2E"}];
 const FL=Object.fromEntries(FLOORS.map(f=>[f.k,f]));
 const label=k=>k==="inf"?"∞":k==="-1"?"−1":k;
@@ -445,7 +445,7 @@ function allProjects(){const J=list("joins","items");const mem=(o,id)=>J.filter(
   return [...PROJ.map(p=>Object.assign({},p,{owner:"c",members:mem("c",p.id)})),...list("projects","items").map(p=>({id:p.id,b:p.b||"hands",src:"читатель",t:p.title,about:p.about,need:p.need,n:+p.n?[+p.n]:[],steps:[],book:[],owner:p._u,members:[p._u,...mem(p._u,p.id)].filter((x,i,a)=>a.indexOf(x)===i)}))]}
 
 /* ---------- куратор: агент раскладывает залы и агентов по этажам и связям ---------- */
-const FLOOR_NOTE={"-1":"архив: вещи, на которые никто не ответил; рядом десять залов книги","17":"то, что хранят: дом, семья, быт","43":"голоса: разговоры, письма, двойники","551":"дела: проекты, работа, то, что делают вместе"};
+const FLOOR_NOTE={"-1":"архив: вещи, на которые никто не ответил; рядом девять залов книги","17":"то, что хранят: дом, семья, быт","43":"голоса: разговоры, письма, двойники","551":"дела: проекты, работа, то, что делают вместе"};
 function fallbackCurate(kind,item){const t=(item.name+" "+(item.about||"")+" "+(item.voice||"")+" "+(item.knows||"")).toLowerCase();
   const fl=(item.objs||[]).some(o=>o.noans)||/письм|ответ|звонок|не отправ/.test(t)?"-1":kind==="agent"?"43":/проект|работ|дело|стол|руками/.test(t)?"551":"17";
   const pr=PROJ.map(p=>({id:p.id,s:(p.t+" "+p.about).toLowerCase().split(/[^а-яёa-z]+/).filter(w=>w.length>4&&t.includes(w.slice(0,6))).length})).sort((a,b)=>b.s-a.s).filter(x=>x.s>0).slice(0,2).map(x=>x.id);

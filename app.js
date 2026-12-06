@@ -574,7 +574,7 @@ function showHome(){
     msgs:{x:.89,y:.22,r:.09},museum:{x:.89,y:.74,r:.11},media:{x:.10,y:.86,r:.06},club:{x:.30,y:.91,r:.05}
   };
   const META={club:{name:"Клуб энтузиастов",color:"#E03A1E",what:"ваш двойник, разговоры двойников, посты, проекты",go:"club"},msgs:{name:"Переписка",color:"#C9A24A",what:"чаты из записей и двойники книги, которые отвечают",go:"msgs"},
-    museum:{name:"Музей вещей",color:"#D8D2C4",what:`${OBJS.length} предметов из записей, десять залов`,go:"museum"},
+    museum:{name:"Музей вещей",color:"#D8D2C4",what:`${OBJS.length} предметов из записей, девять залов`,go:"museum"},
     media:{name:"Плейлисты",color:"#C76B8C",what:"что слушает каждый персонаж",go:"media"}};
   const CHAT_TO={masha:"masha",valentina:"valentina",slm:"viktor",n:"n",club:"anton",superman:"viktor",v1:"v1",ncopy:"n",mark:"mark"};
   const vcount=k=>BOOK.filter(e=>group(e)===k).length;
@@ -597,6 +597,7 @@ function showHome(){
    </div>
    <div class="firstline">${esc((first&&first.seg[0]&&first.seg[0].t||"").split(/(?<=\.)\s/).slice(0,2).join(" "))}<small>запись 1 · Viktor · 15 марта 2027, самолёт садится</small></div></div>
   </section>${band}`;if(window.Floors)Floors.wireBand();
+  if(window.Graphs){Graphs.mount($("#eb"));return}
 
   const cv=$("#ec"),ctx=cv.getContext("2d"),box=$("#eb"),tip=$("#et"),card=$("#ecard"),labels=$("#elabels");
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1352,7 +1353,7 @@ function showMuseum(tab){
   const OBJD=dm?OBJS.filter(o=>(!isFinite(+o.n)||SDm.has(+o.n))&&!(mb>=15&&/ракушк/i.test(o.name||""))):OBJS;
   const tagOf=o=>String(o.name||"").split(/\s+/).slice(0,2).join(" ").replace(/[,.:;—-]+$/,"");
   const plaqueOf=!dm||mb<12?null:mb<15?(o=>({name:tagOf(o),sub:""})):(o=>({name:tagOf(o),sub:((((+o.n||1)*37+String(o.name||"").length*13)%480)+19)+",90"}));
-  view.innerHTML=`<div class="page-head"><div class="eyebrow">Этаж −1 · Музей всего дорогого · десять залов · ${OBJD.length} предметов</div><h2>Вещи из записей</h2><div class="sub">Каждый зал устроен по образцу своего музея. Подписи безличны. Предметы ведут в записи, где они появились, и в записи, куда возвращаются.</div></div>
+  view.innerHTML=`<div class="page-head"><div class="eyebrow">Этаж −1 · Музей всего дорогого · девять залов · ${OBJD.length} предметов</div><h2>Вещи из записей</h2><div class="sub">Каждый зал устроен по образцу своего музея. Подписи безличны. Предметы ведут в записи, где они появились, и в записи, куда возвращаются.</div></div>
    ${dm?musStrip(mb,OBJD.length):""}<div id="mus"></div>`;
   view.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>showMuseum(b.dataset.mt));if(window.Floors)Floors.lift("-1");
   {const mh=view.firstElementChild&&view.querySelector(".page-head");withSpaces(S=>S.museumHook&&mh&&mh.isConnected&&S.museumHook(view))}
