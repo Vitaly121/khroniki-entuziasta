@@ -402,6 +402,12 @@ let smP=null;
 const SM_URL=/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|instagram\.com|vimeo\.com)\/[^\s"'<>]{3,300}$/i;
 function smClean(r){const c=Array.isArray(r.comments)?r.comments.filter(x=>x&&typeof x.text==="string").slice(0,40).map(x=>({who:String(x.who||"").slice(0,60),text:String(x.text).slice(0,600)})):[];
   return {n:r.n==null||r.n===""?null:Math.max(0,Math.min(999,Math.round(+r.n)||0)),ym:r.ym?Math.round(+r.ym)||null:null,url:String(r.url||"").trim(),title:String(r.title||"").slice(0,160),who:String(r.who||"").slice(0,60),note:String(r.note||"").slice(0,1200),comments:c,sort:Math.round(+r.sort||0)}}
+/* заметки разработчика (F9): только администратор; таблица dev_notes — server/schema7.sql */
+const devNotes={
+  async list(){const me=await spMe();if(!me.owner)return null;const sb=await client();const {data,error}=await sb.from("dev_notes").select("*").order("created_at",{ascending:false}).limit(500);if(error){if(noSchema(error))return null;throw spMap(error)}return data||[]},
+  async save(n){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");const sb=await client();const r={id:String(n.id).slice(0,40),route:String(n.route||"").slice(0,200),text:String(n.text||"").slice(0,4000),kind:String(n.kind||"").slice(0,20),status:String(n.status||"").slice(0,20),marks:n.marks||[],ctx:n.ctx||{},created_at:n.created_at||new Date().toISOString()};
+    const {error}=await sb.from("dev_notes").upsert(r);if(error){if(noSchema(error))return false;throw spMap(error)}return true},
+  async del(id){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");const sb=await client();const {error}=await sb.from("dev_notes").delete().eq("id",id);if(error&&!noSchema(error))throw spMap(error);return true}};
 const storyMedia={
   async load(o){if(o&&o.fresh)smP=null;if(!smP)smP=(async()=>{const sb=await client();const {data,error}=await sb.from("story_media").select("*").order("n",{ascending:true,nullsFirst:false}).order("sort",{ascending:true}).limit(2000);
       if(error){if(noSchema(error))return [];throw spMap(error)}return data||[]})().catch(e=>{smP=null;throw e});return smP},
@@ -478,7 +484,7 @@ const admin={
 const isAdmin=()=>spMe().then(m=>!!m.owner).catch(()=>false);
 /* этап 24: кто вошёл — для показа новичку (onboard.js) */
 const authUser=()=>session().then(s=>s?s.user:null).catch(()=>null);
-window.Backend={login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin,user:authUser,admin,track,storyMedia,isStaff:()=>spMe().then(m=>!!(m.owner||m.curator)).catch(()=>false)};
+window.Backend={login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin,devNotes,user:authUser,admin,track,storyMedia,isStaff:()=>spMe().then(m=>!!(m.owner||m.curator)).catch(()=>false)};
 /* кнопка «Войти» в шапке и в подсказках открывает окно входа, а не Claude */
 document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest(".whoin");if(a){ev.preventDefault();login()}},true);
 /* «Выйти» в подвале */
