@@ -67,7 +67,7 @@ function remountMuseum(){const m=document.getElementById("mus");if(!m||!m.queryS
 /* пространства посетителей и редакторы — отдельный файл, грузится только при подключённом сервере */
 let spacesP=null;
 function loadSpaces(){if(!(window.Backend&&Backend.spaces))return Promise.resolve(null);
-  if(!spacesP)spacesP=new Promise(res=>{if(window.Spaces)return res(window.Spaces);const sc=document.createElement("script");sc.src="spaces.js?v=31";sc.onload=()=>res(window.Spaces||null);sc.onerror=()=>res(null);document.head.appendChild(sc)});return spacesP}
+  if(!spacesP)spacesP=new Promise(res=>{if(window.Spaces)return res(window.Spaces);const sc=document.createElement("script");sc.src="spaces.js?v=32";sc.onload=()=>res(window.Spaces||null);sc.onerror=()=>res(null);document.head.appendChild(sc)});return spacesP}
 const withSpaces=fn=>{loadSpaces().then(S=>{if(S)try{fn(S)}catch(e){}})};
 
 /* ---------- хранение у читателя ---------- */
@@ -1501,7 +1501,9 @@ function route(h){_routing=true;try{
   else if(VIEWS.includes(h.split(":")[0]))go(h);
   else showHome()}finally{_routing=false}}
 window.addEventListener("popstate",()=>{document.querySelectorAll(".overlay,.loupe").forEach(x=>x.remove());route((location.hash||"").slice(1))});
-function go(v){if(v==="club/copy"){setHash("club/copy");if(window.CopyGuide)CopyGuide.show();return}const [a,b]=String(v).split(":");
+function go(v){if(v==="club/copy"){setHash("club/copy");if(window.CopyGuide)CopyGuide.show();return}let [a,b]=String(v).split(":");
+  /* этап 35: крыло клуба и супермаркет — внутри музея книги: если музей открыт — просто переходим туда, без загрузки */
+  if(a==="floor"&&(b==="cl"||b==="mk")){const cv=document.querySelector(".hallwrap canvas");if(cv&&cv.__mz&&cv.__mz.goZone&&cv.__mz.goZone(b)){try{cv.focus({preventScroll:true})}catch(e){}return}try{sessionStorage.setItem("mz_arrive",b+"in")}catch(e){}a="museum";b=undefined}
   /* этап 11: «essay:07» — из полки в музее; адрес страницы — #club/essay-07 */
   if(a==="essay"){if(window.Essays&&Essays.enabled())Essays.show(b||"");else go("club");return}
   if(a!=="museum"&&a!=="floor")setHash(a==="search"?"search":String(v));({feed:showFeed,voices:showVoices,map:()=>(window.Chron?Chron.show():showMap()),msgs:()=>showMsgs(b),media:showMedia,museum:()=>(window.Floors?Floors.go(b||"-1"):showMuseum()),floor:()=>(window.Floors?Floors.go(b):showMuseum()),posts:showPosts,reels:showReels,club:()=>(window.Floors?Floors.club():showHome()),meaning:()=>(window.Meaning?Meaning.show():showHome()),tally:()=>(window.Stats?Stats.show():showTally()),home:showHome,search:()=>showSearch(b?decodeURIComponent(b):"")})[a]()}
