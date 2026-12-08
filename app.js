@@ -157,7 +157,7 @@ let cleanup=[];
 function clearView(){cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];view.innerHTML="";window.scrollTo(0,0)}
 /* этап 28: пять разделов вместо десяти; внутри раздела — строка подразделов */
 const NAVG={book:[["feed","Весь год"],["map","Хроника"],["meaning","Смыслы"],["tally","Счёт"]],voices:[["msgs","Переписка"],["posts","Посты"],["reels","Ролики"],["media","Плейлисты"],["voices","Кто говорит"]],
-  museum:[["museum","Залы книги"],["floor:cl","Крыло клуба"],["floor:inf","Библиотека"],["floor:mk","Супермаркет"]]};
+  museum:[["museum","Залы книги"],["floor:cl","Крыло клуба"],["floor:inf","Библиотека"],["floor:mk","Супермаркет"],["floor:fz","Зал поединков"],["floor:top","Вершина"]]};
 const NAVOF={feed:"book",map:"book",meaning:"book",tally:"book",msgs:"voices",posts:"voices",reels:"voices",media:"voices",voices:"voices",museum:"museum",floor:"museum",search:"search",club:"club"};
 function setNav(v){window.__curView=v;const g=NAVOF[v]||"";document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.grp===g&&g?"true":"false"));
   document.querySelectorAll("#tabbar button").forEach(b=>b.setAttribute("aria-current",(v===""?b.dataset.tab==="home":(b.dataset.tab===g||(g==="book"&&b.dataset.tab==="feed")))?"true":"false"));
@@ -1503,7 +1503,7 @@ function route(h){_routing=true;try{
 window.addEventListener("popstate",()=>{document.querySelectorAll(".overlay,.loupe").forEach(x=>x.remove());route((location.hash||"").slice(1))});
 function go(v){if(v==="club/copy"){setHash("club/copy");if(window.CopyGuide)CopyGuide.show();return}let [a,b]=String(v).split(":");
   /* этап 35: крыло клуба и супермаркет — внутри музея книги: если музей открыт — просто переходим туда, без загрузки */
-  if(a==="floor"&&(b==="cl"||b==="mk")){const cv=document.querySelector(".hallwrap canvas");if(cv&&cv.__mz&&cv.__mz.goZone&&cv.__mz.goZone(b)){try{cv.focus({preventScroll:true})}catch(e){}return}try{sessionStorage.setItem("mz_arrive",b+"in")}catch(e){}a="museum";b=undefined}
+  if(a==="floor"&&(b==="cl"||b==="mk"||b==="fz"||b==="top")){const cv=document.querySelector(".hallwrap canvas");if(cv&&cv.__mz&&cv.__mz.goZone&&cv.__mz.goZone(b)){try{cv.focus({preventScroll:true})}catch(e){}return}try{sessionStorage.setItem("mz_arrive",b+"in")}catch(e){}a="museum";b=undefined}
   /* этап 11: «essay:07» — из полки в музее; адрес страницы — #club/essay-07 */
   if(a==="essay"){if(window.Essays&&Essays.enabled())Essays.show(b||"");else go("club");return}
   if(a!=="museum"&&a!=="floor")setHash(a==="search"?"search":String(v));({feed:showFeed,voices:showVoices,map:()=>(window.Chron?Chron.show():showMap()),msgs:()=>showMsgs(b),media:showMedia,museum:()=>(window.Floors?Floors.go(b||"-1"):showMuseum()),floor:()=>(window.Floors?Floors.go(b):showMuseum()),posts:showPosts,reels:showReels,club:()=>(window.Floors?Floors.club():showHome()),meaning:()=>(window.Meaning?Meaning.show():showHome()),tally:()=>(window.Stats?Stats.show():showTally()),home:showHome,search:()=>showSearch(b?decodeURIComponent(b):"")})[a]()}
