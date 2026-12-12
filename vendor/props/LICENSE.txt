@@ -10,3 +10,6 @@ DiffuseTransmissionPlant.glb — CC BY 4.0 — Eric Chadwick; CC0 1.0 — Rico C
 
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Этап 43 — Poly Haven (https://polyhaven.com), все модели CC0 1.0 (общественное достояние), текстуры уменьшены до 512–1024 px (WebP), сетки упрощены:
+ph_SchoolChair_01, ph_dining_chair_02, ph_dining_table, ph_Television_01, ph_cardboard_box_01, ph_chess_set, ph_cassette_player, ph_classic_laptop, ph_binder_notebook, ph_alarm_clock_01, ph_Camera_01, ph_ceramic_vase_01, ph_jug_01
