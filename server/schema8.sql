@@ -52,8 +52,10 @@ create table if not exists public.museum_people (
   gone boolean not null default false,
   invited text[] not null default '{}',
   access text not null default 'private' check (access in ('private','close','all')),
+  room int check (room between 0 and 11),
   created_at timestamptz not null default now()
 );
+alter table public.museum_people add column if not exists room int;
 
 -- ключи агента дня (храним только хэш)
 create table if not exists public.agent_keys (
