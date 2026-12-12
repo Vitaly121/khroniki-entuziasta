@@ -1328,6 +1328,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
       stopFns.push(()=>{ui.remove();d.remove()})}
     /* где мы: вошёл в шестигранник первого зала — библиотека; вышел через его восточную дверь — коридор */
     function libZone(){if(!LBEMB||!LBX||!LBX.cells.size)return;const G=LBX.G,dx=P.x-LOX,dz=P.z-LOZ,d0=G.NX[0]*dx+G.NZ[0]*dz;
+      if(LB&&(Math.abs(dx)>G.A*1.6||Math.abs(dz)>G.A*1.6)){const L_=LBX;L_.q=LBE.q;L_.r=LBE.r;L_.L=LBE.L;L_.oy=0;L_.climb=null;L_.rail=null;L_.glide=null;libSync();L_.ui.hidden=true;LB=null;libVis();mapDirty=true;return}
       if(!LB){if(libAtEntry()&&d0<G.A-.3&&Math.abs(dz)<G.A&&dx>-G.A){LB=LBX;LB.ui.hidden=false;LB.near=false;mapDirty=true;libVis()}}
       else if(libAtEntry()&&d0>G.A+.1&&Math.abs(dz)<1.2&&!LB.climb&&!LB.rail){LB.ui.hidden=true;LB=null;mapDirty=true;libVis()}}
     function libVis(){if(!LBC.meshes){LBC.meshes=[];S.children.forEach(o=>{if(o.userData&&o.userData.prop==="wlc")LBC.meshes.push(o)})}const v=libAtEntry();LBC.meshes.forEach(m=>m.visible=v)}
