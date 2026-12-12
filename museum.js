@@ -4629,7 +4629,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
         "float d=distance(vUv,vec2(.5));col*=1.0-uVig*smoothstep(.32,.85,d);col+=(h(vUv*vec2(1731.,977.)+uT)-.5)*uGrain;gl_FragColor=vec4(clamp(col,0.,1.),c.a);}"};
     function hqBuild(){const TH=window.THREE;if(!TH||!TH.EffectComposer)return;const W=canvas.clientWidth||800,H_=canvas.clientHeight||500,pr=R.getPixelRatio();
       const comp=new TH.EffectComposer(R);comp.setPixelRatio(pr);comp.setSize(W,H_);comp.addPass(new TH.RenderPass(S,cam));
-      const ao=new TH.SSAOPass(S,cam,W,H_);ao.normalMaterial.skinning=true;/* этап 41: глубина и нормали людей — в их позе, а не в исходной «Т» (иначе тень раскинутых рук) */ao.kernelRadius=2;ao.minDistance=.0005;ao.maxDistance=.03;comp.addPass(ao);
+      const ao=new TH.SSAOPass(S,cam,W,H_);/* этап 42: люди не участвуют в проходе нормалей SSAO — у общего материала нормалей программа без скелета, и человек попадал туда в исходной «Т»-позе (тень раскинутых рук) */const aoRO=ao.renderOverride.bind(ao);ao.renderOverride=function(r,m,t,c,a){if(m!==ao.normalMaterial)return aoRO(r,m,t,c,a);const hid=[];HUM.list.forEach(A=>{if(A.inst)A.inst.traverse(o=>{if(o.isSkinnedMesh&&o.visible){o.visible=false;hid.push(o)}})});try{return aoRO(r,m,t,c,a)}finally{hid.forEach(o=>o.visible=true)}};ao.kernelRadius=2;ao.minDistance=.0005;ao.maxDistance=.03;comp.addPass(ao);
       const bl=new TH.UnrealBloomPass(new T.Vector2(W,H_),.22,.4,.97);comp.addPass(bl);
       const gr=new TH.ShaderPass(HQ_GRADE);comp.addPass(gr);const fx=new TH.ShaderPass(TH.FXAAShader);fx.uniforms.resolution.value.set(1/(W*pr),1/(H_*pr));comp.addPass(fx);
       Object.assign(HQ,{comp,ssao:ao,bloom:bl,grade:gr,fxaa:fx,w:W,h:H_})}
