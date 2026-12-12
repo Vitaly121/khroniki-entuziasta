@@ -18,3 +18,6 @@ ph_brass_candleholders, ph_vintage_cabinet_01, ph_industrial_pipe_lamp (этап
 
 Этап 47 (супермаркет), Poly Haven, CC0 1.0 (https://polyhaven.com/license):
 food_apple_01, lemon, food_lime_01, food_kiwi_01, food_avocado_01, food_pears_asian_01, food_pomegranate_01, yellow_onion, sweet_potato, croissant, bananas, CashRegister_01, wooden_crate_02, wicker_basket_02 — https://polyhaven.com/models
+
+Этап 49 («База Героев»), Poly Haven, CC0 1.0 (https://polyhaven.com/license):
+plastic_monobloc_chair_01, Barrel_01, rollershutter_door, korean_fire_extinguisher_01, potted_plant_04, security_camera_01 — https://polyhaven.com/models
