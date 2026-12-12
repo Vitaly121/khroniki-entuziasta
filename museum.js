@@ -25,7 +25,8 @@ const SPEC=[
  {k:"se",D:16,wall:"#CDBBA4",tex:"paper3",floor:"planks",ceil:"#EFE9DF",lc:0xFFE4C0,sub:"Гостиная: август, сорок два, шестнадцать свечей"},
  {k:"n",D:18,wall:"#F4F4F2",tex:"plaster",floor:"concreteLight",ceil:"#F7F7F5",lc:0xFFFFFF,sub:"Выставка N: письма, кадры, каталог"},
  {k:"kl",D:16,wall:"#D2D8DE",tex:"plaster",floor:"tiles",ceil:"#E9EEF2",lc:0xE8F1FF,sub:"Научно-технический зал: прогнозы, рейтинг, станция"},
- {k:"kr",D:32,wall:"#6B2723",tex:"damask",floor:"parquet",ceil:"#EDE6D6",lc:0xFFF0D8,tall:true,sub:"Большая галерея. В конце — двери в супермаркет"}
+ {k:"bg",D:27,wall:"#C9CDD1",tex:"plaster",floor:"tiles",ceil:"#3E4247",lc:0xF4F8FF,sub:"База Героев: фасад, холл, комната праздников, две площадки"},
+{k:"kr",D:32,wall:"#6B2723",tex:"damask",floor:"parquet",ceil:"#EDE6D6",lc:0xFFF0D8,tall:true,sub:"Большая галерея. В конце — двери в супермаркет"}
 ].filter(s=>s.k!=="n")
 const HW=8; /* полуширина зала */
 const NH=SPEC.length,IB=NH; /* залы анфилады 0…9; «База Героев» — боковое пространство с индексом 10 */
@@ -93,6 +94,7 @@ const AIR={
  ot:{sky:0xFFC27A,gnd:0x2A1A0E,hi:.42,amb:0xFFB070,ai:.13,fog:0x3A2614,fn:7,ff:34,lc:0xFFB466,li:.85,em:.35,lo:[.36,.25,.15],pool:[.72,.44,.18],r:3.0,fw:.45,low:1},
  se:{sky:0xFFE4C6,gnd:0x5C4636,hi:.62,amb:0xFFDCC0,ai:.2,fog:0xD2BCA4,fn:8,ff:48,lc:0xFFDDB4,li:.75,em:.3,lo:[.62,.52,.43],pool:[.42,.32,.2],r:3.2},
  n:{sky:0xFF4A30,gnd:0x100505,hi:.22,amb:0xFF3A20,ai:.06,fog:0x1C0806,fn:5,ff:24,lc:0xFF3A1E,li:.9,em:.55,lo:[.07,.04,.04],pool:[.85,.11,.07],r:4.2},
+ bg:{sky:0xF2F7FF,gnd:0x2A2E36,hi:.95,amb:0xE6F0FF,ai:.3,fog:0xC6D2E0,fn:14,ff:72,lc:0xEEF6FF,li:.9,em:.25,lo:[.62,.66,.74],pool:[.2,.22,.26],r:3.4},
  kl:{sky:0xFFFFFF,gnd:0x8A7E7A,hi:.95,amb:0xFFF4F0,ai:.3,fog:0xF4ECE8,fn:12,ff:72,lc:0xFFF1EA,li:.85,em:.1,lo:[.9,.88,.88],pool:[.32,.3,.3],r:2.6},
  kr:{sky:0xFFFCF4,gnd:0x8C847A,hi:.92,amb:0xFFF8EE,ai:.28,fog:0xEFEBE3,fn:14,ff:95,lc:0xFFF2DE,li:.8,em:.22,lo:[.92,.85,.78],lo2:[.8,.86,.93],pool:[.26,.25,.24],r:3.4},
  /* «База Героев»: ярко, холодно-белый свет, бодро; акценты — синие светодиодные ленты */
@@ -2247,7 +2249,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
       for(let i=0;i<NH;i++)if(zz<=HALLZ[i].z0+.1&&zz>=HALLZ[i].z1-.1)return i;return zz>0?0:NH-1};
     /* соседство пространств: по анфиладе — через один проём; «База» и коридор — только с «Квартирами»; комнаты — с коридором и друг с другом по дверям */
     const adj=(a,b)=>a===b||(BOOK&&a<NH&&b<NH&&Math.abs(a-b)===1)||LINKS.has(a+"-"+b);
-    const HN=k=>WN[k]||(opt.halls&&opt.halls[k])||(k==="hb"?BASE.name:k===BASE2.k?BASE2.name:"")||BRANCH_NAME(k);
+    const HN=k=>WN[k]||(opt.halls&&opt.halls[k])||(k==="bg"?"База Героев":"")||(k==="hb"?BASE.name:k===BASE2.k?BASE2.name:"")||BRANCH_NAME(k);
     /* этап 10: название пространства для заголовка и строки «где я»: арены «Базы» — «База Героев · А / Б» (чат «А» остаётся под прежним именем) */
     const TN=k=>BASE_T[k]?BASE_T[k][0]:HN(k);
     /* этап 10: что видно из пространства hi: соседнее (adj); комнаты квартиры — из коридора и из любой комнаты той же квартиры; коридор — из любой комнаты квартир */
@@ -4538,7 +4540,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
           R_.list.push(["скрытая дверь (закрыта)",dr.wall,0])});
         const L=ROOMB;(r.props||[]).forEach(p=>{const f=L[p[0]];if(f)f(K,R_,p[1],p[2],p[3]||{})})});
     })();
-    if(WORLD&&!LB&&!MKW&&!CLW)wDecor();if(MKW)mkDecor();if(CLW)clDecor();if(BOOK){if(EZ){embDecor(EZ.mk,mkDecor);embDecor(EZ.cl,clDecor);fzDecor();tpDecor();{const sv=HALLZ.find(h=>h.k==="sv");if(sv)TOP.lifts.unshift(skyLift(-HW+.5,sv.z0-2.6,Math.PI/2,"Святилище","top"))}pmDecor();libEmbDecor()}baseExtra();bookPill();bookClubDoor()}
+    if(WORLD&&!LB&&!MKW&&!CLW)wDecor();if(MKW)mkDecor();if(CLW)clDecor();if(BOOK){if(EZ){embDecor(EZ.mk,mkDecor);embDecor(EZ.cl,clDecor);fzDecor();tpDecor();{const sv=HALLZ.find(h=>h.k==="sv");if(sv)TOP.lifts.unshift(skyLift(-HW+.5,sv.z0-2.6,Math.PI/2,"Святилище","top"))}pmDecor();libEmbDecor()}baseExtra();try{bgDecor()}catch(e){console.error("bg",e)}bookPill();bookClubDoor()}
     const PR=PROPS.finish();
     if(BOOK)bookLate();
     /* этап 9: фотографии владельца — ленивая загрузка, крупный просмотр (просмотрщик сайта, если он доступен как window.__lightbox(src, подпись, opener); иначе — свой) */
@@ -4839,13 +4841,180 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
 
 
     /* этап 48: «База Героев» по схеме автора — кресло из бластеров у входа (вывеска, тир, арсенал, стойка и комната праздников уже собраны по фото) */
-    function baseExtra(){if(!BOOK)return;const K=PROPS.kit("hb");
+    function baseExtra(){return;const K=PROPS.kit("hb");
       /* кресло: оранжевые мягкие кирпичи, за спиной — белая перфопанель с веером бластеров */
       const tx=9.0,tz=-14.6;K.box(tx-.25,0,tz,.08,2.1,1.9,0xF2F2F0);
       for(let i=0;i<28;i++){const a=-Math.PI*.45+i/27*Math.PI*.9,L=.55+(i%3)*.12,cy=1.05,cz=tz;K.box(tx-.18,cy+Math.cos(a)*L*.5,cz+Math.sin(a)*L*.5,.06,.07,L,[0xE2452C,0x2E6AD8,0x7AC93A,0xF2B21E,0x1E1E1E][i%5],{rx:-a+Math.PI/2})}
       for(let r=0;r<3;r++)for(let c=0;c<4;c++)K.box(tx+.25,r*.16,tz-.6+c*.4+(r%2)*.2-.1,.5,.15,.38,0xF06A1E);
       K.box(tx+.05,.48,tz,.3,.5,1.2,0xF06A1E);[-1,1].forEach(e=>K.box(tx+.35,.48,tz+e*.55,.5,.25,.2,0xF06A1E));K.solid(tx-.3,tx+.6,tz-.8,tz+.8,.5);
       }
+    /* этап 49: «База Героев» — отдельный зал анфилады (между «Клубом» и «Красотой») по схеме автора:
+       перед фасадом — площадка торгового центра (столики, флаги, кресло из бластеров снаружи), за фасадом — холл с арсеналом и тиром,
+       подиум «СТАРТ», коридор со стойкой, комната праздников, две игровые площадки. Схема: px→м (k=.023), ось плана y → x зала */
+    function bgDecor(){const h=H_.bg;if(!h)return;const K=PROPS.kit("bg"),HH=h.H,kk=.023,cc=690,X=py=>(py-cc)*kk,Zr=px=>-6.5-(px-573)*kk,Zw=px=>h.z0+Zr(px);
+      const TW=.12,GRY=0xC9CDD1,ORG=0xF06A1E,BLU=0x1F4FB8;
+      const sol=(x0,x1,z0,z1,t,st,b)=>K.solid(Math.min(x0,x1),Math.max(x0,x1),Math.min(z0,z1),Math.max(z0,z1),t,st,b);
+      /* стена по плану: вдоль px (py=const) или вдоль py (px=const); проёмы — в тех же единицах плана */
+      const wall=(a0,a1,fix,alongPx,col,holes)=>{holes=(holes||[]).slice().sort((p,q)=>p[0]-q[0]);let a=a0;const seg=(p,q,y0,y1)=>{if(q-p<.5)return;
+          if(alongPx){const x=X(fix),z0=Zr(p),z1=Zr(q);K.box(x,y0,(z0+z1)/2,TW,y1-y0,Math.abs(z1-z0),col);if(y0<1)sol(x-TW/2,x+TW/2,z0,z1,y1)}
+          else{const z=Zr(fix),x0=X(p),x1=X(q);K.box((x0+x1)/2,y0,z,Math.abs(x1-x0),y1-y0,TW,col);if(y0<1)sol(x0,x1,z-TW/2,z+TW/2,y1)}};
+        holes.forEach(([p,q])=>{seg(a,p,0,HH);seg(p,q,2.3,HH);a=q});seg(a,a1,0,HH)};
+      const flo=(px0,px1,py0,py1,col)=>{const x0=X(py0),x1=X(py1),z0=Zr(px0),z1=Zr(px1);K.box((x0+x1)/2,0,(z0+z1)/2,Math.abs(x1-x0),.012,Math.abs(z1-z0),col)};
+      const tp=(c,w,hh,x,y,zr,ry,basic)=>textPlane(c,w,hh,x,y,h.z0+zr,ry||0,basic!==false);
+      const flat=(c,w,d,x,y,zr,rz)=>{const t=new T.CanvasTexture(c);const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({map:t}));m.rotation.x=-Math.PI/2;m.rotation.z=rz||0;m.position.set(x,y,h.z0+zr);S.add(m);return m};
+      /* эмблема: белая звезда в шестиугольнике */
+      const star=(g,cx,cy,r,col)=>{g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}g.closePath();g.fillStyle=col;g.fill()};
+      const hexp=(g,cx,cy,r)=>{g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}g.closePath()};
+      const emb=(g,cx,cy,r)=>{hexp(g,cx,cy,r);g.fillStyle="#F2F4F8";g.fill();hexp(g,cx,cy,r*.82);g.fillStyle="#1F4FB8";g.fill();star(g,cx,cy,r*.55,"#FFFFFF")};
+      const signC=(t,w,hh,bg,fg,ts)=>cnv(w,hh,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;g.font=`700 ${ts}px "Golos Text", sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(t,W/2,H/2+2)});
+      /* бластеры на стенде: силуэты (корпус, ствол, рукоять, магазин) */
+      const blasters=(g,W,H,n,cols,seed)=>{let r=seed||7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<n;i++){const cw=W/Math.ceil(Math.sqrt(n*W/H)),rows=Math.ceil(n/Math.floor(W/cw)),ch=H/rows,cx=(i%Math.floor(W/cw))*cw+cw*.1,cy=Math.floor(i/Math.floor(W/cw))*ch+ch*.25,L=cw*.78,T_=ch*.28;
+        g.fillStyle=cols[i%cols.length];g.fillRect(cx,cy,L*.7,T_);g.fillRect(cx+L*.6,cy+T_*.25,L*.4,T_*.45);g.fillStyle=cols[(i+2)%cols.length];g.fillRect(cx+L*.15,cy+T_,T_*.55,T_*1.3);g.fillRect(cx+L*.42,cy+T_,T_*.5,T_*.9);g.fillStyle="#222";g.fillRect(cx+L*.05,cy+T_*.3,L*.2,T_*.15)}};
+      const BCOL=["#F06A1E","#2E6AD8","#7AC93A","#F2B21E","#8A3CC8","#E2452C","#1E1E1E","#3FB4E8"];
+
+      /* ---- площадка перед фасадом (z 0…−6,5): столики, белые стулья, флаги, ролл-апы ---- */
+      const fz=Zr(573);
+      /* линия витрин: слева — стена с плакатами, справа — стекло соседнего магазина; посередине — фасад «Базы» */
+      const xL=X(545),xR=X(728);
+      K.box((-HW+xL)/2,0,fz,xL+HW,HH,TW,0xE8E9EB);sol(-HW,xL,fz-TW/2,fz+TW/2,HH);
+      K.box((xR+HW)/2,0,fz,HW-xR,HH,TW,0xE8E9EB);sol(xR,HW,fz-TW/2,fz+TW/2,HH);
+      for(let i=0;i<3;i++){const x=xR+.9+i*2.2;if(x+1>HW)break;K.box(x,.1,fz+.07,2.0,2.6,.02,0xBFD9E8,{glass:true});K.box(x-1.02,0,fz+.07,.05,2.8,.05,0x9AA0A6)}
+      const posterC=cnv(256,512,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#F2F4F8");gr.addColorStop(1,"#DCE4F2");g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle="#1F4FB8";g.fillRect(0,0,W,120);emb(g,W/2,60,44);
+        g.fillStyle="#F06A1E";g.font='700 30px "Golos Text", sans-serif';g.textAlign="center";g.fillText("БАЗА",W/2,170);g.fillText("ГЕРОЕВ",W/2,206);g.fillStyle="#16191D";g.font='500 20px "Golos Text", sans-serif';
+        ["игры","дни рождения","турниры","тир"].forEach((t,i)=>g.fillText(t,W/2,262+i*34));g.fillStyle="#F06A1E";g.fillRect(0,H-60,W,60)});
+      [[-7.1,0],[-5.6,0]].forEach(([x])=>{tp(posterC,1.0,2.0,x,1.15,fz+.12,0,false);K.box(x,0,fz+.25,1.05,.08,.3,0x7A7F86);K.box(x,0,fz+.12,1.04,.02,.02,0x7A7F86)});
+      /* флаги-«перья» */
+      [[xL-.6,-3.2],[2.4,-1.4]].forEach(([x,zr])=>{K.cyl(x,0,zr,.25,.04,0x3A3D42);K.cyl(x,0,zr,.02,3.2,0x8A9096);K.box(x+.32,1.0,zr,.62,2.1,.02,0x1F3F8A);K.box(x+.32,1.0,zr+.012,.5,.06,.005,0xF06A1E);sol(x-.25,x+.25,zr-.25,zr+.25,1.0)});
+      /* столики с белыми стульями */
+      const chair=(x,zr,ry)=>{const s=Math.sin(ry),c=Math.cos(ry);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>K.cyl(x+a*.17,0,zr+b*.17,.012,.45,0xF4F4F4));K.cyl(x,.45,zr,.22,.03,0xF4F4F4);
+        K.box(x-s*.2,.47,zr-c*.2,.42,.45,.03,0xF4F4F4,{ry});};
+      [[-1.7,-2.6],[1.6,-3.6],[-0.2,-4.4],[3.6,-2.2]].forEach(([x,zr],i)=>{K.cyl(x,0,zr,.22,.03,0xF4F4F4);K.cyl(x,0,zr,.03,.72,0xF4F4F4);K.cyl(x,.72,zr,.36,.03,0xF8F8F8);sol(x-.36,x+.36,zr-.36,zr+.36,.75);
+        [0,1.6,3.2,4.7].forEach((a,j)=>{if(i===2&&j>1)return;chair(x+Math.sin(a+i)*.62,zr+Math.cos(a+i)*.62,a+i)})});
+
+      /* ---- фасад: оранжевый портал, синяя вывеска «БАЗА ГЕРОЕВ», вход посередине, по бокам стекло ---- */
+      const oL=X(560),oR=X(700);
+      K.box((xL+xR)/2,2.6,fz,xR-xL+.3,.85,.3,ORG);K.box((xL+xR)/2,3.45,fz,xR-xL+.3,HH-3.45,TW,0xE8E9EB);
+      [xL,xR].forEach(x=>{K.box(x,0,fz,.3,2.6,.3,ORG);sol(x-.15,x+.15,fz-.15,fz+.15,2.6)});
+      K.box((xL+oL)/2,0,fz,oL-xL-.3,2.6,.03,0xBFD9E8,{glass:true});sol(xL,oL,fz-.05,fz+.05,2.6);
+      K.box((oR+xR)/2,0,fz,xR-oR-.3,2.6,.03,0xBFD9E8,{glass:true});sol(oR,xR,fz-.05,fz+.05,2.6);
+      const signCv=cnv(1024,200,(g,W,H)=>{g.fillStyle="#F06A1E";g.fillRect(0,0,W,H);g.fillStyle="#1F4FB8";const r=40,x0=150,y0=30,w=W-300,hh=H-60;g.beginPath();g.moveTo(x0+r,y0);g.arcTo(x0+w,y0,x0+w,y0+hh,r);g.arcTo(x0+w,y0+hh,x0,y0+hh,r);g.arcTo(x0,y0+hh,x0,y0,r);g.arcTo(x0,y0,x0+w,y0,r);g.fill();
+        emb(g,x0+80,H/2,52);g.fillStyle="#FFFFFF";g.font='800 78px "Golos Text", sans-serif';g.textBaseline="middle";g.fillText("БАЗА ГЕРОЕВ",x0+160,H/2+4)});
+      tp(signCv,3.4,.66,(xL+xR)/2,3.02,fz+.16);
+      /* кресло из бластеров — снаружи, слева от входа, лицом к площадке */
+      {const cx=(X(556)+X(600))/2,cz=Zr(560);K.box(cx,0,cz-.05,1.7,.12,.6,0xF2F2F0);K.box(cx,0,cz-.32,1.7,2.15,.06,0xF2F2F0);
+        for(let i=0;i<30;i++){const a=-Math.PI*.46+i/29*Math.PI*.92,L=.55+(i%3)*.13;K.box(cx+Math.sin(a)*L*.5,1.12+Math.cos(a)*L*.5,cz-.26,.07,L,.06,[0xE2452C,0x2E6AD8,0x7AC93A,0xF2B21E,0x1E1E1E,0xF06A1E][i%6],{rz:-a})}
+        for(let r=0;r<3;r++)for(let c=0;c<4;c++)K.box(cx-.6+c*.4+(r%2)*.2-.1,.12+r*.16,cz+.1,.38,.15,.5,ORG);
+        K.box(cx,.6,cz-.08,1.2,.55,.3,ORG);[-1,1].forEach(e=>K.box(cx+e*.55,.6,cz+.1,.2,.3,.5,ORG));sol(cx-.85,cx+.85,cz-.35,cz+.35,.62)}
+
+      /* ---- полы внутри ---- */
+      flo(573,865,545,728,0x22324F);flo(865,1257,545,618,0x1E1F26);flo(865,1023,618,728,0x2A2C30);flo(1257,1460,355,618,0x1C1D20);flo(1023,1460,618,728,0x1C1D20);flo(1070,1460,728,880,0x1C1D20);
+      /* ---- стены по схеме ---- */
+      wall(573,1257,545,true,GRY);wall(355,618,1257,false,GRY,[[560,592]]);wall(1257,1460,355,true,GRY);wall(865,1460,618,true,GRY,[[1313,1404]]);
+      wall(618,728,865,false,GRY,[[621,652]]);wall(618,728,1023,false,GRY,[[625,656]]);wall(573,1070,728,true,GRY);wall(728,880,1070,false,GRY);wall(1070,1460,880,true,GRY);
+      /* синий пояс по верху стен площадок и тёмный потолок с трубами */
+      K.box(X(355)+.07,3.1,Zr(1358),.02,.5,Zr(1257)-Zr(1460),BLU);K.box(X(880)-.07,3.1,Zr(1265),.02,.5,Zr(1070)-Zr(1460),BLU);
+      K.box(0,HH-.04,(Zr(573)+Zr(1460))/2,2*HW,.04,Zr(573)-Zr(1460),0x3A3E44);
+      [[X(450),1257,1460],[X(760),1023,1460],[X(580),600,1250]].forEach(([x,p0,p1])=>{K.cyl(x,3.55,(Zr(p0)+Zr(p1))/2,.18,Zr(p0)-Zr(p1),0xC9CDD1,{rx:Math.PI/2})});
+
+      /* ---- холл: арсенал на левой стене, шкаф, тир-шестигранник, подиум «СТАРТ», стойка у входа ---- */
+      const xN=X(545)+.07;
+      /* светящиеся витрины с бластерами */
+      [[590,640],[700,660]].slice(0,1).forEach(([p0,p1])=>{const z0=Zr(p0),z1=Zr(p1),zc=(z0+z1)/2,L=z0-z1;K.box(xN+.05,.6,zc,.1,2.0,L,0x2A2A35);K.box(xN+.11,.6,zc,.01,2.0,L,0x9A4DFF,{em:1.2});
+        tp(cnv(256,512,(g,W,H)=>{g.fillStyle="#111";g.fillRect(0,0,W,H);blasters(g,W,H,10,BCOL,3)}),L-.16,1.84,xN+.12,1.6,zc,Math.PI/2)});
+      /* «[АРСЕНАЛ]» и перфопанель */
+      tp(signC("[ АРСЕНАЛ ]",512,96,"#C9CDD1","#F06A1E",56),1.6,.3,xN+.01,2.75,Zr(705),Math.PI/2,false);
+      tp(cnv(256,256,(g,W,H)=>{g.fillStyle="#1A1A1A";g.fillRect(0,0,W,H);blasters(g,W,H,4,["#F2B21E","#E2452C","#F06A1E","#7AC93A"],11)}),.95,1.0,xN+.02,1.8,Zr(690),Math.PI/2,false);
+      /* шкаф-«арсенал»: оранжевый, ячейки со стеклом */
+      {const x0=X(553),x1=X(587),z0=Zr(670),z1=Zr(730),xc=(x0+x1)/2,zc=(z0+z1)/2;K.box(xc,0,zc,x1-x0,2.3,z0-z1,ORG);
+        for(let r=0;r<2;r++)for(let c=0;c<2;c++)K.box(x1+.005,1.25+r*.5,zc-.32+c*.64,.01,.42,.56,0x2A2A30,{em:.3});
+        K.box(x1+.005,.15,zc+.3,.01,1.0,.5,0xF4F4F2);sol(x0,x1,z1,z0,2.3)}
+      /* стойка администратора справа от входа: белая, синяя передняя панель с эмблемой */
+      {const x0=X(690),x1=X(726),z0=Zr(590),z1=Zr(650),zc=(z0+z1)/2;K.box((x0+x1)/2,0,zc,x1-x0,1.0,z0-z1,0xF4F4F2);K.box((x0+x1)/2,1.0,zc,x1-x0+.06,.04,z0-z1+.06,0xFFFFFF);
+        tp(cnv(512,192,(g,W,H)=>{g.fillStyle="#1F3F8A";g.fillRect(0,0,W,H);emb(g,90,H/2,50);g.fillStyle="#fff";g.font='700 44px "Golos Text", sans-serif';g.textBaseline="middle";g.fillText("БАЗА ГЕРОЕВ",160,H/2)}),z0-z1-.1,.7,x0-.01,.5,zc,-Math.PI/2);
+        sol(x0,x1,z1,z0,1.04)}
+      /* тир: тёмная будка с шестиугольным окном и мишенями, экран сверху */
+      {const x0=X(660),x1=X(720),z0=Zr(640),z1=Zr(702),zc=(z0+z1)/2;K.box((x0+x1)/2,0,zc,x1-x0,2.5,z0-z1,0x3A3D42);sol(x0,x1,z1,z0,2.5);
+        const xf=x0-.01,R=.62,yc=1.35;for(let i=0;i<6;i++){const a=i*Math.PI/3;K.box(xf-.04,yc+Math.sin(a+Math.PI/6)*R*.87-.07,zc+Math.cos(a+Math.PI/6)*R*.87,.1,.14,R+.08,ORG,{rx:-(a+Math.PI/6+Math.PI/2)})}
+        K.box(xf-.005,yc-R*.75,zc,.01,R*1.5,R*1.5,0x111317);
+        [[0,0],[.18,.12],[-.18,.12],[.18,-.12],[-.18,-.12]].forEach(([dz,dy])=>K.cyl(xf-.03,yc+dy,zc+dz,.055,.02,0xD8DCE0,{rz:Math.PI/2}));
+        const st=cnv(128,128,(g,W,H)=>{g.fillStyle="#111317";g.fillRect(0,0,W,H);hexp(g,W/2,H/2,52);g.strokeStyle="#fff";g.lineWidth=6;g.stroke();star(g,W/2,H/2,30,"#fff")});
+        [[.36,.3],[-.36,.3],[0,-.38]].forEach(([dz,dy])=>tp(st,.2,.2,xf-.04,yc+dy,zc+dz,-Math.PI/2));
+        K.box(xf-.04,2.0,zc+.45,.06,.32,.5,0x101215);K.box(xf-.075,2.03,zc+.45,.01,.26,.44,0x3A4A5A,{em:.5})}
+      /* подиум «СТАРТ»: ступени к площадке, оранжевые щиты-перила */
+      {const x0=X(657)+.1,x1=X(728)-.1,zs=Zr(705),zp=Zr(745),ze=Zr(863)+.1,xc=(x0+x1)/2,w=x1-x0;
+        for(let i=0;i<5;i++){const y=(i+1)*.18,za=zs-i*(zs-zp)/5,zb=zs-(i+1)*(zs-zp)/5;K.box(xc,0,(za+zb)/2,w*.6,y,za-zb,0xB9BEC4);sol(xc-w*.3,xc+w*.3,zb,za,y)}
+        K.box(xc,0,(zp+ze)/2,w,.9,zp-ze,0x2A2C30);sol(x0,x1,ze,zp,.9);
+        [[x0,1],[x0+w*.2,1]].slice(0,1).forEach(([x])=>{K.box(x+.03,.9,(zp+ze)/2,.06,.95,zp-ze,ORG)});K.box(xc,.9,ze+.03,w,.95,.06,ORG);
+        K.rod(xc-w*.3,.2,zs,xc-w*.3,1.3,zp,.04,0xC9CDD1);flat(signC("СТАРТ",256,64,"#22324F","#F06A1E",44),.9,.22,xc,.014,zs+.45,Math.PI/2);
+        K.box(xc+.3,.9,ze+.4,.3,.9,.3,0xF2B21E);tp(signC("НА ПЛОЩАДКУ ↓",512,96,"#3A3D42","#FFFFFF",40),1.0,.19,x1+.06,2.3,(zp+ze)/2,-Math.PI/2)}
+      /* оранжевые кубы-пуфы в холле */
+      [[X(600),Zr(800)],[X(612),Zr(820)]].forEach(([x,zr])=>{K.box(x,0,zr,.45,.45,.45,ORG);sol(x-.23,x+.23,zr-.23,zr+.23,.45)});
+
+      /* ---- коридор: тёмный, фиолетовая подсветка, стойка, двери в жёлто-чёрной окантовке ---- */
+      {const z0=Zr(865),z1=Zr(1257),zc=(z0+z1)/2,L=z0-z1,xa=X(545)+.07,xb=X(618)-.07;K.box(xa+.01,0,zc,.01,HH,L,0x2E2A3A);K.box(xb-.01,0,zc,.01,HH,L,0x2E2A3A);
+        K.box((xa+xb)/2,HH-.25,zc,.1,.04,L,0x9A4DFF,{em:1.6});K.box(xa+.03,HH-.5,zc,.02,.06,L,0x6A3CFF,{em:1.4});
+        /* стойка */
+        const s0=X(552),s1=X(575),q0=Zr(920),q1=Zr(990);K.box((s0+s1)/2,0,(q0+q1)/2,s1-s0,1.05,q0-q1,0xF4F4F2);K.box(s1+.005,.15,(q0+q1)/2,.01,.75,q0-q1-.1,0x1F3F8A);sol(s0,s1,q1,q0,1.05);
+        /* стопка оранжевых кирпичей и экран у двери на площадку */
+        for(let i=0;i<3;i++)K.box(X(600),i*.3,Zr(1225),.45,.28,.6,ORG);sol(X(590),X(610),Zr(1238),Zr(1212),.9);
+        /* жёлто-чёрная окантовка двери на вторую площадку */
+        const dz=Zr(1257)+.08;for(let i=0;i<8;i++)[X(560),X(592)].forEach(x=>K.box(x,i*.29,dz,.08,.28,.06,i%2?0xF2C21E:0x1A1A1A));
+        tp(signC("ПЛОЩАДКА 2",256,64,"#1A1A1A","#F2C21E",34),.7,.18,X(576),2.45,dz+.02,0)}
+
+      /* ---- комната праздников: стол с ярко-синей скатертью, жёлтые пуфы, шары, шкаф с бластерами, зелёная подсветка ---- */
+      {const x0=X(618)+.07,x1=X(728)-.07,z0=Zr(865)-.07,z1=Zr(1023)+.07,xc=(x0+x1)/2,zc=(z0+z1)/2;
+        [[x0,z0,x1,z0],[x0,z1,x1,z1]].forEach(([a,zz,b])=>K.box((a+b)/2,HH-.15,zz,b-a,.04,.04,0x2AE88A,{em:1.6}));[x0,x1].forEach(xx=>K.box(xx,HH-.15,zc,.04,.04,z0-z1,0x2AE88A,{em:1.6}));
+        const tx=xc+.15,tz=zc-.1;K.box(tx,0,tz,.8,.74,2.0,0xD8DCE0);
+        flat(cnv(256,512,(g,W,H)=>{g.fillStyle="#1E5FD0";g.fillRect(0,0,W,H);for(let i=0;i<90;i++){g.fillStyle=BCOL[i%BCOL.length];const x=(i*53)%W,y=(i*97)%H;g.beginPath();g.arc(x,y,6+(i%4)*3,0,7);g.fill()}}),.95,2.15,tx,.745,tz,0);
+        sol(tx-.45,tx+.45,tz-1.05,tz+1.05,.76);
+        [[-.62,-.6],[-.62,.1],[-.62,.75],[.62,-.6],[.62,.1],[.62,.75]].forEach(([dx,dz])=>{K.cyl(tx+dx,0,tz+dz,.19,.44,0xF2C21E);sol(tx+dx-.19,tx+dx+.19,tz+dz-.19,tz+dz+.19,.44)});
+        for(let i=0;i<6;i++){const x=tx-.25+(i%2)*.5,zz=tz-.8+Math.floor(i/2)*.75;K.box(x,.76,zz,.08,.1,.08,0xF4F4F4);K.cyl(x,.86,zz,.04,.01,0xF4F4F4)}
+        [[x0+.35,z1+.6,0x2E6AD8,1.9],[x1-.3,z0-.5,0xF2A01E,1.7],[x1-.4,z1+.5,0xF06A1E,2.0],[x0+.5,z0-.7,0xE8C238,1.8]].forEach(([x,zz,c,y])=>{K.sph(x,y,zz,.17,c);K.rod(x,y-.17,zz,x+.05,.75,zz+.05,.008,0xDDDDDD)});
+        K.box((x1-.5),0,z1+.3,.9,2.3,.6,ORG);tp(cnv(256,512,(g,W,H)=>{g.fillStyle="#141418";g.fillRect(0,0,W,H);blasters(g,W,H,8,BCOL,5)}),.7,1.5,(x1-.5),1.25,z1+.61,0);sol((x1-.5)-.45,(x1-.5)+.45,z1,z1+.6,2.3);
+        [[x1-.3,z0-.45],[x1-.3,z0-1.0]].forEach(([x,zz])=>{K.box(x,0,zz,.42,.45,.42,0x1A1A1A);K.box(x+.19,.45,zz,.04,.45,.42,0x1A1A1A);sol(x-.21,x+.21,zz-.21,zz+.21,.45)});
+        K.box(x0+.05,.006,zc,.05,.004,z0-z1,0xF2C21E)}
+
+      /* ---- площадки: оранжевые стенки из «кирпичей» с шипами, надувные пирамиды, стена бластеров, роспись, ставни, экраны ---- */
+      const brick=(x,zr,len,hh,alongZ)=>{const n=Math.max(1,Math.round(len/.4)),rows=Math.max(1,Math.round(hh/.25));for(let r=0;r<rows;r++)for(let i=0;i<n;i++){const off=(r%2)*.2,u=-len/2+.2+i*.4+off;if(u>len/2-.1)continue;
+          const px=alongZ?x:x+u,pz=alongZ?zr+u:zr;K.box(px,r*.25,pz,alongZ?.3:.39,.24,alongZ?.39:.3,r%3===2?0xE05A14:ORG)}
+        for(let i=0;i<n;i++){const u=-len/2+.2+i*.4;[-.09,.09].forEach(e=>K.cyl(alongZ?x+e:x+u+e,rows*.25,alongZ?zr+u:zr,.05,.05,ORG))}
+        sol(alongZ?x-.16:x-len/2,alongZ?x+.16:x+len/2,alongZ?zr-len/2:zr-.16,alongZ?zr+len/2:zr+.16,rows*.25)};
+      const col=(x,zr,hh)=>{K.box(x,0,zr,.42,hh,.42,ORG);[-.1,.1].forEach(a=>[-.1,.1].forEach(b=>K.cyl(x+a,hh,zr+b,.05,.05,ORG)));sol(x-.21,x+.21,zr-.21,zr+.21,hh)};
+      const pyr=new T.ConeGeometry(.5,1,4,1);const pyramid=(x,zr,s)=>{K.geo(pyr,x,s*.5,zr,s*1.5,s,s*1.5,0xF4F6FA,{ry:Math.PI/4});K.geo(pyr,x,s*.5+.002,zr,s*1.53,s*.35,s*1.53,0x1F4FB8,{ry:Math.PI/4});
+        tp(cnv(128,128,(g,W,H)=>{g.clearRect(0,0,W,H);emb(g,W/2,H/2,50)}),.36,.36,x,s*.45,zr+s*.52,0);sol(x-s*.6,x+s*.6,zr-s*.6,zr+s*.6,s*.8)};
+      /* площадка 2 */
+      {const xa=X(355)+.07,xb=X(618)-.07,za=Zr(1257)-.07,zb=Zr(1460)+.07;
+        /* стена бластеров с синей подсветкой — на левой стене */
+        const bw=cnv(1024,512,(g,W,H)=>{g.fillStyle="#F06A1E";g.fillRect(0,0,W,H);g.fillStyle="#F2F2F0";g.fillRect(40,40,W-80,H-80);blasters(g,W-120,H-120,40,BCOL,9);g.strokeStyle="#2E6AFF";g.lineWidth=12;g.strokeRect(40,40,W-80,H-80);emb(g,W/2,H/2,40)});
+        tp(bw,3.2,1.6,xa+.03,1.65,(za+zb)/2,Math.PI/2);K.box(xa+.02,.85,(za+zb)/2,.02,1.75,3.35,0x2E6AFF,{em:1.4});
+        pyramid(xa+1.6,za-1.0,1.1);pyramid(xb-1.2,zb+1.3,.9);
+        [[xa+2.7,za-1.6,1.1],[xa+3.4,za-.7,.7],[xb-.6,za-2.4,1.0],[xa+1.1,zb+.9,.8],[xa+4.6,zb+.8,1.2],[xb-.5,za-.6,.6]].forEach(([x,zz,hh])=>col(x,zz,hh));
+        brick(xa+2.3,za-3.0,1.6,.75,false);brick(xa+4.2,za-2.0,1.2,1.0,true);
+        K.box(xa+.4,0,zb+.45,.8,.8,.8,ORG);[-.2,.2].forEach(a=>[-.2,.2].forEach(b=>K.cyl(xa+.4+a,.8,zb+.45+b,.12,.1,ORG)));sol(xa,xa+.8,zb+.05,zb+.85,.8);
+        /* зелёное «дерево»-шестигранник */
+        K.cyl(xb-2.0,0,zb+.7,.06,1.4,0x2A2A2A);K.cyl(xb-2.0,1.4,zb+.7,.42,.75,0x2E7A3A,{seg6:true});sol(xb-2.1,xb-1.9,zb+.6,zb+.8,1.4);
+        /* жёлтая рамка двери и экран */
+        [-.45,.45].forEach(e=>K.box(xa+.03,0,za-3.0+e,.04,2.15,.06,0xF2C21E));K.box(xa+.03,2.12,za-3.0,.04,.06,.96,0xF2C21E);
+        K.box(xb-.05,2.0,zb+2.0,.06,.5,.85,0x101215);K.box(xb-.085,2.03,zb+2.0,.01,.44,.79,0x3A4A5A,{em:.5})}
+      /* площадка 1 */
+      {const xa=X(618)+.07,xb=X(880)-.07,za=Zr(1023)-.07,zb=Zr(1460)+.07,zm=Zr(1070);
+        /* роспись: синие и белые «горы» на правой стене и у выхода */
+        const mural=(w,hh)=>cnv(1024,256,(g,W,H)=>{g.fillStyle="#E8ECF2";g.fillRect(0,0,W,H);g.fillStyle="#1F4FB8";g.beginPath();g.moveTo(0,H);let x=0;while(x<W){g.lineTo(x+60,H*.25);g.lineTo(x+120,H*.7);g.lineTo(x+200,H*.15);g.lineTo(x+260,H*.6);x+=260}g.lineTo(W,H);g.fill();
+          g.strokeStyle="#FFFFFF";g.lineWidth=10;g.beginPath();g.moveTo(0,H*.8);for(let x=0;x<W;x+=130)g.lineTo(x+65,x%260?H*.45:H*.85);g.stroke();g.fillStyle="#F06A1E";g.fillRect(0,0,W,10)});
+        tp(mural(),Math.abs(zm-zb)-.2,1.9,xb-.02,1.6,(zm+zb)/2,-Math.PI/2,false);
+        /* ставня (белые ламели) и фиолетовая подсветка пола у левой стены */
+        for(let i=0;i<12;i++)K.box(xa+.04,.2+i*.18,za-2.2,.04,.16,1.8,0xEEF0F2);K.box(xa+.05,0,(za+zb)/2,.02,.03,za-zb,0x9A4DFF,{em:1.8});K.box(xb-.05,0,(zm+zb)/2,.02,.03,zm-zb,0x9A4DFF,{em:1.8});
+        /* экран и «шестигранники»-указатели */
+        K.box(xb-.05,2.0,zb+3.0,.06,.6,1.0,0x101215);K.box(xb-.085,2.04,zb+3.0,.01,.52,.92,0x3A4A5A,{em:.5});
+        const hx_=cnv(128,128,(g,W,H)=>{g.fillStyle="#E8ECF2";g.fillRect(0,0,W,H);hexp(g,W/2,H/2,50);g.fillStyle="#1A1A1A";g.fill();star(g,W/2,H/2,28,"#fff")});[za-3.5,za-6.0].forEach(zz=>tp(hx_,.3,.3,xa+.03,2.4,zz,Math.PI/2));
+        /* центральная стена-«крепость» с боковыми колоннами, укрытия, бочки */
+        const cx=(xa+xb)/2+.4,cz=zb+3.2;brick(cx,cz,2.4,1.25,false);col(cx-1.4,cz,1.6);col(cx+1.4,cz,1.6);
+        brick(cx-1.3,cz+2.2,1.2,1.0,true);brick(cx+1.6,cz+2.4,1.6,.75,true);brick(cx,cz+4.3,1.6,1.0,false);col(xa+.9,za-2.6,1.2);col(xb-.8,zm-1.4,1.0);
+        brick(xb-1.0,zb+1.2,1.2,.75,true);brick(xa+1.1,zb+1.4,1.2,1.0,false);
+        [[cx+.4,zb+1.0],[cx-.1,zb+.9]].forEach(([x,zz])=>{K.cyl(x,0,zz,.22,.8,0xE2452C);sol(x-.22,x+.22,zz-.22,zz+.22,.8)});
+        /* светодиодные линии на потолке */
+        for(let i=0;i<5;i++)K.box((xa+xb)/2,HH-.1,zb+1.2+i*1.6,3.6,.03,.08,0xF4F8FF,{em:1.6})}
+    }
     function hqRender(now){if(HQ.on&&lite&&!HQ.forced){hqSet(false,false)}if(HQ.on&&HQ.comp){hqSize();HQ.grade.uniforms.uT.value=(now-HQ.t0)%10000/1000;HQ.comp.render()}else R.render(S,cam)}
     function frame(now){
       if(stopped)return;const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
