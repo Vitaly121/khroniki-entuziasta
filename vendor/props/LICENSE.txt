@@ -15,3 +15,6 @@ CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 ph_SchoolChair_01, ph_dining_chair_02, ph_dining_table, ph_Television_01, ph_cardboard_box_01, ph_chess_set, ph_cassette_player, ph_classic_laptop, ph_binder_notebook, ph_alarm_clock_01, ph_Camera_01, ph_ceramic_vase_01, ph_jug_01
 ph_painted_wooden_bench, ph_wooden_stool_01, ph_vintage_electric_kettle, ph_book_encyclopedia_set_01, ph_potted_plant_02 (этап 44, CC0)
 ph_brass_candleholders, ph_vintage_cabinet_01, ph_industrial_pipe_lamp (этап 45, CC0)
+
+Этап 47 (супермаркет), Poly Haven, CC0 1.0 (https://polyhaven.com/license):
+food_apple_01, lemon, food_lime_01, food_kiwi_01, food_avocado_01, food_pears_asian_01, food_pomegranate_01, yellow_onion, sweet_potato, croissant, bananas, CashRegister_01, wooden_crate_02, wicker_basket_02 — https://polyhaven.com/models
