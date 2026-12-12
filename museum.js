@@ -970,7 +970,7 @@ function mount(host,opt){
     const amb=new T.AmbientLight(0xffffff,.18);S.add(amb);
     const lights=[0,1,2].map(()=>{const l=new T.PointLight(0xffffff,0.9,16,1.6);S.add(l);return l});
     const texCache={};
-    const tex=(name,base,rep)=>{const key=name+base+rep;if(texCache[key])return texCache[key];const c=TEX[name](base);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=4;t.__avg=null;t.__cb=[];const u=opt.texUrl&&opt.texUrl(name);
+    const tex=(name,base,rep)=>{const key=name+base+rep;if(texCache[key])return texCache[key];const c=TEX[name](base);const t=new T.CanvasTexture(c);t.__name=name;t.wrapS=t.wrapT=T.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=4;t.__avg=null;t.__cb=[];const u=opt.texUrl&&opt.texUrl(name);
       if(u){const im=new Image();im.onload=()=>{if(stopped)return;t.image=im;t.needsUpdate=true;
         /* средний цвет фотографической текстуры: по нему стена получает задуманный цвет зала */
         try{const d=cnv(16,16,g=>g.drawImage(im,0,0,16,16)).getContext("2d").getImageData(0,0,16,16).data;let a=[0,0,0];for(let i=0;i<d.length;i+=4){a[0]+=d[i];a[1]+=d[i+1];a[2]+=d[i+2]}t.__avg=a.map(v=>v/256);t.__cb.forEach(f=>f())}catch(e){}};im.src=u}return texCache[key]=t};
@@ -2324,30 +2324,33 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
     /* ---------- этап 41: настоящие 3D-модели предметов (glTF из набора Khronos glTF-Sample-Assets; лицензии CC0 и CC-BY 4.0 — vendor/props/LICENSE.txt).
        Грузятся лениво, только для залов рядом; пока не загрузились или если не загрузились — видна прежняя фигура из примитивов.
        Модель вписывается в размер (w — по большей стороне в плане, h — по высоте), ставится на пол своей точки, отражения — мягкая «комната» (PMREM) ---------- */
-    const REAL={on:!/[?&]real=0/.test(location.search),src:{},env:null,items:[],t:0,p:null};
+    const REAL={on:!/[?&]real=0/.test(location.search),src:{},env:null,items:[],t:0,p:null,flames:[]};
     const REALD={cup:{f:"DiffuseTransmissionTeacup",w:.17},vase:{f:"GlassVaseFlowers",w:.3},boom:{f:"BoomBox",w:.38},shoe:{f:"MaterialsVariantsShoe",w:.28},
       plant:{f:"DiffuseTransmissionPlant",h:1.25},plantS:{f:"DiffuseTransmissionPlant",h:.42},chair:{f:"ChairDamaskPurplegold",w:.86},
       /* этап 43: Poly Haven (CC0) */
       schoolchair:{f:"ph_SchoolChair_01",h:.93},dchair:{f:"ph_dining_chair_02",h:.95},dtable:{f:"ph_dining_table",w:1.85},tv:{f:"ph_Television_01",w:.5},
       box46:{f:"ph_cardboard_box_01",h:.46},box40:{f:"ph_cardboard_box_01",h:.4},box:{f:"ph_cardboard_box_01",w:.36},chess:{f:"ph_chess_set",w:.3},chessX:{f:"ph_chess_set",w:.42},
       tape:{f:"ph_cassette_player",h:.26},laptop:{f:"ph_classic_laptop",w:.36},note:{f:"ph_binder_notebook",w:.26,pick:1},clock:{f:"ph_alarm_clock_01",h:.2},
-      camera:{f:"ph_Camera_01",w:.2},bench:{f:"ph_painted_wooden_bench",w:1.6},stool:{f:"ph_wooden_stool_01",h:.48},kettle:{f:"ph_vintage_electric_kettle",h:.24},books:{f:"ph_book_encyclopedia_set_01",w:.4},pot:{f:"ph_potted_plant_02",h:.9},cvase:{f:"ph_ceramic_vase_01",h:.34},jug:{f:"ph_jug_01",w:.24}};
+      camera:{f:"ph_Camera_01",w:.2},bench:{f:"ph_painted_wooden_bench",w:1.6},candela:{f:"ph_brass_candleholders",h:.62,pick:"brass_candleholder_01"},cabinet:{f:"ph_vintage_cabinet_01",w:1.45},desklamp:{f:"ph_industrial_pipe_lamp",h:.38},stool:{f:"ph_wooden_stool_01",h:.48},kettle:{f:"ph_vintage_electric_kettle",h:.24},books:{f:"ph_book_encyclopedia_set_01",w:.4},pot:{f:"ph_potted_plant_02",h:.9},cvase:{f:"ph_ceramic_vase_01",h:.34},jug:{f:"ph_jug_01",w:.24}};
     function realBoot(){return REAL.p||(REAL.p=(async()=>{if(!T.GLTFLoader)await humScript("vendor/GLTFLoader.js?v=1");if(!T.RoomEnvironment)await humScript("vendor/RoomEnvironment.js?v=1").catch(()=>{})})())}
     function realEnv(){if(REAL.env!==null)return REAL.env;REAL.env=false;try{if(T.RoomEnvironment&&T.PMREMGenerator){const pm=new T.PMREMGenerator(R);REAL.env=pm.fromScene(new T.RoomEnvironment(),.04).texture;pm.dispose()}}catch(e){REAL.env=false}return REAL.env}
     function realSrc(key){const D=REALD[key];if(!D||!REAL.on)return Promise.reject(new Error("real"));if(REAL.src[key])return REAL.src[key];
       REAL.src[key]=realBoot().then(()=>new Promise((ok,no)=>new T.GLTFLoader().load("vendor/props/"+D.f+".glb?v=1",gl=>{if(stopped){no(new Error("stopped"));return}
         const o=gl.scene,env=realEnv();o.updateMatrixWorld(true);
         /* в файле несколько вариантов рядом (тетради, подсвечники) — оставить самый крупный */
-        if(D.pick){let root=o;while(root.children.length===1&&root.children[0].children.length)root=root.children[0];if(root.children.length>1){let best=null,bv=-1;root.children.forEach(c=>{const bb=new T.Box3().setFromObject(c),sz=bb.getSize(new T.Vector3()),v=sz.x*sz.y*sz.z+sz.x*sz.z*.01;if(v>bv){bv=v;best=c}});root.children.slice().forEach(c=>{if(c!==best)root.remove(c)});o.updateMatrixWorld(true)}}const b=new T.Box3().setFromObject(o),sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
+        if(typeof D.pick==="string"){const keep=o.getObjectByName(D.pick);if(keep){const par=keep.parent;par.children.slice().forEach(c=>{if(c!==keep)par.remove(c)});o.updateMatrixWorld(true)}}
+        else if(D.pick){let root=o;while(root.children.length===1&&root.children[0].children.length)root=root.children[0];if(root.children.length>1){let best=null,bv=-1;root.children.forEach(c=>{const bb=new T.Box3().setFromObject(c),sz=bb.getSize(new T.Vector3()),v=sz.x*sz.y*sz.z+sz.x*sz.z*.01;if(v>bv){bv=v;best=c}});root.children.slice().forEach(c=>{if(c!==best)root.remove(c)});o.updateMatrixWorld(true)}}const b=new T.Box3().setFromObject(o),sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
         const k=D.h?D.h/Math.max(1e-6,sz.y):D.w/Math.max(1e-6,Math.max(sz.x,sz.z));o.position.set(-c.x*k,-b.min.y*k,-c.z*k);o.scale.multiplyScalar(k);
-        o.traverse(m=>{if(!m.isMesh)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(mt=>{if(env&&"envMap" in mt){mt.envMap=env;mt.envMapIntensity=.7;mt.needsUpdate=true}})});
+        o.traverse(m=>{if(!m.isMesh)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(mt=>{if(env&&"envMap" in mt){mt.envMap=env;mt.envMapIntensity=.7;mt.needsUpdate=true}
+          /* этап 45: огонь свечей и лампочки светятся сами; огонь ещё и дрожит (REAL.flames) */
+          const nm=(mt.name||"").toLowerCase();if(/flame/.test(nm)&&mt.emissive){mt.emissive.set(0xFFB050);mt.emissiveIntensity=2.2;mt.color&&mt.color.set(0xFFD080);REAL.flames.push(mt)}else if(/bulb|lamp_glass/.test(nm)&&mt.emissive){mt.emissive.set(0xFFE2A0);mt.emissiveIntensity=1.4}})});
         const w=new T.Group();w.add(o);ok(w)},undefined,no)));return REAL.src[key]}
     /* экспонат: подменить фигуру из примитивов в группе g, если по названию есть модель */
     function realKey(nm){/* по первому слову названия: «кружка с неровным дном» — кружка, «кольцо от кружки» — нет */const w=nm.trim();return /^(кружк|чашк)/.test(w)?"cup":/^(букет|цветы)/.test(w)?"vase":/^ваз/.test(w)?"cvase":/^(кассет|магнитоф)/.test(w)?"tape":/^(ботин|туфл|кроссов|кеды)/.test(w)?"shoe":/^(растени|фикус|цветок в горшк)/.test(w)?"plantS":/^ноутбук/.test(w)?"laptop":/^(тетрад|блокнот|ежедневник|записная)/.test(w)?"note":/^(часы|будильник)/.test(w)?"clock":/^(коробк|ящик)/.test(w)?"box":/^кувшин/.test(w)?"jug":/^шахмат/.test(w)?"chessX":/^(фотоаппарат|плёночн)/.test(w)?"camera":/^чайник/.test(w)?"kettle":/^(книга|книги|энциклопед)/.test(w)?"books":""}
     function realSwap(g,key){if(!REAL.on||!key)return;realSrc(key).then(t=>{if(stopped)return;const c=t.clone();g.children.forEach(ch=>ch.visible=false);g.add(c);g.userData.real=key}).catch(()=>{})}
     /* обстановка: модель в зале k в точке (x, dz от входа в зал), поворот ry; без = список мешей-заглушек не нужен — заглушки убраны из набора */
     function realPlace(key,k,x,dz,ry,y){const h=H_[k];if(!h)return;const hi=HALLZ.indexOf(h);const g=new T.Group();g.position.set(x,y||0,(h.side?(h.bz||0):h.z0)+dz);g.rotation.y=ry||0;g.visible=false;S.add(g);REAL.items.push({key,hi,g,loaded:false})}
-    function realStep(now,hi){if(!REAL.on||now-REAL.t<400)return;REAL.t=now;REAL.items.forEach(it=>{const v=adj(it.hi,hi);it.g.visible=v&&it.loaded;
+    function realStep(now,hi){if(REAL.flames.length&&!reduce){const f=2+Math.sin(now/90)*.35+Math.sin(now/37)*.25;REAL.flames.forEach(m=>m.emissiveIntensity=f)}if(!REAL.on||now-REAL.t<400)return;REAL.t=now;REAL.items.forEach(it=>{const v=adj(it.hi,hi);it.g.visible=v&&it.loaded;
       if(v&&!it.loaded&&!it.req){it.req=true;realSrc(it.key).then(t=>{if(stopped)return;it.g.add(t.clone());it.loaded=true;it.g.visible=adj(it.hi,lastRealHi)}).catch(e=>{window.__realErr=String(e&&e.stack||e)})}});lastRealHi=hi}
     let lastRealHi=0;
     stopFns.push(()=>{Object.values(REAL.src).forEach(p=>p.then(w=>w.traverse(m=>{if(m.isMesh){m.geometry.dispose();(Array.isArray(m.material)?m.material:[m.material]).forEach(mt=>{Object.values(mt).forEach(v=>v&&v.isTexture&&v.dispose());mt.dispose()})}})).catch(()=>{}));if(REAL.env)REAL.env.dispose()});
@@ -3480,7 +3483,9 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
       return new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}))}
     const NPC=[];
     /* этап 40: двойники с реалистичной моделью (пилот — Viktor-1); прочие — прежние фигуры */
-    const DBL_AV={v1:"m14"};
+    /* этап 45: облики всех двойников — копии Виктора с одной головой (m14) в разной одежде; пока показываются только с ?dblav=1, до одобрения автора */
+    const DBL_ALL={v1:"m14",v2:"m13.m14",vm:"m02.m14",vv:"m01.m14",vl:"m10.m14",vn:"m12.m14",father:"b02",ncopy:"f07",team:"f02"};
+    const DBL_AV=/[?&]dblav=1/.test(location.search)?DBL_ALL:{v1:"m14"};
     DBL.forEach((d,i)=>{const h=H_[d.h];let x=d.x,zz=h.z0-d.dz;
       /* страховка: если место занято (постамент, проём), ищем ближайшее свободное по спирали */
       if(!canStand(x,zz)){let ok=false;for(let rr=.4;rr<3&&!ok;rr+=.4)for(let a=0;a<12&&!ok;a++){const nx=x+Math.cos(a/12*Math.PI*2)*rr,nz=zz+Math.sin(a/12*Math.PI*2)*rr;if(Math.abs(nx)>1.9&&canStand(nx,nz)){x=nx;zz=nz;ok=true}}}
@@ -3784,7 +3789,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       rack(1,-3.0,2.6);rack(1,-6.4,2.6);rack(1,-9.8,2.6);rack(-1,-3.8,2.4);rack(-1,-6.8,2.6);rack(-1,-10.2,2.6);
       /* каталожный стол: лампа, раскрытая книга описи, картотека, бирки на шнурке; стул за столом */
       K.box(5.2,.72,-16.4,1.5,.05,.7,C_.wood);[[-.68,-.3],[.68,-.3],[-.68,.3],[.68,.3]].forEach(([a,b])=>K.box(5.2+a,0,-16.4+b,.05,.72,.05,0x4A3727));
-      K.cyl(4.68,.77,-16.6,.08,.02,0x222222);K.rod(4.68,.79,-16.6,4.72,1.12,-16.48,.02,0x222222);K.cone(4.74,1.03,-16.36,.12,.14,0x2F4F3F,{rx:-.6});K.sph(4.75,1.04,-16.32,.045,0xFFE8B0,{em:1.25});
+      realPlace("desklamp","pr",4.7,-16.55,Math.PI*.15,.77);/* этап 45: настольная лампа — модель Poly Haven */
       K.pic(4.9,.016,-16.25,1.1,.9,"glow",{rx:-Math.PI/2,glass:1,tint:0xFFE2A0,x:1});
       K.box(5.15,.77,-16.35,.36,.02,.26,0xF2EBD8);K.box(5.15,.775,-16.35,.01,.025,.26,0x6A5A44);K.box(5.65,.77,-16.5,.22,.14,.32,0x6B4A2E);for(let i=0;i<6;i++)K.box(5.65,.8,-16.39-i*.04,.18,.12,.004,0xF4F1EA,{x:1});
       for(let i=0;i<4;i++){K.box(5.45+i*.06,.77,-16.15,.05,.004,.08,0xF1E6C8,{x:1});}K.rod(5.4,.775,-16.12,5.7,.775,-16.12,.004,0xC0392B,{x:1});
@@ -3818,7 +3823,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
     BOOK&&(function(){const K=PROPS.kit("sv");const cz=-7;
       [[-2.9],[2.9],[-4.0],[4.0]].forEach(([x])=>{realPlace("bench","sv",x,cz,x<0?Math.PI/2:-Math.PI/2);K.solid(x-.21,x+.21,cz+.85,cz-.85,.45)});/* лавки — модель Poly Haven (этап 44) */
       [[-6.6,-1.6],[6.6,-1.6],[-6.6,-12.4],[6.6,-12.4]].forEach(([x,dz],i)=>{K.cyl(x,0,dz,.18,.04,0x2A221C);K.cyl(x,0,dz,.025,1.0,0x5A4632);K.cyl(x,1.0,dz,.24,.03,0x6B5638);
-        for(let c=0;c<7;c++){const a=c/7*Math.PI*2,r=c?.15:0,hh=.1+((c+i)%3)*.06,cx=x+Math.sin(a)*r,cz_=dz+Math.cos(a)*r;K.cyl(cx,1.03,cz_,.018,hh,0xEDE3CC);K.cone(cx,1.03+hh,cz_,.014,.045,0xFFC870,{blink:"flame",em:1.4})}
+        realPlace("candela","sv",x,dz,i*.9,1.03);/* этап 45: подсвечник — модель Poly Haven, огонь дрожит */
         K.solid(x-.25,x+.25,dz+.25,dz-.25,1.2,"ns")});
       [-1,1].forEach(s=>{const x=s*7.96,ry=s>0?-Math.PI/2:Math.PI/2;
         K.box(x,.5,cz,.06,2.0,1.3,0x4A3C34);K.pic(x-s*.035,1.4,cz,.95,1.6,"glow",{ry,em:.9});K.cyl(x-s*.25,.9,cz,.2,.03,0x4A3C34);K.cyl(x-s*.25,.93,cz,.05,.06,0xC9A27A);K.cone(x-s*.25,.99,cz,.02,.06,0xFFD890,{blink:"flame",em:1.5});
@@ -3863,10 +3868,8 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       realPlace("chess","ot",4.55,-15.0,.3,.62);/* этап 43: шахматы — модель Poly Haven */
       K.cyl(4.82,.623,-15.18,.03,.09,0xD6E6EA,{x:1});K.rod(4.82,.66,-15.18,4.85,.75,-15.16,.006,0xB8B8B8,{x:1});
       /* витрина с сервизом на девяносто шесть предметов (7, 151), лист «96» за стеклом, банка варенья (47) */
-      const vx=7.72,vz=-7.9;K.box(vx,0,vz,.5,1.95,1.4,0x4A3020);K.box(vx-.27,.05,vz,.04,1.82,1.32,0xD8E8EE,{glass:1});
-      for(let s=0;s<3;s++){const y=.55+s*.45;K.box(vx,y,vz,.44,.02,1.32,0x5A3A26);for(let p=0;p<5;p++)K.cyl(vx+.08,y+.02+.09,vz-.5+p*.25,.09,.012,0xF4F1EA,{rz:Math.PI/2});
-        for(let c=0;c<4;c++)K.cyl(vx-.1,y+.02,vz-.45+c*.3,.035,.06,0xF4F1EA,{x:1})}
-      K.cyl(vx-.08,.2,vz+.45,.05,.1,0x8A2A2A,{x:1});K.cyl(vx-.08,.3,vz+.45,.052,.015,0xE8E0C8,{x:1});K.pic(vx-.22,.33,vz-.2,.18,.2,"l96",{ry:-Math.PI/2+.15});K.solid(7.45,8,vz+.72,vz-.72,1.95,"ns");
+      const vx=7.72,vz=-7.9;realPlace("cabinet","ot",vx+.02,vz,-Math.PI/2);/* этап 45: сервант — модель Poly Haven; лист «96» — за стеклом дверцы */
+      K.pic(vx-.25,1.22,vz-.25,.16,.18,"l96",{ry:-Math.PI/2});K.solid(7.45,8,vz+.72,vz-.72,1.95,"ns");
       /* занавески по бокам окна и тёплое пятно на полу */
       [-1,1].forEach(s=>{for(let f=0;f<3;f++)K.box(4.6+s*(.78+f*.12),.55,-15.88+(f%2)*.05,.13,2.75,.07,0x7A2E22)});K.box(4.6,3.33,-15.85,2.2,.03,.03,0x3A2A1C);K.box(4.6,1.04,-15.77,1.4,.05,.2,0x4A3727);
       K.pic(4.6,.016,-14.0,1.6,2.4,"glow",{rx:-Math.PI/2,glass:1,tint:0xFFC890});
@@ -4660,6 +4663,35 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
     function hqBtn(){if(!HQ.btn){const b=document.createElement("button");b.type="button";b.className="mz-gfx";b.onclick=()=>{HQ.forced=true;hqSet(!HQ.on,true);try{canvas.focus({preventScroll:true})}catch(e){}};wrap.appendChild(b);HQ.btn=b;
         const st=document.createElement("style");st.textContent=".hallwrap .mz-gfx{position:absolute;left:12px;top:calc(122px + var(--mz-top,0px));z-index:6;min-height:30px;padding:4px 11px;border-radius:15px;border:1px solid rgba(255,255,255,.4);background:rgba(16,18,21,.6);color:#F4EFE6;font:500 12px \"Golos Text\",sans-serif;cursor:pointer}.hallwrap .mz-gfx[aria-pressed=\"true\"]{border-color:#E0B98A;color:#E0B98A}@media (pointer:coarse){.hallwrap .mz-gfx{top:calc(188px + var(--mz-top,0px))}}.hallwrap .mz-libui{top:calc(164px + var(--mz-top,0px))!important}";document.head.appendChild(st);stopFns.push(()=>{b.remove();st.remove()})}
       HQ.btn.textContent=HQ.on?(HQ.comp?"✦ графика: высокая":"✦ графика: загружаем…"):"графика: обычная";HQ.btn.setAttribute("aria-pressed",String(HQ.on));HQ.btn.title="Мягкие тени, свечение ламп, цвет и сглаживание. На слабом устройстве лучше обычная."}
+
+    /* ---------- этап 45: высокая графика — рельеф и блики полов, тени людей и предметов ----------
+       Полы: тот же «запечённый» свет, но поверх — рельеф по карте нормалей (Poly Haven) и отражение зала (кубическая камера в центре зала,
+       перерисовывается при смене зала) с силой по карте глянца. Тени: направленный свет над игроком рисует тени людей и настоящих предметов
+       на прозрачной «тенелове» под ногами; обычная графика — без этого всего */
+    const HQX={on:false,floors:{parquet:.14,planks:.09,darkwood:.12,concrete:.05,concreteLight:.05,concreteDark:.07,stone:.2,tiles:.18,smtiles:.22},mats:new Map(),tx:{},cube:null,cubeCam:null,hall:-1,t:0,sun:null,catcher:null};
+    function hqxTex(n,s){const k=n+s;if(!HQX.tx[k]){const t=new T.TextureLoader().load("img/tx_"+n+"_"+s+".webp?v=1");t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;HQX.tx[k]=t}return HQX.tx[k]}
+    function hqxFloorMats(){const out=new Set();S.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;const m=o.material,t=m.map;if(!m.isMeshBasicMaterial||!t||!HQX.floors[t.__name])return;
+      o.updateMatrixWorld();const ny=new T.Vector3(0,0,1).transformDirection(o.matrixWorld).y;if(ny>.9)out.add(m)});return out}
+    function hqxApply(on){
+      if(on){if(!HQX.cube){HQX.cube=new T.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});HQX.cubeCam=new T.CubeCamera(.1,60,HQX.cube);S.add(HQX.cubeCam)}
+        hqxFloorMats().forEach(m=>{if(HQX.mats.has(m))return;const n=m.map.__name,t=m.map;const nm=hqxTex(n,"n"),gm=hqxTex(n,"g");nm.repeat.copy(t.repeat);gm.repeat.copy(t.repeat);
+          HQX.mats.set(m,{env:m.envMap,spec:m.specularMap,refl:m.reflectivity,comb:m.combine,obc:m.onBeforeCompile,key:m.customProgramCacheKey});
+          m.envMap=HQX.cube.texture;m.combine=T.MixOperation;m.reflectivity=HQX.floors[n];m.specularMap=gm;
+          m.onBeforeCompile=sh=>{sh.uniforms.hqN={value:nm};sh.uniforms.hqK={value:.55};sh.fragmentShader="uniform sampler2D hqN;uniform float hqK;\n"+sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n#ifdef USE_MAP\n vec3 hqn=texture2D(hqN,vUv).xyz*2.0-1.0;diffuseColor.rgb*=clamp(1.0+hqK*(hqn.x*.55+hqn.y*.65),.55,1.45);\n#endif")};
+          m.customProgramCacheKey=()=>"hqfloor";m.needsUpdate=true});HQX.hall=-1}
+      else{HQX.mats.forEach((o,m)=>{m.envMap=o.env;m.specularMap=o.spec;m.reflectivity=o.refl;m.combine=o.comb;m.onBeforeCompile=o.obc||function(){};m.customProgramCacheKey=o.key||T.Material.prototype.customProgramCacheKey;m.needsUpdate=true});HQX.mats.clear()}
+      /* тени */
+      if(on&&!HQX.sun){R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;const L=new T.DirectionalLight(0xffffff,0);L.castShadow=true;L.shadow.mapSize.set(1024,1024);const c=L.shadow.camera;c.left=c.bottom=-5;c.right=c.top=5;c.near=.5;c.far=20;L.shadow.bias=-.0006;L.shadow.radius=4;
+        S.add(L);S.add(L.target);HQX.sun=L;const pl=new T.Mesh(new T.PlaneGeometry(12,12),new T.ShadowMaterial({opacity:.3,depthWrite:false}));pl.rotation.x=-Math.PI/2;pl.receiveShadow=true;pl.renderOrder=1;S.add(pl);HQX.catcher=pl}
+      if(HQX.sun){HQX.sun.castShadow=on;HQX.catcher.visible=on}
+      HUM.list.forEach(A=>A.inst&&A.inst.traverse(o=>{if(o.isMesh)o.castShadow=on}));REAL.items.forEach(it=>it.g.traverse(o=>{if(o.isMesh)o.castShadow=on}));HQX.on=on}
+    function hqxStep(now,hi){const on=HQ.on&&!!HQ.comp;if(on!==HQX.on)hqxApply(on);if(!on)return;
+      if(now-HQX.t>2500){HQX.t=now;HUM.list.forEach(A=>A.inst&&A.inst.traverse(o=>{if(o.isMesh&&!o.castShadow)o.castShadow=true}));REAL.items.forEach(it=>{if(it.loaded&&!it.sh){it.sh=1;it.g.traverse(o=>{if(o.isMesh)o.castShadow=true})}});if(HQX.mats.size===0||now-HQX.t0>15000){HQX.t0=now;hqxApply(true)}}
+      /* отражение зала — один раз на зал (и через секунду ещё раз, когда догрузятся предметы) */
+      if(hi!==HQX.hall||(HQX.again&&now>HQX.again)){const first=hi!==HQX.hall;HQX.hall=hi;HQX.again=first?now+1500:0;const h=HALLZ[hi];if(h){const cz=h.cz!=null?h.cz:(h.z0+h.z1)/2,cx=h.cx!=null?h.cx:0;HQX.cubeCam.position.set(cx,1.4,cz)}
+        const ms=[...HQX.mats.keys()];ms.forEach(m=>m.envMap=null);if(HQX.catcher)HQX.catcher.visible=false;HQX.cubeCam.update(R,S);ms.forEach(m=>m.envMap=HQX.cube.texture);if(HQX.catcher)HQX.catcher.visible=true}
+      const gy=(typeof V!=="undefined"&&V.gy!=null)?V.gy:0;HQX.sun.position.set(P.x+2.2,gy+7,P.z+1.6);HQX.sun.target.position.set(P.x,gy,P.z);HQX.catcher.position.set(P.x,gy+.012,P.z)}
+    stopFns.push(()=>{if(HQX.cube)HQX.cube.dispose();Object.values(HQX.tx).forEach(t=>t.dispose());if(HQX.catcher){HQX.catcher.geometry.dispose();HQX.catcher.material.dispose()}});
     function hqRender(now){if(HQ.on&&lite&&!HQ.forced){hqSet(false,false)}if(HQ.on&&HQ.comp){hqSize();HQ.grade.uniforms.uT.value=(now-HQ.t0)%10000/1000;HQ.comp.render()}else R.render(S,cam)}
     function frame(now){
       if(stopped)return;const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
@@ -4710,7 +4742,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       const ab_=!!HALLZ[hi].abr||!!HALLZ[hi].emb||/^w(fight|top|gh|gc|pal|pr\d+)$/.test(HALLZ[hi].k);if(BOOK&&(hi>=IB&&!ab_)!==farOff){farOff=hi>=IB&&!ab_;if(farOff)cam.layers.disable(FAR);else cam.layers.enable(FAR)}
       {const mo=BOOK&&hi>=IB&&hi!==IB&&!ab_;if(mo!==midOff){midOff=mo;if(mo)cam.layers.disable(MID);else cam.layers.enable(MID)}}
       {const no=HALLZ[hi].branch==="r"||hi===IB2;if(no!==nearOff){nearOff=no;if(no)cam.layers.disable(NEAR);else cam.layers.enable(NEAR)}}
-      stepAir(dt);stepLights();stepDbl(dt,t,hi);realStep(now,hi);stepProps(hi,t,dt);if(BOOK){stepNiche(t,hi);stepTower(t,hi);stepEmb(hi)}stepPhotos(hi);if(BOOK)hsStep(hi);if(LB)libStep(dt,now);else if(MKW)mkStep(now);else if(CLW)clStep(now);if(EZ){clStep(now);fzStep(dt,now);teleStep(dt);pmStep(dt,now)}else if(WORLD)stepWorld(hi,now);else stepBranch(hi,now);dreamStep(now);if(LB&&!LBEMB)dnoStep(dt,now);if(BOOK){krDoorStep(now);klDoorStep()}if(hi!==arrSync.h){arrSync.h=hi;arrSync(hi)}mus.want(HALLZ[hi].room&&HALLZ[hi].room.mus||HALLZ[hi].k);
+      stepAir(dt);stepLights();stepDbl(dt,t,hi);realStep(now,hi);hqxStep(now,hi);stepProps(hi,t,dt);if(BOOK){stepNiche(t,hi);stepTower(t,hi);stepEmb(hi)}stepPhotos(hi);if(BOOK)hsStep(hi);if(LB)libStep(dt,now);else if(MKW)mkStep(now);else if(CLW)clStep(now);if(EZ){clStep(now);fzStep(dt,now);teleStep(dt);pmStep(dt,now)}else if(WORLD)stepWorld(hi,now);else stepBranch(hi,now);dreamStep(now);if(LB&&!LBEMB)dnoStep(dt,now);if(BOOK){krDoorStep(now);klDoorStep()}if(hi!==arrSync.h){arrSync.h=hi;arrSync(hi)}mus.want(HALLZ[hi].room&&HALLZ[hi].room.mus||HALLZ[hi].k);
       /* звуковые постели: тот же переход у проёмов, что и у воздуха залов (±2,5 м) */
       if(now-(frame._am||0)>120){const ddt=(now-(frame._am||now))/1000;frame._am=now;const {i,j,t:tt}=blendAt(P.x,P.z),W={};
         W[HALLZ[i].k]=1-tt;if(j!==i)W[HALLZ[j].k]=tt;snd.mix(W,ddt)}
