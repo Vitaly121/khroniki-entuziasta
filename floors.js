@@ -144,10 +144,10 @@ details.xblk summary{cursor:pointer}
 /* ---------- лифт ---------- */
 /* этап 17: этаж ∞ открыт всем сразу */
 function unlocked(){return true}
-function liftHTML(k){const f=FL[k];return `<div class="lift" id="lift"><div class="panel" role="group" aria-label="Лифт"><div class="led" id="led" aria-live="polite">${label(k)}</div>
+function liftHTML(k){const f=FL[k];return `<div class="lift" id="lift"><div class="panel" role="group" aria-label="Лифт"><div class="led" id="led" aria-live="polite">${label(k)}</div><button type="button" class="fb" data-museum aria-label="Музей книги" title="Музей книги">М</button>
    ${FLOORS.map(x=>{const dis=x.k==="inf"&&!unlocked();return `<button type="button" class="fb" data-floor="${x.k}" aria-current="${x.k===k}" ${dis?'aria-disabled="true" title="Откроется, когда вы побываете на четырёх этажах"':""} aria-label="Этаж ${label(x.k)}${dis?" · закрыт":""}">${label(x.k)}</button>`}).join("")}</div>
    <div class="plate"><span class="who">Этаж</span><h2 class="flnum">${label(k)}</h2><p>${esc(f.what)}</p>${k!=="inf"&&!unlocked()?`<p class="hint">Пройдено этажей: ${["-1","17","43","551"].filter(x=>visited.has(x)).length} из 4. Потом откроется ∞.</p>`:""}</div></div>`}
-function wireLift(){document.querySelectorAll("#lift [data-floor]").forEach(b=>b.onclick=()=>{if(b.getAttribute("aria-disabled")==="true"){const p=$("#lift .plate p:last-child");if(p)p.textContent="∞ откроется, когда вы побываете на этажах −1, 17, 43 и 551.";return}ride(b.dataset.floor)})}
+function wireLift(){const mb=document.querySelector("#lift [data-museum]");if(mb)mb.onclick=()=>A().go("museum");document.querySelectorAll("#lift [data-floor]").forEach(b=>b.onclick=()=>{if(b.getAttribute("aria-disabled")==="true"){const p=$("#lift .plate p:last-child");if(p)p.textContent="∞ откроется, когда вы побываете на этажах −1, 17, 43 и 551.";return}ride(b.dataset.floor)})}
 function ride(to){const from=cur;if(to===from){go(to);return}
   const seq=to==="inf"||from==="inf"?[label(from),"…","…",label(to)]:steps(+from,+to);const lift=$("#lift"),led=$("#led");
   if(!lift||matchMedia("(prefers-reduced-motion: reduce)").matches){go(to);return}
