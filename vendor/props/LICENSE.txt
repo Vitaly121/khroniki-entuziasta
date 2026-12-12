@@ -1,0 +1,12 @@
+Модели предметов — из набора Khronos glTF-Sample-Assets (https://github.com/KhronosGroup/glTF-Sample-Assets).
+Текстуры уменьшены (512–1024 px, WebP), сетки упрощены; в остальном модели не изменены.
+
+DiffuseTransmissionTeacup.glb — CC0 1.0 — Polyhaven.com, Eric Chadwick
+GlassVaseFlowers.glb — CC0 1.0 — Eric Chadwick, Rico Cilliers
+BoomBox.glb — CC0 1.0 — Microsoft
+MaterialsVariantsShoe.glb — CC BY 4.0 — Shopify
+ChairDamaskPurplegold.glb — CC BY 4.0 — Eric Chadwick
+DiffuseTransmissionPlant.glb — CC BY 4.0 — Eric Chadwick; CC0 1.0 — Rico Cilliers
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
