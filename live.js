@@ -7,7 +7,7 @@ const COLS=["#2a78d6","#eb6834","#1baf7a","#e87ba4","#6250d6","#eda100","#008300
 /* жест посетителя в музее (необязательное поле g): принимаем только известные значения, остальное — «нет жеста» */
 const gOf=v=>v==="wave"||v==="sit"?v:"";
 /* облик фигуры (необязательное поле k, этап 6): ровно 40 знаков по образцу museum.js, всё прочее — «нет облика» (фигура цвета посетителя) */
-const avOf=v=>typeof v==="string"&&/^[a-z][a-z0-9]{1,4}$/.test(v)?v:"",kOf=v=>typeof v==="string"&&/^[mf][sp][tn][hn][0-9a-f]{36}$/.test(v)?v:"";
+const avOf=v=>typeof v==="string"&&/^[a-z][a-z0-9]{1,4}(\.[a-z][a-z0-9]{1,4}(\.[0-9a-f]{10})?)?$/.test(v)?v:"",kOf=v=>typeof v==="string"&&/^[mf][sp][tn][hn][0-9a-f]{36}$/.test(v)?v:"";
 const colOf=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SITE="https://claude.ai/artifact/4RWqffDKeKBBeCbV3auAWo";
