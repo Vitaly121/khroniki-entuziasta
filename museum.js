@@ -2625,7 +2625,7 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
     function avSpec(s){if(typeof s!=="string")return null;const p=s.split(".");const b=p[0],h=p[1]||p[0],f=p[2]||"";
       if(!AVD[b]||!AVD[h]||AVD[b].s!==AVD[h].s||!/^[0-9a-f]{0,10}$/.test(f))return null;
       const fv=FACE.map((_,i)=>{const c=f[i];return c?parseInt(c,16):8});return {b,h,f:fv,key:b+"."+h+"."+fv.map(v=>v.toString(16)).join(""),s:AVD[b].s}}
-    const HUM={on:!/[?&]av=0/.test(location.search),p:null,clips:null,fbx:{},src:{},list:[],S:.0096,SIT_DROP:.44,THIGH:.22,FPS:15};
+    const HUM={on:!/[?&]av=0/.test(location.search)&&(()=>{try{return localStorage.getItem("cv2_mz_vis")!=="cube"}catch(e){return true}})(),p:null,clips:null,fbx:{},src:{},list:[],S:.0096,SIT_DROP:.44,THIGH:.22,FPS:15};
     function humScript(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
     function humBoot(){if(HUM.p)return HUM.p;HUM.p=(async()=>{
       if(!window.fflate)await humScript("vendor/fflate.min.js?v=1");if(!T.FBXLoader)await humScript("vendor/FBXLoader.js?v=1");if(!T.SkeletonUtils)await humScript("vendor/SkeletonUtils.js?v=1");
@@ -4660,9 +4660,19 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       Object.assign(HQ,{comp,ssao:ao,bloom:bl,grade:gr,fxaa:fx,w:W,h:H_})}
     function hqSize(){const W=canvas.clientWidth,H_=canvas.clientHeight;if(!W||!H_||(W===HQ.w&&H_===HQ.h))return;HQ.w=W;HQ.h=H_;const pr=R.getPixelRatio();HQ.comp.setPixelRatio(pr);HQ.comp.setSize(W,H_);HQ.fxaa.uniforms.resolution.value.set(1/(W*pr),1/(H_*pr))}
     function hqSet(v,save){HQ.on=!!v;if(save)try{localStorage.setItem("mz_gfx",v?"hi":"lo")}catch(e){}if(HQ.on&&!HQ.comp)hqLoad(()=>{hqBuild();hqBtn()});hqBtn()}
+
+    /* этап 46: переключатель «люди: живые / схемы» — как показывать всех людей в музее (себя, посетителей, двойников).
+       Выбор хранится в браузере; собственный облик (человек или фигура) он не меняет, только способ показа */
+    function visBtn(){if(!HQ.btn)return;if(!HQ.vbtn){const b=document.createElement("button");b.type="button";b.className="mz-gfx mz-vis";b.onclick=()=>{visSet(!HUM.on);try{canvas.focus({preventScroll:true})}catch(e){}};wrap.appendChild(b);HQ.vbtn=b;stopFns.push(()=>b.remove())}
+      const b=HQ.vbtn;b.textContent=HUM.on?"люди: живые":"люди: схемы";b.setAttribute("aria-pressed",String(HUM.on));b.title=HUM.on?"Сейчас люди показаны реалистично. Нажмите — будут схематичные фигуры (легче для слабых устройств).":"Сейчас люди показаны схематичными фигурами. Нажмите — будут реалистичные люди.";
+      requestAnimationFrame(()=>{if(HQ.btn&&HQ.btn.offsetWidth)b.style.left=(HQ.btn.offsetLeft+HQ.btn.offsetWidth+8)+"px"})}
+    function visSet(on){if(/[?&]av=0/.test(location.search))on=false;HUM.on=!!on;try{localStorage.setItem("cv2_mz_vis",on?"real":"cube")}catch(e){}
+      if(on){P.av=myAv();if(P.av)avAttach(me,{key:P.av});Object.values(AV).forEach(a=>{if(a&&a.userData.avk)avAttach(a,{key:a.userData.avk})});NPC.forEach(n=>{if(DBL_AV[n.k])avAttach(n.g,{key:DBL_AV[n.k],npc:true,body:n.body,tint:0x0B3A33})})}
+      else{avDetach(me);Object.values(AV).forEach(a=>a&&avDetach(a));NPC.forEach(n=>avDetach(n.g))}
+      visBtn()}
     function hqBtn(){if(!HQ.btn){const b=document.createElement("button");b.type="button";b.className="mz-gfx";b.onclick=()=>{HQ.forced=true;hqSet(!HQ.on,true);try{canvas.focus({preventScroll:true})}catch(e){}};wrap.appendChild(b);HQ.btn=b;
         const st=document.createElement("style");st.textContent=".hallwrap .mz-gfx{position:absolute;left:12px;top:calc(122px + var(--mz-top,0px));z-index:6;min-height:30px;padding:4px 11px;border-radius:15px;border:1px solid rgba(255,255,255,.4);background:rgba(16,18,21,.6);color:#F4EFE6;font:500 12px \"Golos Text\",sans-serif;cursor:pointer}.hallwrap .mz-gfx[aria-pressed=\"true\"]{border-color:#E0B98A;color:#E0B98A}@media (pointer:coarse){.hallwrap .mz-gfx{top:calc(188px + var(--mz-top,0px))}}.hallwrap .mz-libui{top:calc(164px + var(--mz-top,0px))!important}";document.head.appendChild(st);stopFns.push(()=>{b.remove();st.remove()})}
-      HQ.btn.textContent=HQ.on?(HQ.comp?"✦ графика: высокая":"✦ графика: загружаем…"):"графика: обычная";HQ.btn.setAttribute("aria-pressed",String(HQ.on));HQ.btn.title="Мягкие тени, свечение ламп, цвет и сглаживание. На слабом устройстве лучше обычная."}
+      visBtn();HQ.btn.textContent=HQ.on?(HQ.comp?"✦ графика: высокая":"✦ графика: загружаем…"):"графика: обычная";HQ.btn.setAttribute("aria-pressed",String(HQ.on));HQ.btn.title="Мягкие тени, свечение ламп, цвет и сглаживание. На слабом устройстве лучше обычная."}
 
     /* ---------- этап 45: высокая графика — рельеф и блики полов, тени людей и предметов ----------
        Полы: тот же «запечённый» свет, но поверх — рельеф по карте нормалей (Poly Haven) и отражение зала (кубическая камера в центре зала,
