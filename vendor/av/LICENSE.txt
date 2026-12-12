@@ -23,3 +23,5 @@ SOFTWARE.
 
 Использовано на сайте: модели Male_Adult_08, Male_Adult_14 (текстуры уменьшены до 1024 px) и движения из Assets/Animations (пересэмплированы в anims.json).
 Источник: https://github.com/microsoft/Microsoft-Rocketbox
+
+Этап 42: vh_head_color.jpg и vh_opacity_color.png — голова Male_Adult_01 (m002) с лицом автора сайта по его фотографиям (с его согласия); w08_body_color.jpg — рубашка Male_Adult_08 перекрашена в белый.
