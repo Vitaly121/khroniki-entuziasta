@@ -481,6 +481,16 @@ const PAL={
 const LOOK_DEF={m:{p:"m",b:"p",t:"n",h:"h",c:{hat:"2a5f6b",top:"3f7f8e",bot:"2f3438",shoe:"1b1d20",hair:"3a2a1e",skin:"e6d2ba"}},
   f:{p:"f",b:"s",t:"n",h:"n",c:{hat:"b23a48",top:"c8553d",bot:"1e2a3a",shoe:"1b1d20",hair:"6b4630",skin:"e6d2ba"}}};
 /* этап 41: люди для облика (модели Rocketbox); «cube» — прежняя кубическая фигура с цветами */
+/* этап 44: состав людей — на верхнем уровне, чтобы файлы своего человека начинали грузиться ещё до входа в музей */
+const AVD={m08:{f:"Male_Adult_08",t:"m014",op:1,s:"m",n:"голубая рубашка"},m14:{f:"Male_Adult_14",t:"m012",s:"m",n:"серая рубашка"},
+      m02:{f:"Male_Adult_02",t:"m003",op:1,s:"m",n:"бежевый свитер"},m10:{f:"Male_Adult_10",t:"m024",op:1,s:"m",n:"красная олимпийка"},
+      m12:{f:"Male_Adult_12",t:"m007",s:"m",n:"джинсовая куртка"},m13:{f:"Male_Adult_13",t:"m010",s:"m",n:"свитер с ромбами"},
+      b02:{f:"Business_Male_02",t:"m008",op:1,s:"m",n:"костюм"},m01:{f:"Male_Adult_01",t:"m002",op:1,s:"m",n:"полосатый джемпер"},
+      w08:{f:"Male_Adult_08",t:"m014",op:1,s:"m",n:"белая льняная рубашка",body:"w08_body_color.jpg"},
+      vh:{f:"Male_Adult_01",t:"m002",op:1,s:"m",n:"Виталий",head:"vh_head_color.jpg",opx:"vh_opacity_color.png",own:1},
+      f01:{f:"Female_Adult_01",t:"f001",op:1,s:"f",n:"розовая рубашка"},f02:{f:"Female_Adult_02",t:"f002",op:1,s:"f",n:"белая блузка"},
+      f07:{f:"Female_Adult_07",t:"f007",op:1,s:"f",n:"коричневый жакет"},f13:{f:"Female_Adult_13",t:"f019",op:1,s:"f",n:"серый жилет"},
+      f17:{f:"Female_Adult_17",t:"f006",op:1,s:"f",n:"зелёная футболка"}};
 const AV_UI=[["m08","голубая рубашка"],["m14","серая рубашка"],["m02","бежевый свитер"],["m10","красная олимпийка"],["m12","джинсовая куртка"],["m13","свитер с ромбами"],["b02","костюм"],["m01","полосатый джемпер"],["f01","розовая рубашка"],["f02","белая блузка"],["f07","коричневый жакет"],["f13","серый жилет"],["f17","зелёная футболка"]];
 /* этап 42: гардероб (одежда — тело модели) и головы; «vh» — голова автора сайта, только для него */
 const AV_WEAR=AV_UI.concat([["w08","белая льняная рубашка"]]),AV_HEAD=AV_UI.concat([["vh","Виталий"]]);
@@ -855,7 +865,8 @@ function mount(host,opt){
   const cust=(function(){
     const NAMES={hat:"Головной убор",top:"Верх",bot:"Низ",shoe:"Обувь",hair:"Волосы",skin:"Кожа"};
     let el=null,opener=null,first=false,pv=null,docOv=null,made=0,freed=0;
-    let avSel=(()=>{const v=lsGet("cv2_mz_av");if(v==="cube")return v;const q=avPartsOf(v);if(q&&!(q.h==="vh"&&!window.__mzAuthor))return avPartsStr(q);return window.__mzAuthor?"w08.vh.8888888888":(look.p==="f"?"f01.f01.8888888888":"m08.m08.8888888888")})(),tab="ready",hpv=null,lastReal=null;
+    if(lsGet("cv2_mz_author")==="1")window.__mzAuthor=true;let touched=false;
+    let avSel=(()=>{const v=lsGet("cv2_mz_av");if(window.__mzAuthor&&lsGet("cv2_mz_av_pick")!=="1"&&v!=="cube")return "w08.vh.8888888888";if(v==="cube")return v;const q=avPartsOf(v);if(q&&!(q.h==="vh"&&!window.__mzAuthor))return avPartsStr(q);return window.__mzAuthor?"w08.vh.8888888888":(look.p==="f"?"f01.f01.8888888888":"m08.m08.8888888888")})(),tab="ready",hpv=null,lastReal=null;
     const esc_=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     function html(){const row=k=>`<div class="mz-cline"><span class="mz-clab" id="mz-cl-${k}">${NAMES[k]}</span><div class="mz-csw" role="group" aria-labelledby="mz-cl-${k}">`+
         (k==="hat"?`<button type="button" class="mz-cnone" data-k="hat" data-v="" aria-label="Без головного убора" title="Без головного убора">без</button>`:"")+
@@ -911,11 +922,11 @@ function mount(host,opt){
     function onKey(ev){if(ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();close(true);return}
       if(ev.key==="Tab"){const f=focusables();if(!f.length)return;const i=f.indexOf(document.activeElement);if(ev.shiftKey&&(i<=0)){ev.preventDefault();f[f.length-1].focus()}else if(!ev.shiftKey&&i===f.length-1){ev.preventDefault();f[0].focus()}}
       ev.stopPropagation()}
-    function open(isFirst,from){if(el||stopped)return;first=!!isFirst;opener=from||null;
+    function open(isFirst,from){if(el||stopped)return;touched=false;first=!!isFirst;opener=from||null;
       el=document.createElement("div");el.className="mz-cust";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","mz-cust-t");el.innerHTML=html();
       document.body.appendChild(el);docOv=document.documentElement.style.overflow;document.documentElement.style.overflow="hidden";
       el.addEventListener("keydown",onKey);el.addEventListener("keyup",ev=>ev.stopPropagation());
-      el.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+      el.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;if(b.dataset.kind||b.dataset.av||b.dataset.wear||b.dataset.head||b.classList.contains("mz-cfreset")||b.classList.contains("mz-crand"))touched=true;
         if(b.dataset.kind){avSel=b.dataset.kind==="cube"?"cube":(lastReal||(window.__mzAuthor?"w08.vh.8888888888":(look.p==="f"?"f01.f01.8888888888":"m08.m08.8888888888")));if(avSel!=="cube")tab="ready";sync()}
         else if(b.dataset.tab){tab=b.dataset.tab;if(avSel==="cube"&&tab!=="ready")avSel=look.p==="f"?"f01.f01.8888888888":"m08.m08.8888888888";sync()}
         else if(b.dataset.av){const qq=avPartsOf(b.dataset.av);avSel=qq?avPartsStr(qq):"cube";sync()}
@@ -926,15 +937,19 @@ function mount(host,opt){
         else if(b.dataset.k){const k=b.dataset.k;if(k==="hat"&&b.dataset.v===""){look.h="n"}else{look.c[k]=b.dataset.v;if(k==="hat")look.h="h"}sync()}
         else if(b.classList.contains("mz-crand"))rnd();else if(b.classList.contains("mz-cdone"))close(true)});
       el.addEventListener("change",ev=>{const i=ev.target;if(i.dataset.t){look.t=i.checked?"t":"n";sync()}});
-      el.addEventListener("input",ev=>{const i=ev.target;if(i.dataset.face!=null){const q=avPartsOf(avSel);if(q){q.f[+i.dataset.face]=Math.max(1,Math.min(15,+i.value|0));avSel=avPartsStr(q);if(hpv)hpv.set(avSel,true)}return}if(i.type==="color"&&/^#[0-9a-f]{6}$/i.test(i.value)){look.c[i.dataset.k]=i.value.slice(1).toLowerCase();if(i.dataset.k==="hat")look.h="h";sync()}});
+      el.addEventListener("input",ev=>{const i=ev.target;if(i.dataset.face!=null){touched=true;const q=avPartsOf(avSel);if(q){q.f[+i.dataset.face]=Math.max(1,Math.min(15,+i.value|0));avSel=avPartsStr(q);if(hpv)hpv.set(avSel,true)}return}if(i.type==="color"&&/^#[0-9a-f]{6}$/i.test(i.value)){look.c[i.dataset.k]=i.value.slice(1).toLowerCase();if(i.dataset.k==="hat")look.h="h";sync()}});
       sync();prevStart();const f=el.querySelector('[data-p][aria-pressed="true"]')||el.querySelector(".mz-cdone");try{f.focus({preventScroll:true})}catch(e){}}
     function close(save){if(!el)return;prevStop();el.remove();el=null;document.documentElement.style.overflow=docOv||"";
-      if(save){lsSet("cv2_mz_look",lookStr(look));lsSet("cv2_mz_av",avSel);if(onLook)onLook(look)}
+      if(save){lsSet("cv2_mz_look",lookStr(look));if(touched){lsSet("cv2_mz_av",avSel);lsSet("cv2_mz_av_pick","1")}if(onLook)onLook(look)}
       const back=opener&&opener.isConnected?opener:canvas;try{back.focus({preventScroll:true})}catch(e){}}
     stopFns.push(()=>{if(el){prevStop();el.remove();el=null;document.documentElement.style.overflow=docOv||""}});
     return {open,close,get isOpen(){return !!el},_ang:()=>pv&&pv.fig?+pv.fig.rotation.y.toFixed(4):null,dbg:()=>({open:!!el,preview:!!pv,made,freed,look:lookStr(look),fig:pv&&pv.fig?{look:pv.fig.userData.fig.look,hair:pv.fig.userData.fig.parts.hair.length,skirt:!!pv.fig.userData.fig.parts.skirt,tail:!!pv.fig.userData.fig.parts.tail,cap:pv.fig.userData.fig.parts.cap.length,top:"#"+pv.fig.userData.fig.M.top.color.getHexString()}:null})}
   })();
   wrap.__mzc=cust;
+  /* этап 44: свой человек начинает грузиться сразу, ещё на заставке: файлы ложатся в кэш браузера, и при входе он появляется почти сразу */
+  try{if(!/[?&]av=0/.test(location.search)){const v=lsGet("cv2_mz_av");if(v!=="cube"){const au=lsGet("cv2_mz_author")==="1",pk=lsGet("cv2_mz_av_pick")==="1";let p=(v&&(pk||!au)?v:(au?"w08.vh":(look.p==="f"?"f01":"m08"))).split(".");const b=AVD[p[0]],h=AVD[p[1]||p[0]];
+    const U=["vendor/fflate.min.js?v=1","vendor/FBXLoader.js?v=1","vendor/SkeletonUtils.js?v=1","vendor/av/anims.json?v=2"];[b,h].forEach(D=>{if(!D)return;U.push("vendor/av/"+D.f+".fbx?v=1","vendor/av/"+(D.body||D.t+"_body_color.jpg"),"vendor/av/"+D.t+"_body_normal.jpg","vendor/av/"+(D.head||D.t+"_head_color.jpg"),"vendor/av/"+D.t+"_head_normal.jpg");if(D.op)U.push("vendor/av/"+(D.opx||D.t+"_opacity_color.png")+"?v=2")});
+    setTimeout(()=>[...new Set(U)].forEach(u=>fetch(u).catch(()=>{})),300)}}}catch(e){}
   on(hud.querySelector(".mz-who"),"click",ev=>cust.open(false,ev.currentTarget));
   let started=false;
   /* вход: при первом визите — панель облика (управление получает холст после «Готово»), иначе сразу в музей */
@@ -1649,7 +1664,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
     function arrInit(){const ctl=hud.querySelector(".mz-ctl");if(!ctl)return;const b=document.createElement("button");b.type="button";b.className="mz-arr";b.hidden=true;b.setAttribute("aria-expanded","false");b.setAttribute("aria-label","Изменить расстановку предметов");
       b.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13h12M4 13V8h3v5M9 13V4h3v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>расстановка</span>';ctl.insertBefore(b,ctl.querySelector(".mz-help"));ARR.btn=b;
       on(b,"click",()=>arrOpen(!ARR.open));stopFns.push(()=>{arrOpen(false);b.remove()});
-      if(!WORLD&&opt.placeBook&&opt.placeBook.can)Promise.resolve(opt.placeBook.can()).then(v=>{if(stopped)return;ARR.can=!!v;arrSync(lastHall);if(v&&!AUTHOR){AUTHOR=true;window.__mzAuthor=true;if(!lsGet("cv2_mz_av")){P.av=myAv();avAttach(me,{key:P.av})}}}).catch(()=>{})}
+      if(!WORLD&&opt.placeBook&&opt.placeBook.can)Promise.resolve(opt.placeBook.can()).then(v=>{if(stopped)return;ARR.can=!!v;arrSync(lastHall);if(v&&!AUTHOR){AUTHOR=true;window.__mzAuthor=true;lsSet("cv2_mz_author","1");const k_=myAv();if(k_&&k_!==P.av){P.av=k_;avAttach(me,{key:P.av})}}}).catch(()=>{})}
     /* карта мира: сверху — окрестность (коридор вправо), снизу — весь коридор с дверями; нажатие на дверь — к двери */
     function drawMapW(){const W=mapC.clientWidth||232,dpr=Math.min(2,window.devicePixelRatio||1),g=mg;if(!W)return;
       if(mapC.width!==Math.round(W*dpr)||mapC.height!==Math.round(MTOT*dpr)){mapC.width=Math.round(W*dpr);mapC.height=Math.round(MTOT*dpr)}
@@ -2316,7 +2331,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
       schoolchair:{f:"ph_SchoolChair_01",h:.93},dchair:{f:"ph_dining_chair_02",h:.95},dtable:{f:"ph_dining_table",w:1.85},tv:{f:"ph_Television_01",w:.5},
       box46:{f:"ph_cardboard_box_01",h:.46},box40:{f:"ph_cardboard_box_01",h:.4},box:{f:"ph_cardboard_box_01",w:.36},chess:{f:"ph_chess_set",w:.3},chessX:{f:"ph_chess_set",w:.42},
       tape:{f:"ph_cassette_player",h:.26},laptop:{f:"ph_classic_laptop",w:.36},note:{f:"ph_binder_notebook",w:.26,pick:1},clock:{f:"ph_alarm_clock_01",h:.2},
-      camera:{f:"ph_Camera_01",w:.2},cvase:{f:"ph_ceramic_vase_01",h:.34},jug:{f:"ph_jug_01",w:.24}};
+      camera:{f:"ph_Camera_01",w:.2},bench:{f:"ph_painted_wooden_bench",w:1.6},stool:{f:"ph_wooden_stool_01",h:.48},kettle:{f:"ph_vintage_electric_kettle",h:.24},books:{f:"ph_book_encyclopedia_set_01",w:.4},pot:{f:"ph_potted_plant_02",h:.9},cvase:{f:"ph_ceramic_vase_01",h:.34},jug:{f:"ph_jug_01",w:.24}};
     function realBoot(){return REAL.p||(REAL.p=(async()=>{if(!T.GLTFLoader)await humScript("vendor/GLTFLoader.js?v=1");if(!T.RoomEnvironment)await humScript("vendor/RoomEnvironment.js?v=1").catch(()=>{})})())}
     function realEnv(){if(REAL.env!==null)return REAL.env;REAL.env=false;try{if(T.RoomEnvironment&&T.PMREMGenerator){const pm=new T.PMREMGenerator(R);REAL.env=pm.fromScene(new T.RoomEnvironment(),.04).texture;pm.dispose()}}catch(e){REAL.env=false}return REAL.env}
     function realSrc(key){const D=REALD[key];if(!D||!REAL.on)return Promise.reject(new Error("real"));if(REAL.src[key])return REAL.src[key];
@@ -2328,7 +2343,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
         o.traverse(m=>{if(!m.isMesh)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(mt=>{if(env&&"envMap" in mt){mt.envMap=env;mt.envMapIntensity=.7;mt.needsUpdate=true}})});
         const w=new T.Group();w.add(o);ok(w)},undefined,no)));return REAL.src[key]}
     /* экспонат: подменить фигуру из примитивов в группе g, если по названию есть модель */
-    function realKey(nm){/* по первому слову названия: «кружка с неровным дном» — кружка, «кольцо от кружки» — нет */const w=nm.trim();return /^(кружк|чашк)/.test(w)?"cup":/^(букет|цветы)/.test(w)?"vase":/^ваз/.test(w)?"cvase":/^(кассет|магнитоф)/.test(w)?"tape":/^(ботин|туфл|кроссов|кеды)/.test(w)?"shoe":/^(растени|фикус|цветок в горшк)/.test(w)?"plantS":/^ноутбук/.test(w)?"laptop":/^(тетрад|блокнот|ежедневник|записная)/.test(w)?"note":/^(часы|будильник)/.test(w)?"clock":/^(коробк|ящик)/.test(w)?"box":/^кувшин/.test(w)?"jug":/^шахмат/.test(w)?"chessX":/^(фотоаппарат|плёночн)/.test(w)?"camera":""}
+    function realKey(nm){/* по первому слову названия: «кружка с неровным дном» — кружка, «кольцо от кружки» — нет */const w=nm.trim();return /^(кружк|чашк)/.test(w)?"cup":/^(букет|цветы)/.test(w)?"vase":/^ваз/.test(w)?"cvase":/^(кассет|магнитоф)/.test(w)?"tape":/^(ботин|туфл|кроссов|кеды)/.test(w)?"shoe":/^(растени|фикус|цветок в горшк)/.test(w)?"plantS":/^ноутбук/.test(w)?"laptop":/^(тетрад|блокнот|ежедневник|записная)/.test(w)?"note":/^(часы|будильник)/.test(w)?"clock":/^(коробк|ящик)/.test(w)?"box":/^кувшин/.test(w)?"jug":/^шахмат/.test(w)?"chessX":/^(фотоаппарат|плёночн)/.test(w)?"camera":/^чайник/.test(w)?"kettle":/^(книга|книги|энциклопед)/.test(w)?"books":""}
     function realSwap(g,key){if(!REAL.on||!key)return;realSrc(key).then(t=>{if(stopped)return;const c=t.clone();g.children.forEach(ch=>ch.visible=false);g.add(c);g.userData.real=key}).catch(()=>{})}
     /* обстановка: модель в зале k в точке (x, dz от входа в зал), поворот ry; без = список мешей-заглушек не нужен — заглушки убраны из набора */
     function realPlace(key,k,x,dz,ry,y){const h=H_[k];if(!h)return;const hi=HALLZ.indexOf(h);const g=new T.Group();g.position.set(x,y||0,(h.side?(h.bz||0):h.z0)+dz);g.rotation.y=ry||0;g.visible=false;S.add(g);REAL.items.push({key,hi,g,loaded:false})}
@@ -2591,15 +2606,6 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
        Этап 42: человек собирается из частей — одежда (тело одной модели) + голова (лицо и волосы другой) на одном скелете + форма лица костями
        (глаза, брови, нос, рот, губы, скулы, челюсть, размер головы). Строка облика «тело.голова.лицо» (лицо — 10 шестнадцатеричных цифр, 8 — как есть)
        уходит другим посетителям в поле av присутствия ---------- */
-    const AVD={m08:{f:"Male_Adult_08",t:"m014",op:1,s:"m",n:"голубая рубашка"},m14:{f:"Male_Adult_14",t:"m012",s:"m",n:"серая рубашка"},
-      m02:{f:"Male_Adult_02",t:"m003",op:1,s:"m",n:"бежевый свитер"},m10:{f:"Male_Adult_10",t:"m024",op:1,s:"m",n:"красная олимпийка"},
-      m12:{f:"Male_Adult_12",t:"m007",s:"m",n:"джинсовая куртка"},m13:{f:"Male_Adult_13",t:"m010",s:"m",n:"свитер с ромбами"},
-      b02:{f:"Business_Male_02",t:"m008",op:1,s:"m",n:"костюм"},m01:{f:"Male_Adult_01",t:"m002",op:1,s:"m",n:"полосатый джемпер"},
-      w08:{f:"Male_Adult_08",t:"m014",op:1,s:"m",n:"белая льняная рубашка",body:"w08_body_color.jpg"},
-      vh:{f:"Male_Adult_01",t:"m002",op:1,s:"m",n:"Виталий",head:"vh_head_color.jpg",opx:"vh_opacity_color.png",own:1},
-      f01:{f:"Female_Adult_01",t:"f001",op:1,s:"f",n:"розовая рубашка"},f02:{f:"Female_Adult_02",t:"f002",op:1,s:"f",n:"белая блузка"},
-      f07:{f:"Female_Adult_07",t:"f007",op:1,s:"f",n:"коричневый жакет"},f13:{f:"Female_Adult_13",t:"f019",op:1,s:"f",n:"серый жилет"},
-      f17:{f:"Female_Adult_17",t:"f006",op:1,s:"f",n:"зелёная футболка"}};
     window.__MZ_AVD=AVD;
     /* форма лица: кости лицевого скелета Rocketbox. mv — сдвиг (см модели: x наружу от середины, y вверх, z вперёд), sc — масштаб; на шаг ±7 */
     const FACE=[{k:"eyeS",n:"Глаза: размер",b:["Bip01_REye","Bip01_LEye"],sc:.16},
@@ -2659,7 +2665,9 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
       ["Bip01_L_Thigh","Bip01_L_Calf"],["Bip01_R_Thigh","Bip01_R_Calf"],["Bip01_L_Calf","Bip01_L_Foot"],["Bip01_R_Calf","Bip01_R_Foot"]];
     /* надеть человека на фигуру g. o: {key — строка облика, npc, body, tint} */
     function avAttach(g,o){const sp=avSpec(o.key);if(!HUM.on||!g||!sp)return;if(g.userData.av){if(g.userData.av.key===sp.key)return;avDetach(g)}
-      const A={key:sp.key,sx:sp.s,npc:!!o.npc,ready:false,cur:null};g.userData.av=A;
+      const A={key:sp.key,sx:sp.s,npc:!!o.npc,ready:false,cur:null,hid:[]};g.userData.av=A;
+      /* этап 44: прежняя фигура не мелькает — прячется сразу, пока грузится человек; не загрузился — возвращается */
+      {const f0=g.userData.fig;if(f0)f0.body.traverse(m=>{if(m.isMesh&&m.visible){m.visible=false;A.hid.push(m)}});else if(o.npc&&o.body){o.body.visible=false;A.hid.push(o.body)}}
       humBuild(sp).then(inst=>{if(stopped||g.userData.av!==A)return;const w=new T.Group();w.add(inst);inst.scale.setScalar(HUM.S);inst.rotation.y=Math.PI;
         if(o.tint){const tm={};inst.traverse(m=>{if(!m.isMesh)return;const f=x=>{if(!tm[x.uuid]){const c=x.clone();c.emissive=new T.Color(o.tint);c.emissiveIntensity=.55;tm[x.uuid]=c}return tm[x.uuid]};
           m.material=Array.isArray(m.material)?m.material.map(f):f(m.material)});A.tm=Object.values(tm)}
@@ -2670,10 +2678,9 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
         AXB.forEach(([a,b])=>{const c=A.bn[b];if(c)A.ax[a]=c.position.clone().normalize()});
         A.bind={};["Bip01_L_Calf","Bip01_R_Calf"].forEach(n=>{const s=A.bn[n];A.bind[n]=s?s.quaternion.clone():null});
         A.wt={};Object.keys(act).forEach(k=>A.wt[k]=0);A.wt.idle=1;act.idle.setEffectiveWeight(1);A.cur="idle";A.air=0;A.tk=0;A.hold=false;A.hw=0;A.bw=0;A.pw=0;
-        g.add(w);const f=g.userData.fig;A.hid=[];
+        g.add(w);const f=g.userData.fig;
         if(f){f.body.traverse(m=>{if(m.isMesh&&m.visible){m.visible=false;A.hid.push(m)}});const h=new T.Object3D();g.add(h);f.hand=h;A.hand=h}
-        else if(o.npc&&o.body){o.body.visible=false;A.hid.push(o.body)}
-        A.ready=true;HUM.list.push(A)}).catch(e=>{if(g.userData.av===A)g.userData.av=null;console.warn("avatar",e)})}
+        A.ready=true;HUM.list.push(A)}).catch(e=>{if(g.userData.av===A){g.userData.av=null;A.hid.forEach(m=>m.visible=true)}console.warn("avatar",e)})}
     function avDetach(g){const A=g&&g.userData.av;if(!A)return;g.userData.av=null;if(A.wrap&&A.wrap.parent)A.wrap.parent.remove(A.wrap);(A.hid||[]).forEach(m=>m.visible=true);
       const f=g.userData.fig;if(f&&A.hand){if(f.hand===A.hand)f.hand=null;g.remove(A.hand)}
       if(A.mx){A.mx.stopAllAction();A.mx.uncacheRoot(A.inst)}(A.tm||[]).forEach(m=>m.dispose());const i=HUM.list.indexOf(A);if(i>=0)HUM.list.splice(i,1)}
@@ -2729,7 +2736,9 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
     stopFns.push(()=>{HUM.list.slice().forEach(A=>{if(A.mx)A.mx.stopAllAction()});Object.values(HUM.src).forEach(p=>p.then(o=>{const M=o.userData.M;Object.values(M).forEach(m=>{["map","normalMap"].forEach(x=>m[x]&&m[x].dispose());m.dispose()});o.traverse(x=>x.geometry&&x.geometry.dispose())}).catch(()=>{}))});
     /* какой человек у своей фигуры: сохранённый выбор (cv2_mz_av: строка облика или «cube»); иначе у автора сайта — «Виталий», у остальных — по прежнему облику */
     let AUTHOR=false;
-    const myAv=()=>{const v=lsGet("cv2_mz_av");if(v==="cube")return "";const sp=avSpec(v);if(sp&&!(AVD[sp.h].own&&!(AUTHOR||window.__mzAuthor)))return sp.key;return (AUTHOR||window.__mzAuthor)?"w08.vh":(curLook().p==="f"?"f01":"m08")};
+    const isAuthor=()=>AUTHOR||!!window.__mzAuthor||lsGet("cv2_mz_author")==="1";
+    /* выбор считается выбором, только если человек сам что-то нажал в окне «персонаж» (cv2_mz_av_pick); иначе — облик по умолчанию */
+    const myAv=()=>{const v=lsGet("cv2_mz_av"),picked=lsGet("cv2_mz_av_pick")==="1";if(v==="cube")return "";const sp=avSpec(v);if(sp&&(picked||!isAuthor())&&!(AVD[sp.h].own&&!isAuthor()))return sp.key;return isAuthor()?"w08.vh":(curLook().p==="f"?"f01":"m08")};
     /* превью для панели «персонаж»: отдельный маленький рендерер с тем же человеком, стоит и дышит */
     window.__mzHumPreview=function(cv){let R2;try{R2=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return null}R2.setPixelRatio(Math.min(2,devicePixelRatio||1));
       const S2=new T.Scene(),cam2=new T.PerspectiveCamera(26,1,.05,20);S2.add(new T.HemisphereLight(0xffffff,0x555049,.95));const dl=new T.DirectionalLight(0xffffff,.6);dl.position.set(1.5,2.5,3);S2.add(dl);
@@ -3733,7 +3742,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       K.pic(-6.9,.016,-5.6,1.3,1.4,"glow",{rx:-Math.PI/2,glass:1,tint:0xFFF4DD,x:1});
       for(let i=0;i<8;i++)K.box(-7.9,.18,-5.1-i*.14,.09,.55,.07,0xEDEDEA);K.box(-7.9,.2,-5.6,.05,.04,1.1,0xDADAD6);/* батарея */
       K.cyl(-7.94,3.33,-5.6,.19,.04,0x3A2E25,{rz:Math.PI/2});K.pic(-7.91,3.35,-5.6,.32,.32,"clock",{ry:Math.PI/2});/* часы (14, 34) */
-      K.cyl(-7.25,.94,-3.8,.1,.2,0xC9CED2);K.box(-7.12,1.04,-3.8,.12,.03,.03,0x222222);/* чайник */
+      realPlace("kettle","kv",-7.25,-3.8,Math.PI/2,.94);/* чайник — модель Poly Haven (этап 44) */
       [[-6.75,0],[-6.55,1],[-6.35,2]].forEach(([x,i])=>{K.cyl(x,.94,-3.75,.065,.16+i*.02,0xD8E6EA,{x:1});K.cyl(x,1.1+i*.02,-3.75,.068,.025,[0xB03A2E,0xD7B13A,0x5F8B4E][i],{x:1})});/* банки с крышками (19, 20, 22) */
       K.cyl(-5.95,.94,-3.75,.07,.09,0xF2F0EA,{x:1});K.cyl(-5.95,1.03,-3.75,.035,.025,0xF2F0EA,{x:1});/* сахарница (42) */
       realPlace("tv","kv",-7.5,-7.6,0,1.8);/* этап 43: телевизор — модель Poly Haven *//* телевизор без звука на холодильнике (3, 19) */
@@ -3797,7 +3806,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       K.box(3.6,.72,-5.4,.9,.05,4.4,0xE8E6E0);[[-.4,-2.1],[.4,-2.1],[-.4,2.1],[.4,2.1]].forEach(([a,b])=>K.box(3.6+a,0,-5.4+b,.05,.72,.05,0x2A2A2A));K.solid(3.15,4.05,-3.2,-7.6,.77);
       for(let i=0;i<7;i++){K.box(3.45+(i%2)*.2,.77,-3.7-i*.55,.21,.012+(i%3)*.012,.3,0xF6F4EE,{ry:(i%3-1)*.15});if(i%2)K.box(3.75,.79,-3.8-i*.55,.15,.006,.006,0xE0B020,{x:1,ry:.4})}
       K.cyl(3.85,.77,-4.6,.035,.24,0xCFE4EE,{x:1});K.cyl(3.85,1.01,-4.6,.016,.03,0x2E6DB4,{x:1});K.cyl(3.4,.77,-6.3,.035,.24,0xCFE4EE,{x:1});K.cyl(3.4,1.01,-6.3,.016,.03,0x2E6DB4,{x:1});K.cyl(3.72,.77,-6.5,.035,.1,0xDCEBF0,{x:1});
-      [-4.0,-5.4,-6.8].forEach(dz=>{K.cyl(4.75,.44,dz,.2,.04,0x2C2C2C);K.cyl(4.75,0,dz,.025,.44,0x777777);K.cyl(4.75,0,dz,.16,.02,0x555555);K.solid(4.55,4.95,dz+.2,dz-.2,.48)});
+      [-4.0,-5.4,-6.8].forEach((dz,i)=>{realPlace("stool","id",4.75,dz,i*.7);K.solid(4.55,4.95,dz+.2,dz-.2,.48)});/* табуреты — модель Poly Haven (этап 44) */
       /* задняя стена: доска со схемой слева, пробковая доска с карточками и нитками справа */
       const zb=-18+.16;K.box(-4.6,1.15,zb-.02,3.1,1.5,.03,0xBFC3C7);K.pic(-4.6,1.9,zb,3.0,1.4,"schema1",{});K.box(-4.6,1.08,zb+.04,2.4,.04,.1,0x9AA1A8);
       K.box(4.6,1.15,zb-.02,3.0,1.45,.03,0xB08A5A);const cp=[];for(let i=0;i<9;i++){const x=3.5+(i%3)*1.05+(i%2)*.1,y=1.45+Math.floor(i/3)*.42;K.pic(x,y,zb+.006,.3,.2,"card",{x:1});K.box(x,y+.07,zb+.015,.025,.025,.012,0xC0392B,{x:1});cp.push([x,y+.07])}
@@ -3807,7 +3816,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
 
     /* Святилище: лавки рядами к часам, подсвечники по углам, ниши с лампадой, тяжёлые драпировки */
     BOOK&&(function(){const K=PROPS.kit("sv");const cz=-7;
-      [[-2.9],[2.9],[-4.0],[4.0]].forEach(([x])=>{K.box(x,.4,cz,.42,.05,1.7,0x3A2A22);[-1,1].forEach(s=>K.box(x,0,cz+s*.7,.36,.4,.06,0x2A1E18));K.solid(x-.21,x+.21,cz+.85,cz-.85,.45)});
+      [[-2.9],[2.9],[-4.0],[4.0]].forEach(([x])=>{realPlace("bench","sv",x,cz,x<0?Math.PI/2:-Math.PI/2);K.solid(x-.21,x+.21,cz+.85,cz-.85,.45)});/* лавки — модель Poly Haven (этап 44) */
       [[-6.6,-1.6],[6.6,-1.6],[-6.6,-12.4],[6.6,-12.4]].forEach(([x,dz],i)=>{K.cyl(x,0,dz,.18,.04,0x2A221C);K.cyl(x,0,dz,.025,1.0,0x5A4632);K.cyl(x,1.0,dz,.24,.03,0x6B5638);
         for(let c=0;c<7;c++){const a=c/7*Math.PI*2,r=c?.15:0,hh=.1+((c+i)%3)*.06,cx=x+Math.sin(a)*r,cz_=dz+Math.cos(a)*r;K.cyl(cx,1.03,cz_,.018,hh,0xEDE3CC);K.cone(cx,1.03+hh,cz_,.014,.045,0xFFC870,{blink:"flame",em:1.4})}
         K.solid(x-.25,x+.25,dz+.25,dz-.25,1.2,"ns")});
@@ -3961,7 +3970,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       [-1,1].forEach(s=>{const x=s*6.4;let pv=null;for(let i=0;i<8;i++){const dz=-1.2-i*4.2;K.cyl(x,0,dz,.14,.03,0xB8962E);K.cyl(x,0,dz,.03,.92,0xB8962E);K.cyl(x,.92,dz,.05,.06,0xB8962E);
         if(pv!==null){for(let k=0;k<3;k++){const a=pv+(dz-pv)*k/3,b=pv+(dz-pv)*(k+1)/3,ya=.85-.12*Math.sin(Math.PI*k/3),yb=.85-.12*Math.sin(Math.PI*(k+1)/3);K.rod(x,ya,a,x,yb,b,.03,0x7A1E1E)}}pv=dz}
         K.solid(x-.06,x+.06,-1.2,-30.6,.95,"ns")});
-      [[-4.9,-7.2],[4.9,-24.0]].forEach(([x,dz])=>{K.box(x,.38,dz,.5,.05,1.6,0x6E1C22);[-1,1].forEach(s=>K.box(x,0,dz+s*.65,.44,.38,.08,0x3A2A22));K.solid(x-.25,x+.25,dz+.8,dz-.8,.43)});
+      [[-4.9,-7.2],[4.9,-24.0]].forEach(([x,dz])=>{realPlace("bench","kr",x,dz,x<0?-Math.PI/2:Math.PI/2);K.solid(x-.25,x+.25,dz+.8,dz-.8,.43)});/* лавки лицом к стенам — модель Poly Haven (этап 44) */
       })();
 
     /* — этап 6: «База Героев» — игровая арена по фотографиям автора, без торговых марок и персонажей.
