@@ -2699,14 +2699,17 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
       /* позы поверх записей */
       g.updateMatrixWorld(true);g.getWorldQuaternion(hGQ);
       const ka=1-Math.exp(-dt*12);A.air+=((air&&sw<.1?1:0)-A.air)*ka;
-      const hold=!!(A.hand&&A.hand.children.length);if(hold&&!A.hold)A.tk=.5;A.hold=hold;if(A.tk>0)A.tk=Math.max(0,A.tk-dt);
+      const hold=!!(A.hand&&A.hand.children.length);if(hold&&!A.hold)A.tk=.6;A.hold=hold;if(A.tk>0)A.tk=Math.max(0,A.tk-dt);
       A.hw+=((hold&&sw<.5&&A.cur!=="wave"?1:0)-A.hw)*ka;A.bw+=((f&&f.gb?1:0)-A.bw)*(1-Math.exp(-dt*18));
       const pk=f&&f.pT>0?Math.sin(Math.max(0,f.pT)/.3*Math.PI):0,pL=f&&f.pA==="L";
-      if(A.air>.01){aimB(A,"Bip01_L_Thigh",0,-.72,-.7,A.air*.8);aimB(A,"Bip01_R_Thigh",0,-.8,-.45,A.air*.8);aimB(A,"Bip01_L_Calf",0,-.95,.32,A.air*.8);aimB(A,"Bip01_R_Calf",0,-.95,.3,A.air*.8)}
-      const tk=A.tk>0?Math.sin(A.tk/.5*Math.PI):0;
-      if(tk>.01)turnB(A,"Bip01_Spine1",1,0,0,-.42*tk);
+      /* прыжок: колени к груди, руки чуть в стороны и вверх для равновесия */
+      if(A.air>.01){const a=A.air;aimB(A,"Bip01_L_Thigh",.06,-.55,-.83,a*.85);aimB(A,"Bip01_R_Thigh",-.06,-.68,-.73,a*.85);aimB(A,"Bip01_L_Calf",0,-.92,.4,a*.85);aimB(A,"Bip01_R_Calf",0,-.95,.32,a*.85);
+        if(!A.hold)aimB(A,"Bip01_R_UpperArm",.6,-.3,-.25,a*.6);aimB(A,"Bip01_L_UpperArm",-.6,-.3,-.25,a*.6);if(!A.hold)aimB(A,"Bip01_R_Forearm",.25,.35,-.6,a*.5);aimB(A,"Bip01_L_Forearm",-.25,.35,-.6,a*.5)}
+      /* взять: 0,6 с — наклон и полуприсед, рука тянется вперёд к вещи; вещь появляется в ладони в момент хвата */
+      const tp=A.tk>0?1-A.tk/.6:1,tk=A.tk>0?Math.sin(tp*Math.PI):0;if(A.hand)A.hand.visible=!(A.tk>0&&tp<.45);
+      if(tk>.01){turnB(A,"Bip01_Spine1",1,0,0,-.38*tk);turnB(A,"Bip01_Spine1",0,1,0,.15*tk);aimB(A,"Bip01_L_Thigh",.05,-.85,-.5,tk*.55);aimB(A,"Bip01_R_Thigh",-.05,-.85,-.5,tk*.55);aimB(A,"Bip01_L_Calf",0,-.95,.3,tk*.55);aimB(A,"Bip01_R_Calf",0,-.95,.3,tk*.55);A.wrap.position.y-=.08*tk}
       if(A.hw>.01){aimB(A,"Bip01_R_UpperArm",.12,-.9,-.42,A.hw);aimB(A,"Bip01_R_Forearm",.02,.12,-1,A.hw)}
-      if(tk>.01){aimB(A,"Bip01_R_UpperArm",.1,-.8,-.6,tk);aimB(A,"Bip01_R_Forearm",.05,-.75,-.65,tk)}
+      if(tk>.01){aimB(A,"Bip01_R_UpperArm",.12,-.4,-.9,tk);aimB(A,"Bip01_R_Forearm",.04,-.25,-1,tk)}
       if(A.bw>.01){[["R",1],["L",-1]].forEach(([sd,sg])=>{aimB(A,"Bip01_"+sd+"_UpperArm",sg*.32,-.5,-.8,A.bw);aimB(A,"Bip01_"+sd+"_Forearm",-sg*.32,.78,-.5,A.bw)})}
       if(pk>.01){const sd=pL?"L":"R",sg=pL?-1:1;turnB(A,"Bip01_Spine1",0,1,0,sg*.36*pk);aimB(A,"Bip01_"+sd+"_UpperArm",sg*.04,.1,-1,pk);aimB(A,"Bip01_"+sd+"_Forearm",0,.06,-1,pk)}
       if(hy&&A.bn.Bip01_Head)turnB(A,"Bip01_Head",0,1,0,hy);

@@ -11,6 +11,9 @@ const TAB=Math.random().toString(36).slice(2,10);
 let sbP=null;
 function lib(){return new Promise((res,rej)=>{let i=0;(function next(){if(window.supabase&&window.supabase.createClient)return res();if(i>=LIB.length)return rej(new Error("lib"));
   const s=document.createElement("script");s.src=LIB[i++];s.onload=()=>res();s.onerror=next;document.head.appendChild(s)})()})}
+/* этап 43: восстановление пароля. Письмо Supabase ведёт на сайт с #access_token=…&type=recovery — забираем токены сразу,
+   до роутера (он переписывает адрес), и открываем окно «новый пароль» */
+const RECOVERY=(()=>{try{const h=location.hash||"";if(!/type=recovery/.test(h))return null;const q=new URLSearchParams(h.replace(/^#/,""));const r={a:q.get("access_token"),r:q.get("refresh_token")};history.replaceState(null,"",location.pathname+location.search+"#");return r.a?r:null}catch(e){return null}})();
 function client(){if(!sbP)sbP=lib().then(()=>window.supabase.createClient(C.supabaseUrl,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true}}));return sbP}
 async function session(){const sb=await client();const {data}=await sb.auth.getSession();return data&&data.session||null}
 async function uid(){const s=await session();return s?s.user.id:null}
@@ -89,14 +92,14 @@ function css(){if(document.getElementById("beCss"))return;const s=document.creat
 .be-box .row{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .be-msg{font-size:13px;color:var(--warn);min-height:18px}
 .be-out{all:unset;cursor:pointer;color:var(--stamp)}`;document.head.appendChild(s)}
-function login(){css();if(document.querySelector(".be-ov"))return;let mode="in";const ov=document.createElement("div");ov.className="be-ov";document.body.appendChild(ov);
-  const draw=()=>{ov.innerHTML=`<form class="be-box" novalidate><div class="row"><h3>${mode==="in"?"Вход":"Регистрация"}</h3><button type="button" class="x" aria-label="Закрыть">Закрыть</button></div>
+function login(m0){css();if(document.querySelector(".be-ov"))return;let mode=m0==="np"||m0==="fg"?m0:"in";const ov=document.createElement("div");ov.className="be-ov";document.body.appendChild(ov);
+  const draw=()=>{if(mode==="fg"||mode==="np"){drawAlt();return}ov.innerHTML=`<form class="be-box" novalidate><div class="row"><h3>${mode==="in"?"Вход":"Регистрация"}</h3><button type="button" class="x" aria-label="Закрыть">Закрыть</button></div>
     ${mode==="up"?`<label>Имя, под которым вас увидят другие<input name="nm" maxlength="32" autocomplete="nickname" required></label>`:""}
     <label>Почта<input name="em" type="email" autocomplete="email" required></label>
     <label>Пароль${mode==="up"?" (не короче 8 знаков)":""}<input name="pw" type="password" minlength="8" autocomplete="${mode==="in"?"current-password":"new-password"}" required></label>
     <div class="be-msg" role="alert"></div><button class="go" type="submit">${mode==="in"?"Войти":"Зарегистрироваться"}</button>
-    <button type="button" class="sw">${mode==="in"?"Впервые здесь? Зарегистрироваться":"Уже есть аккаунт? Войти"}</button></form>`;
-    const f=ov.querySelector("form"),msg=ov.querySelector(".be-msg");ov.querySelector(".x").onclick=()=>ov.remove();ov.querySelector(".sw").onclick=()=>{mode=mode==="in"?"up":"in";draw()};
+    ${mode==="in"?`<button type="button" class="sw fg">Восстановить пароль</button>`:""}<button type="button" class="sw sw0">${mode==="in"?"Впервые здесь? Зарегистрироваться":"Уже есть аккаунт? Войти"}</button></form>`;
+    const f=ov.querySelector("form"),msg=ov.querySelector(".be-msg");ov.querySelector(".x").onclick=()=>ov.remove();ov.querySelector(".sw0").onclick=()=>{mode=mode==="in"?"up":"in";draw()};const fgB=ov.querySelector(".fg");if(fgB)fgB.onclick=()=>{const em0=f.em.value.trim();mode="fg";draw();const e2=ov.querySelector('input[name="em"]');if(e2&&em0)e2.value=em0};
     f.querySelector("input").focus();
     f.onsubmit=async ev=>{ev.preventDefault();const em=f.em.value.trim(),pw=f.pw.value,nm=f.nm?f.nm.value.trim():"";msg.textContent="";
       if(!em||pw.length<8||(mode==="up"&&!nm)){msg.textContent=mode==="up"?"Нужны имя, почта и пароль от 8 знаков.":"Нужны почта и пароль.";return}
@@ -108,7 +111,23 @@ function login(){css();if(document.querySelector(".be-ov"))return;let mode="in";
           const nm2=data.user.user_metadata&&data.user.user_metadata.name;if(nm2)await sb.from("profiles").upsert({id:data.user.id,name:String(nm2).slice(0,32)})}
         location.reload()}catch(e){b.disabled=false;const m=String(e&&e.message||"");
         msg.textContent=/Invalid login/i.test(m)?"Почта или пароль не подходят.":/already registered/i.test(m)?"Такая почта уже зарегистрирована — войдите.":/rate|limit/i.test(m)?"Слишком много попыток. Подождите минуту.":"Не получилось. Попробуйте ещё раз."}}};
+  /* «забыли пароль» — письмо со ссылкой; «новый пароль» — после перехода по ссылке из письма */
+  const drawAlt=()=>{const fg=mode==="fg";ov.innerHTML=`<form class="be-box" novalidate><div class="row"><h3>${fg?"Восстановить пароль":"Новый пароль"}</h3><button type="button" class="x" aria-label="Закрыть">Закрыть</button></div>
+    ${fg?`<p style="margin:0;font-size:14px">Укажите почту, с которой регистрировались. Мы пришлём письмо со ссылкой — по ней можно задать новый пароль.</p><label>Почта<input name="em" type="email" autocomplete="email" required></label>`
+       :`<label>Новый пароль (не короче 8 знаков)<input name="pw" type="password" minlength="8" autocomplete="new-password" required></label><label>Ещё раз<input name="pw2" type="password" minlength="8" autocomplete="new-password" required></label>`}
+    <div class="be-msg" role="alert"></div><button class="go" type="submit">${fg?"Прислать ссылку":"Сохранить пароль"}</button>${fg?`<button type="button" class="sw sw0">Вспомнили? Войти</button>`:""}</form>`;
+    const f=ov.querySelector("form"),msg=ov.querySelector(".be-msg");ov.querySelector(".x").onclick=()=>ov.remove();const b0=ov.querySelector(".sw0");if(b0)b0.onclick=()=>{mode="in";draw()};f.querySelector("input").focus();
+    f.onsubmit=async ev=>{ev.preventDefault();msg.textContent="";msg.style.color="";const b=f.querySelector(".go");
+      if(fg){const em=f.em.value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg.textContent="Нужна почта.";return}b.disabled=true;
+        try{const sb=await client();const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error)throw error;
+          msg.style.color="var(--ink)";msg.textContent="Если эта почта зарегистрирована, письмо уже в пути. Откройте ссылку из него — здесь же откроется окно для нового пароля."}
+        catch(e){b.disabled=false;const m=String(e&&e.message||"");msg.textContent=/rate|limit|seconds/i.test(m)?"Письмо уже отправлено недавно. Подождите минуту и попробуйте снова.":"Не получилось отправить письмо. Попробуйте позже."}return}
+      const pw=f.pw.value,pw2=f.pw2.value;if(pw.length<8){msg.textContent="Пароль — не короче 8 знаков.";return}if(pw!==pw2){msg.textContent="Пароли не совпадают.";return}
+      b.disabled=true;try{const sb=await client();const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;msg.style.color="var(--ink)";msg.textContent="Пароль сохранён. Вы вошли.";setTimeout(()=>location.reload(),900)}
+      catch(e){b.disabled=false;msg.textContent=/expired|invalid/i.test(String(e&&e.message))?"Ссылка устарела. Запросите новое письмо: «Восстановить пароль».":"Не получилось сохранить пароль. Попробуйте ещё раз."}}};
   draw();ov.addEventListener("pointerdown",ev=>{if(ev.target===ov)ov.remove()})}
+/* пришли по ссылке из письма: войти по токенам восстановления и спросить новый пароль */
+if(RECOVERY)client().then(sb=>sb.auth.setSession({access_token:RECOVERY.a,refresh_token:RECOVERY.r})).then(({error})=>{const go=()=>{if(error){login("fg");setTimeout(()=>{const m=document.querySelector(".be-msg");if(m)m.textContent="Ссылка устарела. Запросите новое письмо."},50)}else login("np")};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()}).catch(()=>{});
 async function logout(){const sb=await client();await sb.auth.signOut();location.reload()}
 let hasSes=false;try{hasSes=Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(e){}
 /* ---------- этап 8: пространства посетителей и правка предметов книги ----------
