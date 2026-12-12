@@ -356,7 +356,8 @@ const CSS=`.hallwrap .mz-lift{position:absolute;inset:0;z-index:30;display:flex;
 .mz-cust .mz-chead p{margin:4px 0 12px;color:#AEB7BF;font-size:13px}
 .mz-cust .mz-cmain{display:flex;gap:16px;align-items:center;margin-bottom:10px}
 .mz-cust .mz-cprev{flex:none;width:150px;height:190px;border-radius:10px;background:radial-gradient(70% 60% at 50% 45%,#3A414A,#1B1F24)}
-.mz-cust .mz-cprev canvas{display:block;width:100%;height:100%}
+.mz-cust .mz-cprev canvas{display:block;width:100%;height:100%}.mz-cprev{position:relative;overflow:hidden}.mz-cbig{display:block;width:100%;height:100%;object-fit:cover}.mz-cbig[hidden]{display:none}
+.mz-cppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:4px 0 6px}.mz-cav{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#232830;aspect-ratio:3/4;cursor:pointer;color:#E9EDF0;font:500 12px/1 Golos Text,sans-serif}.mz-cav img{display:block;width:100%;height:100%;object-fit:cover}.mz-cav[aria-pressed="true"]{border-color:#7FE3CC}.mz-cav:focus-visible{outline:2px solid #fff;outline-offset:1px}.mz-cnote{margin:0 0 10px;font-size:12px;opacity:.7}.mz-coff{display:none!important}
 .mz-cust .mz-copts{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .mz-cust .mz-cseg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#0C0E10;border:1px solid rgba(255,255,255,.18)}
 .mz-cust .mz-cseg button{min-height:36px;min-width:88px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#DDE3E8;font:500 13.5px/1 inherit;font-family:inherit;cursor:pointer}
@@ -479,6 +480,8 @@ const PAL={
  skin:[["f1dcc6","светлый"],["e6d2ba","светло-бежевый"],["d2ae8c","бежевый"],["b98a63","смуглый"],["8e6043","тёмный"],["5e3e2c","очень тёмный"]]};
 const LOOK_DEF={m:{p:"m",b:"p",t:"n",h:"h",c:{hat:"2a5f6b",top:"3f7f8e",bot:"2f3438",shoe:"1b1d20",hair:"3a2a1e",skin:"e6d2ba"}},
   f:{p:"f",b:"s",t:"n",h:"n",c:{hat:"b23a48",top:"c8553d",bot:"1e2a3a",shoe:"1b1d20",hair:"6b4630",skin:"e6d2ba"}}};
+/* этап 41: люди для облика (модели Rocketbox); «cube» — прежняя кубическая фигура с цветами */
+const AV_UI=[["m08","голубая рубашка"],["m14","серая рубашка"],["m02","бежевый свитер"],["m10","красная олимпийка"],["m12","джинсовая куртка"],["m13","свитер с ромбами"],["b02","костюм"],["f01","розовая рубашка"],["f02","белая блузка"],["f07","коричневый жакет"],["f13","серый жилет"],["f17","зелёная футболка"]];
 const lookStr=L=>L.p+L.b+L.t+L.h+LOOK_KEYS.map(k=>L.c[k]).join("");
 function lookParse(s){if(typeof s!=="string"||!LOOK_RE.test(s))return null;const c={};LOOK_KEYS.forEach((k,i)=>c[k]=s.slice(4+i*6,10+i*6));
   return {p:s[0],b:s[0]==="m"?"p":s[1],t:s[0]==="m"?"n":s[2],h:s[3],c}}
@@ -579,7 +582,7 @@ function mount(host,opt){
   const T=window.THREE;
   /* этап 8, часть 2: opt.world — этаж посетителей вместо музея книги (тот же движок); без него — музей книги, как раньше */
   const WORLD=opt&&opt.world&&typeof opt.world==="object"?opt.world:null,BOOK=!WORLD;if(WORLD)opt=Object.assign({objs:[],book:{},halls:{}},opt);if(BOOK)LAST_BR=Array.isArray(opt.branches)?opt.branches.slice():[];
-  host.innerHTML=`<div class="hallwrap"><canvas tabindex="0" aria-label="Музей: трёхмерные залы"></canvas><div class="hud"><div class="where"><small></small><span></span><div class="mz-found"></div></div><div class="mz-title" role="status" aria-live="polite"></div><div class="keys" id="mz-keys"><div class="mz-kh"><span>подсказки</span><button type="button" class="mz-kx" aria-label="Закрыть подсказки" title="Закрыть подсказки">✕</button></div><span class="mz-k0">клик — управлять мышью</span><br>WASD, ↑/↓ — идти · ←/→ — повернуть камеру<br>Shift или двойное W — бег<br>пробел — прыжок · E — карточка вещи · T — взять в руку / положить<br>на столы, лавки и тумбы можно запрыгнуть<br>V или колесо — вид от 1-го / 3-го лица<br>G — помахать · C — сесть: у лавки, стола, тумбы — на них<br>M — микрофон: вкл / выкл<br>F — удар (попеременно руками) · R (держать) или правая кнопка — блок · Q — бросить вещь · T — взять / положить; рядом с местом вещи T кладёт её на место<br>P — весь экран · брошенное лежит 5 минут, потом возвращается само<br><small style="opacity:.7">люди: Microsoft Rocketbox, лицензия MIT (vendor/av/LICENSE.txt)</small></div><div class="cross"></div><div class="near" hidden></div><div class="stick"><i></i></div><div class="mz-gmenu" data-open="0" role="group" aria-label="Жесты"><button type="button" data-g="wave">помахать</button><button type="button" data-g="sit">сесть</button><button type="button" data-g="take">взять</button><button type="button" data-g="punch">ударить</button><button type="button" data-g="throw">бросить</button></div><div class="mz-pad"><button type="button" class="mz-gst" aria-expanded="false" aria-label="Жесты: помахать или сесть"><b><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M4.5 9V4.2a1 1 0 0 1 2 0V8M6.5 7.6V2.6a1 1 0 0 1 2 0v5M8.5 7.6V3.4a1 1 0 0 1 2 0V9M10.5 8.4V5.6a1 1 0 0 1 2 0v3.6c0 3-2 5.3-4.6 5.3-1.9 0-3-1-3.9-2.4L2.4 9.6a1 1 0 0 1 1.6-1.2L4.5 9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></b>жест</button><button type="button" class="mz-act" aria-label="Рассмотреть ближайший предмет"><b>◉</b>смотреть</button><button type="button" class="mz-jump" aria-label="Прыжок"><b>↑</b>прыжок</button></div><div class="mz-ctl"><div class="mz-view" role="group" aria-label="Вид камеры"><button type="button" data-v="tp" aria-pressed="true" aria-label="Вид из-за спины"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="10" cy="4" r="2.3" fill="currentColor"/><path d="M6.6 15v-4.3a3.4 3.4 0 0 1 6.8 0V15z" fill="currentColor"/><path d="M1.2 7.5l3 2.2-3 2.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="mz-lf">из-за спины</span><span class="mz-ls">сзади</span></button><button type="button" data-v="fp" aria-pressed="false" aria-label="Вид от первого лица"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.6-4.6 7-4.6S15 8 15 8s-2.6 4.6-7 4.6S1 8 1 8z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2.3" fill="currentColor"/></svg><span class="mz-lf">от первого лица</span><span class="mz-ls">глазами</span></button></div><button type="button" class="mz-who" aria-label="Персонаж: изменить облик"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="1.5" width="6" height="5.5" rx="1" fill="currentColor"/><path d="M3.5 15v-4.6A2.4 2.4 0 0 1 5.9 8h4.2a2.4 2.4 0 0 1 2.4 2.4V15z" fill="currentColor"/></svg><span>персонаж</span></button><button type="button" class="mz-snd" aria-pressed="true" aria-label="Звук"><svg viewBox="0 0 16 16" aria-hidden="true"></svg><span>звук</span></button><button type="button" class="mz-mus" aria-pressed="true" aria-label="Музыка" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.2V3.4l7-1.6v8.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="4.3" cy="12.3" r="1.9" fill="currentColor"/><circle cx="11.3" cy="10.6" r="1.9" fill="currentColor"/></svg><span>музыка</span></button><button type="button" class="mz-auth-b" aria-label="Музыка залов: панель автора" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h8M2 12h5M12 9.5v5M9.5 12h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>музыка залов</span></button><button type="button" class="mz-help" aria-expanded="false" aria-controls="mz-keys" aria-label="Подсказки по управлению">?</button></div><button type="button" class="mz-fsb mz-fstop" aria-pressed="false" aria-label="На весь экран" title="На весь экран (F)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="mz-lf">на весь экран</span><span class="mz-ls">экран</span></button><div class="mz-map" data-mz-open="1"><button type="button" class="mz-map-t" aria-expanded="true" aria-label="Карта залов: показать или скрыть">Карта<i aria-hidden="true">▾</i></button><canvas aria-label="Карта залов. Нажмите на зал, чтобы перейти в него" role="img"></canvas></div><div class="mz-np" hidden role="group" aria-label="Сейчас играет"><button type="button" class="mz-npt" aria-expanded="true" aria-label="Сейчас играет: показать или скрыть">♪</button><span class="mz-npn"></span><button type="button" class="mz-npb mz-npp" aria-label="Предыдущий трек">‹</button><button type="button" class="mz-npb mz-npx" aria-label="Следующий трек">›</button></div><div class="hallbar"></div></div>
+  host.innerHTML=`<div class="hallwrap"><canvas tabindex="0" aria-label="Музей: трёхмерные залы"></canvas><div class="hud"><div class="where"><small></small><span></span><div class="mz-found"></div></div><div class="mz-title" role="status" aria-live="polite"></div><div class="keys" id="mz-keys"><div class="mz-kh"><span>подсказки</span><button type="button" class="mz-kx" aria-label="Закрыть подсказки" title="Закрыть подсказки">✕</button></div><span class="mz-k0">клик — управлять мышью</span><br>WASD, ↑/↓ — идти · ←/→ — повернуть камеру<br>Shift или двойное W — бег<br>пробел — прыжок · E — карточка вещи · T — взять в руку / положить<br>на столы, лавки и тумбы можно запрыгнуть<br>V или колесо — вид от 1-го / 3-го лица<br>G — помахать · C — сесть: у лавки, стола, тумбы — на них<br>M — микрофон: вкл / выкл<br>F — удар (попеременно руками) · R (держать) или правая кнопка — блок · Q — бросить вещь · T — взять / положить; рядом с местом вещи T кладёт её на место<br>P — весь экран · брошенное лежит 5 минут, потом возвращается само<br><small style="opacity:.7">люди: Microsoft Rocketbox, MIT (vendor/av/LICENSE.txt) · предметы: Khronos glTF-Sample-Assets, CC0 и CC BY 4.0 — авторы: Eric Chadwick, Shopify, Rico Cilliers, Microsoft (vendor/props/LICENSE.txt)</small></div><div class="cross"></div><div class="near" hidden></div><div class="stick"><i></i></div><div class="mz-gmenu" data-open="0" role="group" aria-label="Жесты"><button type="button" data-g="wave">помахать</button><button type="button" data-g="sit">сесть</button><button type="button" data-g="take">взять</button><button type="button" data-g="punch">ударить</button><button type="button" data-g="throw">бросить</button></div><div class="mz-pad"><button type="button" class="mz-gst" aria-expanded="false" aria-label="Жесты: помахать или сесть"><b><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M4.5 9V4.2a1 1 0 0 1 2 0V8M6.5 7.6V2.6a1 1 0 0 1 2 0v5M8.5 7.6V3.4a1 1 0 0 1 2 0V9M10.5 8.4V5.6a1 1 0 0 1 2 0v3.6c0 3-2 5.3-4.6 5.3-1.9 0-3-1-3.9-2.4L2.4 9.6a1 1 0 0 1 1.6-1.2L4.5 9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></b>жест</button><button type="button" class="mz-act" aria-label="Рассмотреть ближайший предмет"><b>◉</b>смотреть</button><button type="button" class="mz-jump" aria-label="Прыжок"><b>↑</b>прыжок</button></div><div class="mz-ctl"><div class="mz-view" role="group" aria-label="Вид камеры"><button type="button" data-v="tp" aria-pressed="true" aria-label="Вид из-за спины"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="10" cy="4" r="2.3" fill="currentColor"/><path d="M6.6 15v-4.3a3.4 3.4 0 0 1 6.8 0V15z" fill="currentColor"/><path d="M1.2 7.5l3 2.2-3 2.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="mz-lf">из-за спины</span><span class="mz-ls">сзади</span></button><button type="button" data-v="fp" aria-pressed="false" aria-label="Вид от первого лица"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.6-4.6 7-4.6S15 8 15 8s-2.6 4.6-7 4.6S1 8 1 8z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2.3" fill="currentColor"/></svg><span class="mz-lf">от первого лица</span><span class="mz-ls">глазами</span></button></div><button type="button" class="mz-who" aria-label="Персонаж: изменить облик"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="1.5" width="6" height="5.5" rx="1" fill="currentColor"/><path d="M3.5 15v-4.6A2.4 2.4 0 0 1 5.9 8h4.2a2.4 2.4 0 0 1 2.4 2.4V15z" fill="currentColor"/></svg><span>персонаж</span></button><button type="button" class="mz-snd" aria-pressed="true" aria-label="Звук"><svg viewBox="0 0 16 16" aria-hidden="true"></svg><span>звук</span></button><button type="button" class="mz-mus" aria-pressed="true" aria-label="Музыка" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.2V3.4l7-1.6v8.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="4.3" cy="12.3" r="1.9" fill="currentColor"/><circle cx="11.3" cy="10.6" r="1.9" fill="currentColor"/></svg><span>музыка</span></button><button type="button" class="mz-auth-b" aria-label="Музыка залов: панель автора" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h8M2 12h5M12 9.5v5M9.5 12h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>музыка залов</span></button><button type="button" class="mz-help" aria-expanded="false" aria-controls="mz-keys" aria-label="Подсказки по управлению">?</button></div><button type="button" class="mz-fsb mz-fstop" aria-pressed="false" aria-label="На весь экран" title="На весь экран (F)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="mz-lf">на весь экран</span><span class="mz-ls">экран</span></button><div class="mz-map" data-mz-open="1"><button type="button" class="mz-map-t" aria-expanded="true" aria-label="Карта залов: показать или скрыть">Карта<i aria-hidden="true">▾</i></button><canvas aria-label="Карта залов. Нажмите на зал, чтобы перейти в него" role="img"></canvas></div><div class="mz-np" hidden role="group" aria-label="Сейчас играет"><button type="button" class="mz-npt" aria-expanded="true" aria-label="Сейчас играет: показать или скрыть">♪</button><span class="mz-npn"></span><button type="button" class="mz-npb mz-npp" aria-label="Предыдущий трек">‹</button><button type="button" class="mz-npb mz-npx" aria-label="Следующий трек">›</button></div><div class="hallbar"></div></div>
     <div class="gate"><div><h3>Музей всего дорогого</h3><p>Девять залов анфиладой: от квартир, в которых неуютно, до большой галереи с дверями в супермаркет. Предметы ведут в записи.</p><button class="start" type="button">Войти</button></div></div></div>`;
   const wrap=host.querySelector(".hallwrap"),canvas=wrap.querySelector("canvas"),gate=wrap.querySelector(".gate"),hud=wrap.querySelector(".hud");
   if(WORLD){const f=WFLOOR[WORLD.floor]||WFLOOR["17"];gate.querySelector("h3").textContent="Этаж "+(WORLD.floor==="-1"?"−1":WORLD.floor)+" · "+f.name;gate.querySelector("p").textContent="Коридор с дверями в пространства посетителей. Лифт в лобби везёт на другие этажи и в музей книги.";canvas.setAttribute("aria-label","Этаж посетителей: трёхмерный коридор и комнаты");
@@ -846,19 +849,25 @@ function mount(host,opt){
   const cust=(function(){
     const NAMES={hat:"Головной убор",top:"Верх",bot:"Низ",shoe:"Обувь",hair:"Волосы",skin:"Кожа"};
     let el=null,opener=null,first=false,pv=null,docOv=null,made=0,freed=0;
+    let avSel=(()=>{const v=lsGet("cv2_mz_av");return v==="cube"||AV_UI.some(a=>a[0]===v)?v:(look.p==="f"?"f01":"m08")})();
     const esc_=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     function html(){const row=k=>`<div class="mz-cline"><span class="mz-clab" id="mz-cl-${k}">${NAMES[k]}</span><div class="mz-csw" role="group" aria-labelledby="mz-cl-${k}">`+
         (k==="hat"?`<button type="button" class="mz-cnone" data-k="hat" data-v="" aria-label="Без головного убора" title="Без головного убора">без</button>`:"")+
         PAL[k].map(([h,n])=>`<button type="button" class="mz-cs" data-k="${k}" data-v="${h}" style="--c:#${h}" aria-label="${esc_(NAMES[k]+": "+n)}" title="${esc_(n)}"></button>`).join("")+
         (k==="skin"?"":`<label class="mz-cpick" title="Свой цвет"><input type="color" data-k="${k}" aria-label="${esc_("Свой цвет: "+NAMES[k].toLowerCase())}"></label>`)+`</div></div>`;
       return `<div class="mz-cbox"><div class="mz-chead"><h3 id="mz-cust-t">Ваш персонаж</h3><p>Так вас увидят другие посетители музея. Изменить можно кнопкой «персонаж».</p></div>
-        <div class="mz-cmain"><div class="mz-cprev"><canvas aria-hidden="true"></canvas></div><div class="mz-copts">
+        <div class="mz-cppl" role="group" aria-label="Человек">${AV_UI.map(([k,n])=>`<button type="button" class="mz-cav" data-av="${k}" aria-label="${esc_(n)}" title="${esc_(n)}"><img src="vendor/av/th/${k}.jpg" alt="" loading="lazy"></button>`).join("")}<button type="button" class="mz-cav mz-ccube" data-av="cube" aria-label="Кубическая фигура со своими цветами" title="Кубическая фигура со своими цветами">куб</button></div>
+        <p class="mz-cnote">Человек — объёмная модель с движениями. «Куб» — прежняя фигура, её цвета настраиваются ниже.</p>
+        <div class="mz-cmain"><div class="mz-cprev"><canvas aria-hidden="true"></canvas><img class="mz-cbig" alt="" hidden></div><div class="mz-copts">
         <div class="mz-cseg" role="group" aria-label="Фигура"><button type="button" data-p="m">мужской</button><button type="button" data-p="f">женский</button></div>
         <div class="mz-cseg mz-cfem" role="group" aria-label="Юбка или брюки"><button type="button" data-b="s">юбка</button><button type="button" data-b="p">брюки</button></div>
         <label class="mz-cchk mz-cfem"><input type="checkbox" data-t="1"> хвост</label></div></div>
         <div class="mz-crows">${LOOK_KEYS.map(row).join("")}</div>
         <div class="mz-cbtns"><button type="button" class="mz-crand">Случайно</button><button type="button" class="mz-cdone">Готово</button></div></div>`}
-    function sync(){if(!el)return;const L=look;
+    function sync(){if(!el)return;const L=look;const cube=avSel==="cube";
+      el.querySelectorAll("[data-av]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.av===avSel)));
+      const big=el.querySelector(".mz-cbig"),cv=el.querySelector(".mz-cprev canvas");big.hidden=cube;cv.style.display=cube?"":"none";if(!cube)big.src="vendor/av/th/"+avSel+".jpg";
+      el.querySelectorAll(".mz-copts,.mz-crows").forEach(e=>e.classList.toggle("mz-coff",!cube));
       el.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===L.p)));
       el.querySelectorAll("[data-b]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.b===L.b)));
       el.querySelector("[data-t]").checked=L.t==="t";el.querySelectorAll(".mz-cfem").forEach(e=>e.hidden=L.p!=="f");
@@ -867,7 +876,7 @@ function mount(host,opt){
       prevSet()}
     function setP(p){if(p===look.p)return;const D=LOOK_DEF[p];look={p,b:D.b,t:D.t,h:D.h,c:Object.assign({},look.c,{hair:look.c.hair})};if(p==="m"){look.b="p";look.t="n";look.h="h"}sync()}
     function rnd(){const r=a=>a[Math.floor(Math.random()*a.length)];const p=Math.random()<.5?"m":"f";const c={};LOOK_KEYS.forEach(k=>c[k]=r(PAL[k])[0]);
-      look={p,b:p==="f"?(Math.random()<.5?"s":"p"):"p",t:p==="f"&&Math.random()<.35?"t":"n",h:Math.random()<(p==="m"?.75:.35)?"h":"n",c};sync()}
+      if(avSel!=="cube"){const c_=AV_UI.filter(a=>a[0][0]===(p==="f"?"f":"m")||(p==="m"&&a[0][0]==="b"));avSel=r(c_)[0]}look={p,b:p==="f"?(Math.random()<.5?"s":"p"):"p",t:p==="f"&&Math.random()<.35?"t":"n",h:Math.random()<(p==="m"?.75:.35)?"h":"n",c};sync()}
     /* превью: та же фигура, медленный поворот (при «меньше движения» — неподвижно) */
     function prevStart(){const c=el&&el.querySelector(".mz-cprev canvas");if(!c)return;
       (window.THREE_READY||Promise.resolve(!!window.THREE)).then(ok=>{const T=window.THREE;if(!ok||!T||!el||pv||stopped)return;
@@ -888,14 +897,14 @@ function mount(host,opt){
       document.body.appendChild(el);docOv=document.documentElement.style.overflow;document.documentElement.style.overflow="hidden";
       el.addEventListener("keydown",onKey);el.addEventListener("keyup",ev=>ev.stopPropagation());
       el.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
-        if(b.dataset.p)setP(b.dataset.p);else if(b.dataset.b){look.b=b.dataset.b;sync()}
+        if(b.dataset.av){avSel=b.dataset.av;sync()}else if(b.dataset.p)setP(b.dataset.p);else if(b.dataset.b){look.b=b.dataset.b;sync()}
         else if(b.dataset.k){const k=b.dataset.k;if(k==="hat"&&b.dataset.v===""){look.h="n"}else{look.c[k]=b.dataset.v;if(k==="hat")look.h="h"}sync()}
         else if(b.classList.contains("mz-crand"))rnd();else if(b.classList.contains("mz-cdone"))close(true)});
       el.addEventListener("change",ev=>{const i=ev.target;if(i.dataset.t){look.t=i.checked?"t":"n";sync()}});
       el.addEventListener("input",ev=>{const i=ev.target;if(i.type==="color"&&/^#[0-9a-f]{6}$/i.test(i.value)){look.c[i.dataset.k]=i.value.slice(1).toLowerCase();if(i.dataset.k==="hat")look.h="h";sync()}});
       sync();prevStart();const f=el.querySelector('[data-p][aria-pressed="true"]')||el.querySelector(".mz-cdone");try{f.focus({preventScroll:true})}catch(e){}}
     function close(save){if(!el)return;prevStop();el.remove();el=null;document.documentElement.style.overflow=docOv||"";
-      if(save){lsSet("cv2_mz_look",lookStr(look));if(onLook)onLook(look)}
+      if(save){lsSet("cv2_mz_look",lookStr(look));lsSet("cv2_mz_av",avSel);if(onLook)onLook(look)}
       const back=opener&&opener.isConnected?opener:canvas;try{back.focus({preventScroll:true})}catch(e){}}
     stopFns.push(()=>{if(el){prevStop();el.remove();el=null;document.documentElement.style.overflow=docOv||""}});
     return {open,close,get isOpen(){return !!el},_ang:()=>pv&&pv.fig?+pv.fig.rotation.y.toFixed(4):null,dbg:()=>({open:!!el,preview:!!pv,made,freed,look:lookStr(look),fig:pv&&pv.fig?{look:pv.fig.userData.fig.look,hair:pv.fig.userData.fig.parts.hair.length,skirt:!!pv.fig.userData.fig.parts.skirt,tail:!!pv.fig.userData.fig.parts.tail,cap:pv.fig.userData.fig.parts.cap.length,top:"#"+pv.fig.userData.fig.M.top.color.getHexString()}:null})}
@@ -2272,6 +2281,29 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
     const hasPh=o=>opt.photo&&opt.photo(o.id)?1:0;Object.values(byHall).forEach(a=>a.sort((p,q)=>hasPh(q)-hasPh(p)||(q.to?q.to.length:0)-(p.to?p.to.length:0)||p.n-q.n));
     /* этап 16: три расстояния до вещи — издалека силуэт, с двух шагов подпись, по E вещь берут в руки */
     const LODS=[];
+    /* ---------- этап 41: настоящие 3D-модели предметов (glTF из набора Khronos glTF-Sample-Assets; лицензии CC0 и CC-BY 4.0 — vendor/props/LICENSE.txt).
+       Грузятся лениво, только для залов рядом; пока не загрузились или если не загрузились — видна прежняя фигура из примитивов.
+       Модель вписывается в размер (w — по большей стороне в плане, h — по высоте), ставится на пол своей точки, отражения — мягкая «комната» (PMREM) ---------- */
+    const REAL={on:!/[?&]real=0/.test(location.search),src:{},env:null,items:[],t:0,p:null};
+    const REALD={cup:{f:"DiffuseTransmissionTeacup",w:.17},vase:{f:"GlassVaseFlowers",w:.3},boom:{f:"BoomBox",w:.38},shoe:{f:"MaterialsVariantsShoe",w:.28},
+      plant:{f:"DiffuseTransmissionPlant",h:1.25},plantS:{f:"DiffuseTransmissionPlant",h:.42},chair:{f:"ChairDamaskPurplegold",w:.86}};
+    function realBoot(){return REAL.p||(REAL.p=(async()=>{if(!T.GLTFLoader)await humScript("vendor/GLTFLoader.js?v=1");if(!T.RoomEnvironment)await humScript("vendor/RoomEnvironment.js?v=1").catch(()=>{})})())}
+    function realEnv(){if(REAL.env!==null)return REAL.env;REAL.env=false;try{if(T.RoomEnvironment&&T.PMREMGenerator){const pm=new T.PMREMGenerator(R);REAL.env=pm.fromScene(new T.RoomEnvironment(),.04).texture;pm.dispose()}}catch(e){REAL.env=false}return REAL.env}
+    function realSrc(key){const D=REALD[key];if(!D||!REAL.on)return Promise.reject(new Error("real"));if(REAL.src[key])return REAL.src[key];
+      REAL.src[key]=realBoot().then(()=>new Promise((ok,no)=>new T.GLTFLoader().load("vendor/props/"+D.f+".glb?v=1",gl=>{if(stopped){no(new Error("stopped"));return}
+        const o=gl.scene,env=realEnv();o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
+        const k=D.h?D.h/Math.max(1e-6,sz.y):D.w/Math.max(1e-6,Math.max(sz.x,sz.z));o.position.set(-c.x*k,-b.min.y*k,-c.z*k);o.scale.multiplyScalar(k);
+        o.traverse(m=>{if(!m.isMesh)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(mt=>{if(env&&"envMap" in mt){mt.envMap=env;mt.envMapIntensity=.7;mt.needsUpdate=true}})});
+        const w=new T.Group();w.add(o);ok(w)},undefined,no)));return REAL.src[key]}
+    /* экспонат: подменить фигуру из примитивов в группе g, если по названию есть модель */
+    function realKey(nm){/* по первому слову названия: «кружка с неровным дном» — кружка, «кольцо от кружки» — нет */const w=nm.trim();return /^(кружк|чашк)/.test(w)?"cup":/^(ваз|букет|цветы)/.test(w)?"vase":/^(кассет|магнитоф)/.test(w)?"boom":/^(ботин|туфл|кроссов|кеды)/.test(w)?"shoe":/^(растени|фикус|цветок в горшк)/.test(w)?"plantS":""}
+    function realSwap(g,key){if(!REAL.on||!key)return;realSrc(key).then(t=>{if(stopped)return;const c=t.clone();g.children.forEach(ch=>ch.visible=false);g.add(c);g.userData.real=key}).catch(()=>{})}
+    /* обстановка: модель в зале k в точке (x, dz от входа в зал), поворот ry; без = список мешей-заглушек не нужен — заглушки убраны из набора */
+    function realPlace(key,k,x,dz,ry,y){const h=H_[k];if(!h)return;const hi=HALLZ.indexOf(h);const g=new T.Group();g.position.set(x,y||0,(h.side?(h.bz||0):h.z0)+dz);g.rotation.y=ry||0;g.visible=false;S.add(g);REAL.items.push({key,hi,g,loaded:false})}
+    function realStep(now,hi){if(!REAL.on||now-REAL.t<400)return;REAL.t=now;REAL.items.forEach(it=>{const v=adj(it.hi,hi);it.g.visible=v&&it.loaded;
+      if(v&&!it.loaded&&!it.req){it.req=true;realSrc(it.key).then(t=>{if(stopped)return;it.g.add(t.clone());it.loaded=true;it.g.visible=adj(it.hi,lastRealHi)}).catch(e=>{window.__realErr=String(e&&e.stack||e)})}});lastRealHi=hi}
+    let lastRealHi=0;
+    stopFns.push(()=>{Object.values(REAL.src).forEach(p=>p.then(w=>w.traverse(m=>{if(m.isMesh){m.geometry.dispose();(Array.isArray(m.material)?m.material:[m.material]).forEach(mt=>{Object.values(mt).forEach(v=>v&&v.isTexture&&v.dispose());mt.dispose()})}})).catch(()=>{}));if(REAL.env)REAL.env.dispose()});
     function thing(o){
       const g=new T.Group();const nm=o.name.toLowerCase();let h=0;for(const ch of o.name)h=(h*31+ch.charCodeAt(0))>>>0;
       const col=new T.Color().setHSL((h%360)/360,.22,.42);const m=mat(col),light=mat(0xF2EEE4),dark=mat(0x1a1c20);
@@ -2290,6 +2322,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
       else if(/отвёрт|отверт|изолент|кабел/.test(nm)){put(new T.CylinderGeometry(.012,.012,.16,8),mat(0xB03A2E),0,.02,0,0,0,Math.PI/2);put(new T.CylinderGeometry(.004,.004,.1,6),mat(0xBBBBBB),.12,.02,0,0,0,Math.PI/2)}
       else if(/кассет|наушник|музык|пластин/.test(nm)){put(new T.TorusGeometry(.06,.014,8,24,Math.PI),dark,0,.07,0);[-1,1].forEach(s=>put(new T.CylinderGeometry(.03,.03,.02,16),dark,s*.06,.03,0,0,0,Math.PI/2))}
       else{put(new T.BoxGeometry(.18,.14,.14),m,0,.07,0)}
+      realSwap(g,realKey(nm));
       return g;
     }
     function pedestal(o,x,zz,kind){
@@ -2521,59 +2554,105 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
         f.armL.rotation.x=Lr(f.armL.rotation.x,.6,s);f.armR.rotation.x=Lr(f.armR.rotation.x,.6,s)}
       if(w){f.armR.rotation.x=Lr(f.armR.rotation.x,0,w);f.armR.rotation.z=Lr(f.armR.rotation.z,2.65+Math.sin(t*9)*(reduce?.1:.32),w)}}
 
-    /* ---------- этап 40: реалистичные люди (Microsoft Rocketbox, лицензия MIT — страница «Источники»). Модели FBX и движения грузятся лениво, без занавеса:
-       пока грузятся — видна прежняя фигура; кубическая фигура остаётся невидимым каркасом (предметы в руке, бой, логика) и запасным видом.
-       Движения: стоять, идти, бежать, помахать, сесть (на стул — как есть, на пол — ноги вперёд), говорить (двойник рядом с вами) ---------- */
-    const AVD={m08:{f:"Male_Adult_08",t:"m014",op:1},m14:{f:"Male_Adult_14",t:"m012"}};
-    const HUM={on:!/[?&]av=0/.test(location.search)&&lsGet("mz_av")!=="0",p:null,clips:null,src:{},list:[],S:.0096,
-      SIT_DROP:.44,THIGH:.22,FPS:15};
-    function avScript(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-    function avBoot(){if(HUM.p)return HUM.p;HUM.p=(async()=>{
-      if(!window.fflate)await avScript("vendor/fflate.min.js?v=1");if(!T.FBXLoader)await avScript("vendor/FBXLoader.js?v=1");if(!T.SkeletonUtils)await avScript("vendor/SkeletonUtils.js?v=1");
-      const J=await (await fetch("vendor/av/anims.json?v=1")).json();HUM.clips={};
+    /* ---------- этап 40–41: реалистичные люди (Microsoft Rocketbox, лицензия MIT — vendor/av/LICENSE.txt). Модели FBX и движения грузятся лениво, без занавеса:
+       пока грузятся — видна прежняя фигура; кубическая фигура остаётся невидимым каркасом (логика боя, предметы) и запасным видом.
+       Движения из записей: стоять, идти, бежать, помахать, сесть/встать (на стул — как есть, на пол — ноги вперёд), говорить.
+       Поверх записей — позы рук и ног по костям: держать вещь (вещь в ладони), взять (наклон и рука вниз), удар (выпад с поворотом корпуса),
+       блок (предплечья перед лицом), прыжок (ноги поджаты) ---------- */
+    const AVD={m08:{f:"Male_Adult_08",t:"m014",op:1,s:"m",n:"голубая рубашка"},m14:{f:"Male_Adult_14",t:"m012",s:"m",n:"серая рубашка"},
+      m02:{f:"Male_Adult_02",t:"m003",op:1,s:"m",n:"бежевый свитер"},m10:{f:"Male_Adult_10",t:"m024",op:1,s:"m",n:"красная олимпийка"},
+      m12:{f:"Male_Adult_12",t:"m007",s:"m",n:"джинсовая куртка"},m13:{f:"Male_Adult_13",t:"m010",s:"m",n:"свитер с ромбами"},
+      b02:{f:"Business_Male_02",t:"m008",op:1,s:"m",n:"костюм"},f01:{f:"Female_Adult_01",t:"f001",op:1,s:"f",n:"розовая рубашка"},
+      f02:{f:"Female_Adult_02",t:"f002",op:1,s:"f",n:"белая блузка"},f07:{f:"Female_Adult_07",t:"f007",op:1,s:"f",n:"коричневый жакет"},
+      f13:{f:"Female_Adult_13",t:"f019",op:1,s:"f",n:"серый жилет"},f17:{f:"Female_Adult_17",t:"f006",op:1,s:"f",n:"зелёная футболка"}};
+    window.__MZ_AVD=AVD;
+    const HUM={on:!/[?&]av=0/.test(location.search),p:null,clips:null,src:{},list:[],S:.0096,SIT_DROP:.44,THIGH:.22,FPS:15};
+    function humScript(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+    function humBoot(){if(HUM.p)return HUM.p;HUM.p=(async()=>{
+      if(!window.fflate)await humScript("vendor/fflate.min.js?v=1");if(!T.FBXLoader)await humScript("vendor/FBXLoader.js?v=1");if(!T.SkeletonUtils)await humScript("vendor/SkeletonUtils.js?v=1");
+      const J=await (await fetch("vendor/av/anims.json?v=2")).json();HUM.clips={};
       Object.keys(J).forEach(k=>{const c=J[k];HUM.clips[k]=new T.AnimationClip(k,c.d,c.tr.map(tr=>{const ps=/\.position$/.test(tr.n),st=ps?3:4,n=tr.v.length/st,ts=new Float32Array(n);for(let i=0;i<n;i++)ts[i]=Math.min(c.d,i/HUM.FPS);
         return ps?new T.VectorKeyframeTrack(tr.n,ts,tr.v):new T.QuaternionKeyframeTrack(tr.n,ts,tr.v)}))})})();return HUM.p}
-    function avSrc(key){const D=AVD[key];if(!D)return Promise.reject(new Error("avatar"));if(HUM.src[key])return HUM.src[key];
-      HUM.src[key]=avBoot().then(()=>new Promise((ok,no)=>{const LM=new T.LoadingManager();LM.addHandler(/\.tga$/i,{load:()=>new T.Texture()});
+    function humSrc(key){const D=AVD[key];if(!D)return Promise.reject(new Error("avatar"));if(HUM.src[key])return HUM.src[key];
+      HUM.src[key]=humBoot().then(()=>new Promise((ok,no)=>{const LM=new T.LoadingManager();LM.addHandler(/\.tga$/i,{load:()=>new T.Texture()});
         new T.FBXLoader(LM).load("vendor/av/"+D.f+".fbx?v=1",obj=>{const tl=new T.TextureLoader(),tx=n=>{const t=tl.load("vendor/av/"+D.t+"_"+n);t.anisotropy=4;return t};
           const M={body:new T.MeshPhongMaterial({map:tx("body_color.jpg"),normalMap:tx("body_normal.jpg"),shininess:6,specular:0x161616,skinning:true}),
             head:new T.MeshPhongMaterial({map:tx("head_color.jpg"),normalMap:tx("head_normal.jpg"),shininess:10,specular:0x1c1c1c,skinning:true})};
           if(D.op)M.op=new T.MeshPhongMaterial({map:tx("opacity_color.png"),alphaTest:.45,side:T.DoubleSide,shininess:4,specular:0x101010,skinning:true});
-          obj.traverse(o=>{if(o.isLight){o.visible=false}if(!o.isMesh)return;o.frustumCulled=false;o.castShadow=o.receiveShadow=false;
+          const lights=[];obj.traverse(o=>{if(o.isLight)lights.push(o);if(!o.isMesh)return;o.frustumCulled=false;
             const ms=(Array.isArray(o.material)?o.material:[o.material]).map(m=>{const n=(m.name||"").toLowerCase();const r=n.indexOf("head")>=0?M.head:n.indexOf("opacity")>=0?(M.op||M.head):M.body;m.dispose();return r});
-            o.material=ms.length>1?ms:ms[0]});
-          const lights=[];obj.traverse(o=>{if(o.isLight)lights.push(o)});lights.forEach(l=>l.parent&&l.parent.remove(l));
+            o.material=ms.length>1?ms:ms[0]});lights.forEach(l=>l.parent&&l.parent.remove(l));
           obj.userData.M=M;ok(obj)},undefined,no)}));return HUM.src[key]}
-    /* надеть модель на фигуру g. o: {key, npc, tint} */
-    function avAttach(g,o){if(!HUM.on||!g||g.userData.av)return;const A={key:o.key,npc:!!o.npc,ready:false,cur:null,w:0};g.userData.av=A;
-      avSrc(o.key).then(src=>{if(stopped||g.userData.av!==A)return;const inst=T.SkeletonUtils.clone(src),w=new T.Group();w.add(inst);inst.scale.setScalar(HUM.S);inst.rotation.y=Math.PI;
+    const AXB=[["Bip01_R_UpperArm","Bip01_R_Forearm"],["Bip01_R_Forearm","Bip01_R_Hand"],["Bip01_L_UpperArm","Bip01_L_Forearm"],["Bip01_L_Forearm","Bip01_L_Hand"],
+      ["Bip01_L_Thigh","Bip01_L_Calf"],["Bip01_R_Thigh","Bip01_R_Calf"],["Bip01_L_Calf","Bip01_L_Foot"],["Bip01_R_Calf","Bip01_R_Foot"]];
+    /* надеть модель на фигуру g. o: {key, npc, body, tint} */
+    function avAttach(g,o){if(!HUM.on||!g||!AVD[o.key])return;if(g.userData.av){if(g.userData.av.key===o.key)return;avDetach(g)}
+      const A={key:o.key,sx:AVD[o.key].s,npc:!!o.npc,ready:false,cur:null};g.userData.av=A;
+      humSrc(o.key).then(src=>{if(stopped||g.userData.av!==A)return;const inst=T.SkeletonUtils.clone(src),w=new T.Group();w.add(inst);inst.scale.setScalar(HUM.S);inst.rotation.y=Math.PI;
         if(o.tint){const tm={};inst.traverse(m=>{if(!m.isMesh)return;const f=x=>{if(!tm[x.uuid]){const c=x.clone();c.emissive=new T.Color(o.tint);c.emissiveIntensity=.55;tm[x.uuid]=c}return tm[x.uuid]};
           m.material=Array.isArray(m.material)?m.material.map(f):f(m.material)});A.tm=Object.values(tm)}
-        const mx=new T.AnimationMixer(inst),act={};Object.keys(HUM.clips).forEach(k=>{const a=mx.clipAction(HUM.clips[k]);a.enabled=true;a.setEffectiveWeight(0);a.play();act[k]=a});
-        A.inst=inst;A.wrap=w;A.mx=mx;A.act=act;A.bn={};["Bip01_L_Thigh","Bip01_R_Thigh","Bip01_L_Calf","Bip01_R_Calf","Bip01_Head"].forEach(n=>A.bn[n]=inst.getObjectByName(n));
+        const mx=new T.AnimationMixer(inst),act={};["idle","walk","run","wave","sit","talk","sitdown","standup"].forEach(k=>{const c=HUM.clips[A.sx+"_"+k];if(!c)return;const a=mx.clipAction(c);
+          if(k==="sitdown"||k==="standup"){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true}a.enabled=true;a.setEffectiveWeight(0);a.play();act[k]=a});
+        A.inst=inst;A.wrap=w;A.mx=mx;A.act=act;A.bn={};A.ax={};
+        ["Bip01_Head","Bip01_Spine1","Bip01_R_Hand"].concat(...AXB).forEach(n=>A.bn[n]=inst.getObjectByName(n));
+        AXB.forEach(([a,b])=>{const c=A.bn[b];if(c)A.ax[a]=c.position.clone().normalize()});
         A.bind={};["Bip01_L_Calf","Bip01_R_Calf"].forEach(n=>{const s=src.getObjectByName(n);A.bind[n]=s?s.quaternion.clone():null});
-        A.wt={};Object.keys(act).forEach(k=>A.wt[k]=0);A.wt.idle=1;act.idle.setEffectiveWeight(1);A.cur="idle";
+        A.wt={};Object.keys(act).forEach(k=>A.wt[k]=0);A.wt.idle=1;act.idle.setEffectiveWeight(1);A.cur="idle";A.air=0;A.tk=0;A.hold=false;A.hw=0;A.bw=0;A.pw=0;
         g.add(w);const f=g.userData.fig;A.hid=[];
-        if(f){f.body.traverse(m=>{if(m.isMesh&&m.visible){m.visible=false;A.hid.push(m)}})}else if(o.npc&&o.body){o.body.visible=false;A.hid.push(o.body)}
+        if(f){f.body.traverse(m=>{if(m.isMesh&&m.visible){m.visible=false;A.hid.push(m)}});const h=new T.Object3D();g.add(h);f.hand=h;A.hand=h}
+        else if(o.npc&&o.body){o.body.visible=false;A.hid.push(o.body)}
         A.ready=true;HUM.list.push(A)}).catch(e=>{if(g.userData.av===A)g.userData.av=null;console.warn("avatar",e)})}
     function avDetach(g){const A=g&&g.userData.av;if(!A)return;g.userData.av=null;if(A.wrap&&A.wrap.parent)A.wrap.parent.remove(A.wrap);(A.hid||[]).forEach(m=>m.visible=true);
+      const f=g.userData.fig;if(f&&A.hand){if(f.hand===A.hand)f.hand=null;g.remove(A.hand)}
       if(A.mx){A.mx.stopAllAction();A.mx.uncacheRoot(A.inst)}(A.tm||[]).forEach(m=>m.dispose());const i=HUM.list.indexOf(A);if(i>=0)HUM.list.splice(i,1)}
-    const avQ=new T.Quaternion(),avQ2=new T.Quaternion(),avAx=new T.Vector3(),avUp=new T.Vector3(0,1,0);
-    /* шаг: s — скорость м/с, air — в прыжке, ge — жест ("sit" | "wave" | …), seat — сидит на стуле, talk — говорит, hy — поворот головы */
-    function avStep(g,dt,s,air,ge,seat,talk,hy){const A=g&&g.userData.av;if(!A||!A.ready)return false;
-      const want=ge==="sit"?"sit":ge==="wave"?"wave":air?(s>.3?"run":"idle"):s>3.6?"run":s>.35?"walk":talk?"talk":"idle";
-      if(want!==A.cur){if(want==="wave"||want==="sit"||want==="talk")A.act[want].time=0;A.cur=want}
-      const k=1-Math.exp(-dt*(A.cur==="sit"?5:9));let tot=0;Object.keys(A.wt).forEach(n=>{A.wt[n]+=((n===A.cur?1:0)-A.wt[n])*k;if(A.wt[n]<.002)A.wt[n]=0;tot+=A.wt[n]});
-      Object.keys(A.wt).forEach(n=>{const a=A.act[n],w=tot>0?A.wt[n]/tot:0;a.setEffectiveWeight(w);a.paused=w===0});
-      A.act.walk.timeScale=Math.max(.6,Math.min(1.65,s/1.6));A.act.run.timeScale=Math.max(.8,Math.min(1.45,s/3.6));
+    const hQ=new T.Quaternion(),hQ2=new T.Quaternion(),hQ3=new T.Quaternion(),hV=new T.Vector3(),hV2=new T.Vector3(),hUp=new T.Vector3(0,1,0),hGQ=new T.Quaternion();
+    /* повернуть кость так, чтобы её ось (к дочерней кости) смотрела по направлению d (в системе фигуры), с весом w */
+    function aimB(A,name,dx,dy,dz,w){const b=A.bn[name],ax=A.ax[name];if(!b||!ax||w<=.001)return;
+      hV2.set(dx,dy,dz).normalize().applyQuaternion(hGQ);b.getWorldQuaternion(hQ);hV.copy(ax).applyQuaternion(hQ).normalize();
+      hQ2.setFromUnitVectors(hV,hV2).multiply(hQ);b.parent.getWorldQuaternion(hQ3);hQ3.invert().multiply(hQ2);b.quaternion.slerp(hQ3,Math.min(1,w));b.updateMatrixWorld(true)}
+    /* повернуть кость вокруг оси (в системе фигуры) на угол a */
+    function turnB(A,name,axx,axy,axz,a){const b=A.bn[name];if(!b||Math.abs(a)<1e-4)return;b.parent.getWorldQuaternion(hQ3);hV.set(axx,axy,axz).applyQuaternion(hGQ);hQ.setFromAxisAngle(hV,a);
+      hQ2.copy(hQ3).invert().multiply(hQ).multiply(hQ3);b.quaternion.premultiply(hQ2);b.updateMatrixWorld(true)}
+    /* шаг: s — скорость м/с, air — в прыжке, ge — жест ("sit" | "wave" | …), seat — сидит на стуле/лавке, talk — говорит, hy — поворот головы */
+    function avStep(g,dt,s,air,ge,seat,talk,hy){const A=g&&g.userData.av;if(!A||!A.ready)return false;const act=A.act,f=g.userData.fig;
+      if(ge==="sit")A.seat=!!seat;let want;const sitting=A.cur==="sit"||A.cur==="sitdown";
+      if(ge==="sit"&&!seat)want="sit";else if(ge==="sit")want=A.cur==="sit"?"sit":A.cur==="sitdown"?(act.sitdown.time>=act.sitdown.getClip().duration-.04?"sit":"sitdown"):"sitdown";
+      else if(ge==="wave")want="wave";
+      else if(sitting&&s<.3&&!air&&A.seat)want="standup";
+      else if(A.cur==="standup"&&s<.3&&!air&&act.standup.time<act.standup.getClip().duration-.04)want="standup";
+      else want=air?(s>.3?"run":"idle"):s>3.9?"run":s>.3?"walk":talk?"talk":"idle";
+      if(!act[want])want="idle";
+      if(want!==A.cur){if(want==="wave"||want==="talk"||want==="sitdown"||want==="standup"){act[want].reset();act[want].play()}A.cur=want}
+      const k=1-Math.exp(-dt*(A.cur==="sitdown"||A.cur==="sit"||A.cur==="standup"?7:9));let tot=0;
+      Object.keys(A.wt).forEach(n=>{A.wt[n]+=((n===A.cur?1:0)-A.wt[n])*k;if(A.wt[n]<.002)A.wt[n]=0;tot+=A.wt[n]});
+      Object.keys(A.wt).forEach(n=>{const a=act[n],w=tot>0?A.wt[n]/tot:0;a.setEffectiveWeight(w);if(n!=="sitdown"&&n!=="standup")a.paused=w===0});
+      /* шаг под скорость: записи «быстрый шаг» 1,44 м/с и «быстрый бег» 5,6 м/с (женские — 1,47 и 5,16), ноги не скользят */
+      const wv=A.sx==="f"?1.47:1.44,rv=A.sx==="f"?5.16:5.6;act.walk.timeScale=Math.max(.5,Math.min(1.9,s/wv));act.run.timeScale=Math.max(.7,Math.min(1.3,s/rv));
       A.mx.update(reduce?dt*.6:dt);
-      const sw=A.wt.sit/(tot||1);A.wrap.position.y=-HUM.SIT_DROP*sw;
+      const pr=n=>{const a=act[n];return a?Math.min(1,a.time/a.getClip().duration):0};
+      const sw=Math.min(1,(A.wt.sit+(A.wt.sitdown||0)*pr("sitdown")+(A.wt.standup||0)*(1-pr("standup")))/(tot||1));A.wrap.position.y=-HUM.SIT_DROP*sw;
       if(sw>.01&&!seat){["L","R"].forEach(sd=>{const c=A.bn["Bip01_"+sd+"_Calf"],th=A.bn["Bip01_"+sd+"_Thigh"],b=A.bind["Bip01_"+sd+"_Calf"];
-        if(c&&b)c.quaternion.slerp(b,sw);if(th){avQ.setFromAxisAngle(avAx.set(0,0,1),HUM.THIGH*sw);th.quaternion.multiply(avQ)}})}
-      if(hy&&A.bn.Bip01_Head){const h=A.bn.Bip01_Head;h.parent.updateMatrixWorld(true);h.parent.getWorldQuaternion(avQ2);avQ.setFromAxisAngle(avUp,hy);
-        const l=avQ2.clone().invert().multiply(avQ).multiply(avQ2);h.quaternion.premultiply(l)}
+        if(c&&b)c.quaternion.slerp(b,sw);if(th){hQ.setFromAxisAngle(hV.set(0,0,1),HUM.THIGH*sw);th.quaternion.multiply(hQ)}})}
+      /* позы поверх записей */
+      g.updateMatrixWorld(true);g.getWorldQuaternion(hGQ);
+      const ka=1-Math.exp(-dt*12);A.air+=((air&&sw<.1?1:0)-A.air)*ka;
+      const hold=!!(A.hand&&A.hand.children.length);if(hold&&!A.hold)A.tk=.5;A.hold=hold;if(A.tk>0)A.tk=Math.max(0,A.tk-dt);
+      A.hw+=((hold&&sw<.5&&A.cur!=="wave"?1:0)-A.hw)*ka;A.bw+=((f&&f.gb?1:0)-A.bw)*(1-Math.exp(-dt*18));
+      const pk=f&&f.pT>0?Math.sin(Math.max(0,f.pT)/.3*Math.PI):0,pL=f&&f.pA==="L";
+      if(A.air>.01){aimB(A,"Bip01_L_Thigh",0,-.72,-.7,A.air*.8);aimB(A,"Bip01_R_Thigh",0,-.8,-.45,A.air*.8);aimB(A,"Bip01_L_Calf",0,-.95,.32,A.air*.8);aimB(A,"Bip01_R_Calf",0,-.95,.3,A.air*.8)}
+      const tk=A.tk>0?Math.sin(A.tk/.5*Math.PI):0;
+      if(tk>.01)turnB(A,"Bip01_Spine1",1,0,0,-.42*tk);
+      if(A.hw>.01){aimB(A,"Bip01_R_UpperArm",.12,-.9,-.42,A.hw);aimB(A,"Bip01_R_Forearm",.02,.12,-1,A.hw)}
+      if(tk>.01){aimB(A,"Bip01_R_UpperArm",.1,-.8,-.6,tk);aimB(A,"Bip01_R_Forearm",.05,-.75,-.65,tk)}
+      if(A.bw>.01){[["R",1],["L",-1]].forEach(([sd,sg])=>{aimB(A,"Bip01_"+sd+"_UpperArm",sg*.32,-.5,-.8,A.bw);aimB(A,"Bip01_"+sd+"_Forearm",-sg*.32,.78,-.5,A.bw)})}
+      if(pk>.01){const sd=pL?"L":"R",sg=pL?-1:1;turnB(A,"Bip01_Spine1",0,1,0,sg*.36*pk);aimB(A,"Bip01_"+sd+"_UpperArm",sg*.04,.1,-1,pk);aimB(A,"Bip01_"+sd+"_Forearm",0,.06,-1,pk)}
+      if(hy&&A.bn.Bip01_Head)turnB(A,"Bip01_Head",0,1,0,hy);
+      /* ладонь: точка для вещи в руке — у кисти, чуть вперёд */
+      if(A.hand&&A.bn.Bip01_R_Hand){A.bn.Bip01_R_Hand.getWorldPosition(hV);g.worldToLocal(hV);A.hand.position.set(hV.x,hV.y-.04,hV.z-.05)}
       return true}
     stopFns.push(()=>{HUM.list.slice().forEach(A=>{if(A.mx)A.mx.stopAllAction()});Object.values(HUM.src).forEach(p=>p.then(o=>{const M=o.userData.M;Object.values(M).forEach(m=>{["map","normalMap"].forEach(x=>m[x]&&m[x].dispose());m.dispose()});o.traverse(x=>x.geometry&&x.geometry.dispose())}).catch(()=>{}))});
+    /* какой человек у своей фигуры: сохранённый выбор (cv2_mz_av: ключ или «cube»), иначе по прежнему облику — мужчина или женщина */
+    const myAv=()=>{const v=lsGet("cv2_mz_av");if(v==="cube")return "";if(v&&AVD[v])return v;return curLook().p==="f"?"f01":"m08"};
 
     /* ---------- управление: персонаж, камера, ввод ---------- */
     const coarse=matchMedia("(pointer:coarse)"),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2814,7 +2893,7 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
         it.m.decompose(prP,prQ,prS);ext=Math.max(ext,Math.abs(prS.x),Math.abs(prS.y),Math.abs(prS.z),Math.abs(prP.y-c0.y)*2)});
       pos.needsUpdate=true;g.scale.setScalar(Math.min(1,.3/ext));const w=new T.Group();w.userData.shared=true;w.add(g);
       return {group:w,color:hit.c.getHex(),home:{x:c0.x,y:c0.y,z:c0.z},restore(){save.forEach(([it,a])=>{pos.array.set(a,it.v0*3);it.taken=false});pos.needsUpdate=true}}}
-    function holdAttach(fig,g){g.position.set(0,-.6,.1);g.rotation.set(-1.15,0,0);g.scale.setScalar(g.userData.hs||1);fig.armR.add(g)}
+    function holdAttach(fig,g){g.scale.setScalar(g.userData.hs||1);if(fig.hand){g.position.set(0,0,0);g.rotation.set(0,0,0);fig.hand.add(g);return}g.position.set(0,-.6,.1);g.rotation.set(-1.15,0,0);fig.armR.add(g)}
     function holdFree(g){if(!g)return;if(g.parent)g.parent.remove(g);const sh=!!g.userData.shared;g.traverse(x=>{if(x.geometry&&!sh)x.geometry.dispose();const mm=x.material;(Array.isArray(mm)?mm:mm?[mm]:[]).forEach(q=>q.dispose())})}
     function holdPut(){if(!HOLD.on)return;holdFree(HOLD.g);holdFree(HOLD.fp);HOLD.g=HOLD.fp=null;if(HOLD.lod)HOLD.lod.th.visible=true;HOLD.lod=null;if(HOLD.restore){HOLD.restore();HOLD.restore=null}HOLD.on=false;HOLD.id="";HOLD.home=null;P.hd="";snd.cue("chat");frame._t=null}
     /* отпустить вещь, не возвращая её на место: g остаётся живой (лежит в мире или летит) */
@@ -3201,16 +3280,16 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
 
     let nearObj=null,lastHall=-1,last=performance.now();
     /* своя фигура */
-    let me=figure(0x3F7F8E,curLook());me.position.set(P.x,0,P.z);S.add(me);P.k=lookStr(curLook());avAttach(me,{key:"m08"});
+    let me=figure(0x3F7F8E,curLook());me.position.set(P.x,0,P.z);S.add(me);P.k=lookStr(curLook());P.av=myAv();if(P.av)avAttach(me,{key:P.av});
     /* смена облика (панель «персонаж»): фигура пересобирается на месте, облик уходит в присутствие (поле k) */
-    onLook=L=>{if(stopped)return;const old=me;me=figure(0x3F7F8E,L);me.position.copy(old.position);me.rotation.y=old.rotation.y;avDetach(old);S.remove(old);old.userData.fig.mats.forEach(m=>m.dispose());S.add(me);avAttach(me,{key:"m08"});P.k=lookStr(L);canvas.__mz.me=me};
+    onLook=L=>{if(stopped)return;const old=me;me=figure(0x3F7F8E,L);me.position.copy(old.position);me.rotation.y=old.rotation.y;avDetach(old);S.remove(old);old.userData.fig.mats.forEach(m=>m.dispose());S.add(me);P.av=myAv();if(P.av)avAttach(me,{key:P.av});P.k=lookStr(L);canvas.__mz.me=me};
     const piv=new T.Vector3(P.x,1.55,P.z),pivT=new T.Vector3(),back=new T.Vector3(),cray=new T.Raycaster();
     canvas.__mz={P,C,V,me,get dno(){return typeof DNO!=="undefined"&&DNO.grp?[DNO.grp.position.x,DNO.grp.position.z]:null},get lib(){return LB?[LB.L,LB.q,LB.r,DNO.still]:null},get dream(){return typeof DREAM!=="undefined"?DREAM.k:0},get near(){return nearObj},get fp(){return fpMode()}};
-    canvas.__mz.lift=()=>liftOpen();
+    canvas.__mz.hz=()=>HALLZ.map(h=>({k:h.k,z0:h.z0}));canvas.__mz.real=()=>REAL.items.map(it=>[it.key,it.loaded,it.g.visible,!!it.req]);canvas.__mz.realTry=k=>realSrc(k).then(()=>'ok',e=>String(e&&e.stack||e));canvas.__mz.lift=()=>liftOpen();
     /* другие посетители: та же фигура своего цвета, имя, реплика */
     const AV={};
     const nameTex=n=>new T.CanvasTexture(textCanvas(n,"",{w:512,h:96,ts:44,pad:22,bg:"#141619",fg:"#E9EDF0",font:"Golos Text, sans-serif"}));
-    function avatar(p){const lk=lookParse(p.k),g=figure(p.color,lk);g.userData.k=lk?p.k:"";
+    function avatar(p){const lk=lookParse(p.k),g=figure(p.color,lk);g.userData.k=lk?p.k:"";g.userData.avk=AVD[p.av]?p.av:"";if(g.userData.avk)avAttach(g,{key:g.userData.avk});
       const lab=new T.Sprite(new T.SpriteMaterial({map:nameTex(p.name),depthTest:false}));lab.scale.set(.9,.17,1);lab.position.y=1.95;g.add(lab);
       Object.assign(g.userData,{name:p.name,lab,sayT:"",sayAt:0,spd:0});S.add(g);return g}
     /* ---------- этап 7: реплики над головой. Последняя фраза посетителя из чата зала висит над его фигурой 30 с от момента, когда сказана
@@ -3267,16 +3346,16 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
       const list=PEERS=wPeers(hi),seen=new Set();
       list.forEach(p=>{seen.add(p.id);let a=AV[p.id];
         /* облик посетителя (поле k) сменился — фигура пересобирается там же; неверный облик — прежняя фигура по цвету */
-        if(a&&a.userData.k!==(lookParse(p.k)?p.k:"")){const ps=a.position.clone(),ry=a.rotation.y,sT=a.userData.sayT,sA=a.userData.sayAt;S.remove(a);a.userData.fig.mats.forEach(m=>m.dispose());a.userData.lab.material.map.dispose();a.userData.lab.material.dispose();a=AV[p.id]=avatar(p);a.position.copy(ps);a.rotation.y=ry;a.userData.sayT=sT;a.userData.sayAt=sA}
+        if(a&&(a.userData.k!==(lookParse(p.k)?p.k:"")||a.userData.avk!==(AVD[p.av]?p.av:""))){const ps=a.position.clone(),ry=a.rotation.y,sT=a.userData.sayT,sA=a.userData.sayAt;avDetach(a);S.remove(a);a.userData.fig.mats.forEach(m=>m.dispose());a.userData.lab.material.map.dispose();a.userData.lab.material.dispose();a=AV[p.id]=avatar(p);a.position.copy(ps);a.rotation.y=ry;a.userData.sayT=sT;a.userData.sayAt=sA}
         if(!a){a=AV[p.id]=avatar(p);a.position.set(p.x,0,p.z);a.rotation.y=p.yaw||0}
         const pn=VO&&VO.on&&VO.speaking(p.id)?p.name+" · говорит":p.name;
         if(a.userData.name!==pn){a.userData.name=pn;a.userData.lab.material.map.dispose();a.userData.lab.material.map=nameTex(pn);a.userData.lab.material.needsUpdate=true}
         const k=Math.min(1,dt*8),ox=a.position.x,oz=a.position.z;a.position.x+=(p.x-a.position.x)*k;a.position.z+=(p.z-a.position.z)*k;a.position.y+=((gOk(p.g)==="sit"&&p.sy>0?Math.min(1.05,p.sy):0)-a.position.y)*k;a.rotation.y+=angDiff(a.rotation.y,p.yaw||0)*k;
-        const sp=dt>0?Math.hypot(a.position.x-ox,a.position.z-oz)/dt:0;a.userData.spd+=(Math.min(6,sp)-a.userData.spd)*Math.min(1,dt*6);animFig(a,dt,a.userData.spd,false,t);poseFig(a,dt,gOk(p.g),t);a.userData.g=gOk(p.g);
-        {const hd=typeof p.hd==="string"?p.hd:"",u_=a.userData;if(u_.hd!==hd){holdFree(u_.hg);u_.hg=hd?holdMake(hd):null;u_.hd=hd}if(u_.hg){if(u_.hg.parent!==u_.fig.armR)holdAttach(u_.fig,u_.hg);u_.fig.armR.rotation.x=1.15}}
+        const sp=dt>0?Math.hypot(a.position.x-ox,a.position.z-oz)/dt:0;a.userData.spd+=(Math.min(6,sp)-a.userData.spd)*Math.min(1,dt*6);animFig(a,dt,a.userData.spd,false,t);poseFig(a,dt,gOk(p.g),t);a.userData.g=gOk(p.g);avStep(a,dt,a.userData.spd,false,gOk(p.g),p.sy>0,false,0);
+        {const hd=typeof p.hd==="string"?p.hd:"",u_=a.userData;if(u_.hd!==hd){holdFree(u_.hg);u_.hg=hd?holdMake(hd):null;u_.hd=hd}if(u_.hg){if(u_.hg.parent!==(u_.fig.hand||u_.fig.armR))holdAttach(u_.fig,u_.hg);u_.fig.armR.rotation.x=1.15}}
         /* реплика: старый live.js не передаёт sayAt — тогда отсчёт идёт с момента, когда фраза впервые пришла */
         if(p.say!==a.userData.sayT||(p.sayAt&&p.sayAt!==a.userData.sayAt)){a.userData.sayT=p.say||"";a.userData.sayAt=+p.sayAt||Date.now()}});
-      Object.keys(AV).forEach(id=>{if(!seen.has(id)){S.remove(AV[id]);AV[id].userData.fig.mats.forEach(m=>m.dispose());const lb=AV[id].userData.lab;lb.material.map.dispose();lb.material.dispose();delete AV[id];bubDrop(id)}})}
+      Object.keys(AV).forEach(id=>{if(!seen.has(id)){avDetach(AV[id]);S.remove(AV[id]);AV[id].userData.fig.mats.forEach(m=>m.dispose());const lb=AV[id].userData.lab;lb.material.map.dispose();lb.material.dispose();delete AV[id];bubDrop(id)}})}
 
     /* ---------- этап 3: двойники книги стоят в залах. Та же фигура, но собранная в три меша (тело, голова, визор),
        холодная подсветка «экрана», ромб над головой, имя вблизи. Разговор — чат сайта (msgs:<ключ>) ---------- */
@@ -3678,9 +3757,9 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       /* часы с маятником над стулом у стены (14, 34) */
       K.box(-7.93,1.7,-9,.12,.95,.42,0x5A3A22);K.pic(-7.865,2.42,-9,.3,.3,"clock",{ry:Math.PI/2});K.box(-7.87,1.82,-9,.01,.4,.02,0xC9A54A);K.cyl(-7.87,1.8,-9,.06,.012,0xC9A54A,{rz:Math.PI/2});
       /* кресло у окна (41) — сиденье низкое, спинка и подлокотники держат */
-      const ax=6.3,az=-14.95;K.box(ax,0,az,.72,.42,.7,0x6E3B2A);K.box(ax,.42,az+.05,.62,.06,.6,0x7E4632);K.box(ax,0,az-.42,.92,1.0,.2,0x6E3B2A);[-1,1].forEach(s=>K.box(ax+s*.42,0,az,.12,.62,.7,0x6E3B2A));
-      K.box(ax,.78,az-.33,.4,.25,.02,0xEDE6D6,{x:1});K.box(ax+.42,.62,az+.05,.13,.02,.5,0x8A6A3A,{x:1});
-      K.solid(ax-.3,ax+.3,az+.35,az-.32,.48);K.solid(ax-.48,ax+.48,az-.32,az-.52,1.0);K.solid(ax-.48,ax-.36,az+.35,az-.32,.62);K.solid(ax+.36,ax+.48,az+.35,az-.32,.62);
+      /* этап 41: кресло — настоящая модель (Khronos, CC-BY 4.0) вместо коробок */
+      const ax=6.3,az=-14.95;realPlace("chair","ot",ax,az-.1,0);
+      K.solid(ax-.3,ax+.3,az+.35,az-.32,.48);K.solid(ax-.48,ax+.48,az-.32,az-.52,.72);K.solid(ax-.48,ax-.36,az+.35,az-.32,.62);K.solid(ax+.36,ax+.48,az+.35,az-.32,.62);
       /* столик под окном (41): шахматы (39), стакан с ложкой (151) */
       K.cyl(4.6,.58,-15.05,.32,.04,0x5A3A22);K.cyl(4.6,0,-15.05,.03,.58,0x3A2616);K.cyl(4.6,0,-15.05,.18,.03,0x3A2616);K.solid(4.28,4.92,-14.73,-15.37,.62);
       K.pic(4.55,.623,-15.0,.26,.26,"chess",{rx:-Math.PI/2});for(let i=0;i<6;i++)K.cyl(4.45+(i%3)*.08,.623,-14.9-Math.floor(i/3)*.18,.012,.035+(i%2)*.02,i<3?0xF0E6CC:0x2A1E14,{x:1});
@@ -3788,7 +3867,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
        в супермаркете — два стеллажа-острова с безымянным товаром, ценники, корзины, тележка, табличка «Касса»;
        у настенных полок появилась коллизия */
     BOOK&&(function(){const K=PROPS.kit("kr");
-      const plant=(x,dz)=>{K.cyl(x,0,dz,.28,.5,0x6A5040);K.cyl(x,.5,dz,.26,.02,0x3A2A1A);for(let i=0;i<5;i++)K.cone(x+Math.sin(i*2.4)*.08,.5+i*.12,dz+Math.cos(i*2.4)*.08,.3-i*.04,.5,[0x3F6A3A,0x4F7A42,0x365E33][i%3]);K.solid(x-.3,x+.3,dz+.3,dz-.3,1.4,"ns")};
+      const plant=(x,dz)=>{realPlace("plant","kr",x,dz,x*.7);K.solid(x-.3,x+.3,dz+.3,dz-.3,1.4,"ns")};/* этап 41: растение в кадке — настоящая модель */
       plant(-3.0,-1.4);plant(3.0,-1.4);plant(-3.0,-30.4);plant(3.0,-30.4);
       [-1,1].forEach(s=>{const x=s*6.4;let pv=null;for(let i=0;i<8;i++){const dz=-1.2-i*4.2;K.cyl(x,0,dz,.14,.03,0xB8962E);K.cyl(x,0,dz,.03,.92,0xB8962E);K.cyl(x,.92,dz,.05,.06,0xB8962E);
         if(pv!==null){for(let k=0;k<3;k++){const a=pv+(dz-pv)*k/3,b=pv+(dz-pv)*(k+1)/3,ya=.85-.12*Math.sin(Math.PI*k/3),yb=.85-.12*Math.sin(Math.PI*(k+1)/3);K.rod(x,ya,a,x,yb,b,.03,0x7A1E1E)}}pv=dz}
@@ -4474,7 +4553,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
         "float d=distance(vUv,vec2(.5));col*=1.0-uVig*smoothstep(.32,.85,d);col+=(h(vUv*vec2(1731.,977.)+uT)-.5)*uGrain;gl_FragColor=vec4(clamp(col,0.,1.),c.a);}"};
     function hqBuild(){const TH=window.THREE;if(!TH||!TH.EffectComposer)return;const W=canvas.clientWidth||800,H_=canvas.clientHeight||500,pr=R.getPixelRatio();
       const comp=new TH.EffectComposer(R);comp.setPixelRatio(pr);comp.setSize(W,H_);comp.addPass(new TH.RenderPass(S,cam));
-      const ao=new TH.SSAOPass(S,cam,W,H_);ao.kernelRadius=2;ao.minDistance=.0005;ao.maxDistance=.03;comp.addPass(ao);
+      const ao=new TH.SSAOPass(S,cam,W,H_);ao.normalMaterial.skinning=true;/* этап 41: глубина и нормали людей — в их позе, а не в исходной «Т» (иначе тень раскинутых рук) */ao.kernelRadius=2;ao.minDistance=.0005;ao.maxDistance=.03;comp.addPass(ao);
       const bl=new TH.UnrealBloomPass(new T.Vector2(W,H_),.22,.4,.97);comp.addPass(bl);
       const gr=new TH.ShaderPass(HQ_GRADE);comp.addPass(gr);const fx=new TH.ShaderPass(TH.FXAAShader);fx.uniforms.resolution.value.set(1/(W*pr),1/(H_*pr));comp.addPass(fx);
       Object.assign(HQ,{comp,ssao:ao,bloom:bl,grade:gr,fxaa:fx,w:W,h:H_})}
@@ -4522,8 +4601,8 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
         cam.position.copy(piv).addScaledVector(back,C.d);cam.position.y=Math.max(.25,Math.min(HALLZ[hi].H-.15,cam.position.y))}
       cam.rotation.set(C.pitch,C.yaw,0);
       if(SEAT){if(GS.sit){P.x=SEAT.x;P.z=SEAT.z;P.y=SEAT.y;P.sy=SEAT.y;P.yaw=SEAT.yaw;V.x=V.z=V.vy=0;V.ground=true}else{P.x=SEAT.fx;P.z=SEAT.fz;P.y=SEAT.fy;P.sy=0;V.x=V.z=V.vy=0;V.ground=true;SEAT=null}}
-        me.position.set(P.x,P.y,P.z);me.rotation.y=P.yaw;me.visible=!fp&&C.d>.75;animFig(me,dt,sp,!V.ground,t);P.g=gestNow();poseFig(me,dt,P.g,t);avStep(me,dt,sp,!V.ground,P.g,!!SEAT,false,0);if(HOLD.on){const f_=me.userData.fig;if(HOLD.g.parent!==f_.armR)holdAttach(f_,HOLD.g);f_.armR.rotation.x=1.15;f_.armR.rotation.z=0}
-      FIGHT.step(dt,now,t);
+        me.position.set(P.x,P.y,P.z);me.rotation.y=P.yaw;me.visible=!fp&&C.d>.75;animFig(me,dt,sp,!V.ground,t);P.g=gestNow();poseFig(me,dt,P.g,t);if(HOLD.on){const f_=me.userData.fig;if(HOLD.g.parent!==(f_.hand||f_.armR))holdAttach(f_,HOLD.g);f_.armR.rotation.x=1.15;f_.armR.rotation.z=0}
+      FIGHT.step(dt,now,t);avStep(me,dt,sp,!V.ground,P.g,!!SEAT,false,0);
       /* шаги по фазе походки: каждый полупериод — шаг (бег — чаще и громче) */
       {const ss_=Math.sin(me.userData.fig.ph)>=0;if(V.ground&&sp>.6){if(ss_!==frame._ss)snd.step(sp>WALK+.6,V.gy>.05?"furn":HALLZ[hi].floor)}frame._ss=ss_}
       {const gy=groundAt(P.x,P.z,P.y,0);me.userData.fig.blob.position.y=gy+.013-P.y;me.userData.fig.blob.scale.setScalar(Math.max(.5,1-(P.y-gy)*.6))}
@@ -4533,7 +4612,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       const ab_=!!HALLZ[hi].abr||!!HALLZ[hi].emb||/^w(fight|top|gh|gc|pal|pr\d+)$/.test(HALLZ[hi].k);if(BOOK&&(hi>=IB&&!ab_)!==farOff){farOff=hi>=IB&&!ab_;if(farOff)cam.layers.disable(FAR);else cam.layers.enable(FAR)}
       {const mo=BOOK&&hi>=IB&&hi!==IB&&!ab_;if(mo!==midOff){midOff=mo;if(mo)cam.layers.disable(MID);else cam.layers.enable(MID)}}
       {const no=HALLZ[hi].branch==="r"||hi===IB2;if(no!==nearOff){nearOff=no;if(no)cam.layers.disable(NEAR);else cam.layers.enable(NEAR)}}
-      stepAir(dt);stepLights();stepDbl(dt,t,hi);stepProps(hi,t,dt);if(BOOK){stepNiche(t,hi);stepTower(t,hi);stepEmb(hi)}stepPhotos(hi);if(BOOK)hsStep(hi);if(LB)libStep(dt,now);else if(MKW)mkStep(now);else if(CLW)clStep(now);if(EZ){clStep(now);fzStep(dt,now);teleStep(dt);pmStep(dt,now)}else if(WORLD)stepWorld(hi,now);else stepBranch(hi,now);dreamStep(now);if(LB&&!LBEMB)dnoStep(dt,now);if(BOOK){krDoorStep(now);klDoorStep()}if(hi!==arrSync.h){arrSync.h=hi;arrSync(hi)}mus.want(HALLZ[hi].room&&HALLZ[hi].room.mus||HALLZ[hi].k);
+      stepAir(dt);stepLights();stepDbl(dt,t,hi);realStep(now,hi);stepProps(hi,t,dt);if(BOOK){stepNiche(t,hi);stepTower(t,hi);stepEmb(hi)}stepPhotos(hi);if(BOOK)hsStep(hi);if(LB)libStep(dt,now);else if(MKW)mkStep(now);else if(CLW)clStep(now);if(EZ){clStep(now);fzStep(dt,now);teleStep(dt);pmStep(dt,now)}else if(WORLD)stepWorld(hi,now);else stepBranch(hi,now);dreamStep(now);if(LB&&!LBEMB)dnoStep(dt,now);if(BOOK){krDoorStep(now);klDoorStep()}if(hi!==arrSync.h){arrSync.h=hi;arrSync(hi)}mus.want(HALLZ[hi].room&&HALLZ[hi].room.mus||HALLZ[hi].k);
       /* звуковые постели: тот же переход у проёмов, что и у воздуха залов (±2,5 м) */
       if(now-(frame._am||0)>120){const ddt=(now-(frame._am||now))/1000;frame._am=now;const {i,j,t:tt}=blendAt(P.x,P.z),W={};
         W[HALLZ[i].k]=1-tt;if(j!==i)W[HALLZ[j].k]=tt;snd.mix(W,ddt)}
@@ -4716,7 +4795,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
         if(F.ko){V.x=V.z=0;if(now>=F.ko)wake()}
         else if(F.hp<F.max&&now-F.lastHurt>5000){F.hp=Math.min(F.max,F.hp+1.2*dt);if((F.hp|0)!==(F.hpS|0)){F.hpS=F.hp;hud()}}
         /* своя рука: удар — выпад вперёд */
-        const f=me.userData.fig;if(F.blk){f.armL.rotation.x=f.armR.rotation.x=1.75;f.armL.rotation.z=.38;f.armR.rotation.z=-.38;f.body.rotation.y=0;if(V.x||V.z)P.yaw+=angDiff(P.yaw,C.yaw)*Math.min(1,dt*8)}else if(f.pT>0){f.pT-=dt;const k=Math.sin(Math.max(0,f.pT)/.3*Math.PI),L=f.pA==="L",arm=L?f.armL:f.armR;arm.rotation.x=1.65*k+(HOLD.on&&!L?1.15*(1-k):0);arm.rotation.z=L?-.04:.04;f.body.rotation.y=(L?-.32:.32)*k}else if(f.body.rotation.y)f.body.rotation.y=0;
+        const f=me.userData.fig;f.gb=F.blk?1:0;if(F.blk){f.armL.rotation.x=f.armR.rotation.x=1.75;f.armL.rotation.z=.38;f.armR.rotation.z=-.38;f.body.rotation.y=0;if(V.x||V.z)P.yaw+=angDiff(P.yaw,C.yaw)*Math.min(1,dt*8)}else if(f.pT>0){f.pT-=dt;const k=Math.sin(Math.max(0,f.pT)/.3*Math.PI),L=f.pA==="L",arm=L?f.armL:f.armR;arm.rotation.x=1.65*k+(HOLD.on&&!L?1.15*(1-k):0);arm.rotation.z=L?-.04:.04;f.body.rotation.y=(L?-.32:.32)*k}else if(f.body.rotation.y)f.body.rotation.y=0;
         if(F.shake>0){F.shake-=dt;cam.position.x+=(Math.random()-.5)*.06*F.shake/.25;cam.position.y+=(Math.random()-.5)*.06*F.shake/.25}
         /* снаряды и цифры */
         for(let i=F.proj.length-1;i>=0;i--){const p=F.proj[i];p.t+=dt;

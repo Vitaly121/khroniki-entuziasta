@@ -7,7 +7,7 @@ const COLS=["#2a78d6","#eb6834","#1baf7a","#e87ba4","#6250d6","#eda100","#008300
 /* жест посетителя в музее (необязательное поле g): принимаем только известные значения, остальное — «нет жеста» */
 const gOf=v=>v==="wave"||v==="sit"?v:"";
 /* облик фигуры (необязательное поле k, этап 6): ровно 40 знаков по образцу museum.js, всё прочее — «нет облика» (фигура цвета посетителя) */
-const kOf=v=>typeof v==="string"&&/^[mf][sp][tn][hn][0-9a-f]{36}$/.test(v)?v:"";
+const avOf=v=>typeof v==="string"&&/^[a-z][a-z0-9]{1,4}$/.test(v)?v:"",kOf=v=>typeof v==="string"&&/^[mf][sp][tn][hn][0-9a-f]{36}$/.test(v)?v:"";
 const colOf=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SITE="https://claude.ai/artifact/4RWqffDKeKBBeCbV3auAWo";
@@ -18,7 +18,7 @@ async function init(){if(L._p)return L._p;L._p=(async()=>{try{
   if(user&&L.uid&&user.profiles){try{const p=await user.profiles([L.uid]);L.names[L.uid]=(p&&p[L.uid]&&p[L.uid].name)||""}catch(e){}}
   if(room){L.room=room;
     room.onPeers(ch=>{names(ch.peers.map(p=>p.by).filter(Boolean));emit()},()=>{});
-    room.on("pos",m=>{if(m.sameTab){L.myPeer=m.peer;return}const d=m.data||{};if(d.place===null){delete L.pos[m.peer];emit();return}if(!isFinite(d.x)||!isFinite(d.z))return;const nw=!L.pos[m.peer];L.pos[m.peer]={peer:m.peer,by:m.by,kind:m.kind,isMe:m.isMe,sameTab:false,presence:{x:+d.x,z:+d.z,yaw:+d.yaw||0,hall:String(d.hall||"").slice(0,40),place:"museum",g:gOf(d.g),sy:isFinite(+d.sy)?Math.max(0,Math.min(1.05,+d.sy)):0,hd:typeof d.hd==="string"?d.hd.slice(0,40):"",k:kOf(d.k),w:typeof d.w==="string"?d.w.slice(0,40):"",hn:typeof d.hn==="string"?d.hn.slice(0,60):"",v:d.v===1?1:0},at:Date.now()};if(m.by)names([m.by]);if(nw)emit()},()=>{});
+    room.on("pos",m=>{if(m.sameTab){L.myPeer=m.peer;return}const d=m.data||{};if(d.place===null){delete L.pos[m.peer];emit();return}if(!isFinite(d.x)||!isFinite(d.z))return;const nw=!L.pos[m.peer];L.pos[m.peer]={peer:m.peer,by:m.by,kind:m.kind,isMe:m.isMe,sameTab:false,presence:{x:+d.x,z:+d.z,yaw:+d.yaw||0,hall:String(d.hall||"").slice(0,40),place:"museum",g:gOf(d.g),sy:isFinite(+d.sy)?Math.max(0,Math.min(1.05,+d.sy)):0,hd:typeof d.hd==="string"?d.hd.slice(0,40):"",k:kOf(d.k),av:avOf(d.av),w:typeof d.w==="string"?d.w.slice(0,40):"",hn:typeof d.hn==="string"?d.hn.slice(0,60):"",v:d.v===1?1:0},at:Date.now()};if(m.by)names([m.by]);if(nw)emit()},()=>{});
     /* этап 33: удар от другого посетителя — только тому, кому адресован; урон ограничен */
     room.on("hit",m=>{if(m.sameTab||!m.data)return;const d=m.data;if(!L.myPeer||d.to!==L.myPeer)return;const now=Date.now();if(now-(L.lastHitAt||0)<250)return;L.lastHitAt=now;
       const e={dmg:Math.max(1,Math.min(20,+d.dmg||0)),x:+d.x,z:+d.z,how:String(d.how||"").slice(0,30),name:(m.by&&L.names[m.by])||"гость"};HIT_RX.forEach(f=>{try{f(e)}catch(er){}})},()=>{});
@@ -46,7 +46,7 @@ const HIT_RX=new Set();
 function museum(){init();let last=0,lastSent="",cur=null,lastPos=0;const VO=voice();const hb=setInterval(()=>{if(L.room&&cur){L.room.presence(cur).catch(()=>{});L.room.emit("pos",cur).catch(()=>{})}},2000);
   return {
     tick(P,hall,ext){if(!L.room)return;const now=performance.now();if(now-last<110)return;last=now;
-      const s={x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(2),hall:String(hall||""),place:"museum"};const g=gOf(P.g);if(g)s.g=g;if(g==="sit"&&P.sy>0)s.sy=+(+P.sy).toFixed(2);if(typeof P.hd==="string"&&P.hd)s.hd=P.hd.slice(0,40);const lk=kOf(P.k);if(lk)s.k=lk;/* этап 8, часть 2: мир (этаж или пространство посетителя) и название зала — необязательные поля, старые клиенты их не знают */if(ext&&ext.w){s.w=String(ext.w).slice(0,40);if(ext.hn)s.hn=String(ext.hn).slice(0,60)}if(VO.on)s.v=1;cur=s;if(now-lastPos>240){lastPos=now;L.room.emit("pos",s).catch(()=>{})}const k=JSON.stringify(s);if(k===lastSent)return;lastSent=k;L.room.presence(s).catch(()=>{})},
+      const s={x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(2),hall:String(hall||""),place:"museum"};const g=gOf(P.g);if(g)s.g=g;if(g==="sit"&&P.sy>0)s.sy=+(+P.sy).toFixed(2);if(typeof P.hd==="string"&&P.hd)s.hd=P.hd.slice(0,40);const lk=kOf(P.k);if(lk)s.k=lk;const av_=avOf(P.av);if(av_)s.av=av_;/* этап 8, часть 2: мир (этаж или пространство посетителя) и название зала — необязательные поля, старые клиенты их не знают */if(ext&&ext.w){s.w=String(ext.w).slice(0,40);if(ext.hn)s.hn=String(ext.hn).slice(0,60)}if(VO.on)s.v=1;cur=s;if(now-lastPos>240){lastPos=now;L.room.emit("pos",s).catch(()=>{})}const k=JSON.stringify(s);if(k===lastSent)return;lastSent=k;L.room.presence(s).catch(()=>{})},
     voice:VO,
     hit(to,dmg,from){if(!L.room||!to)return;L.room.emit("hit",{to,dmg:Math.max(1,Math.min(20,dmg|0)),x:from&&+(+from.x).toFixed(2),z:from&&+(+from.z).toFixed(2),how:from&&from.how||""}).catch(()=>{})},
     onHit(f){HIT_RX.add(f);return ()=>HIT_RX.delete(f)},
@@ -54,7 +54,7 @@ function museum(){init();let last=0,lastSent="",cur=null,lastPos=0;const VO=voic
     others(world){return peers().filter(p=>!p.sameTab&&p.kind==="viewer"&&p.presence&&p.presence.place==="museum"&&isFinite(p.presence.x)&&isFinite(p.presence.z)&&(world===undefined||String(p.presence.w||"")===String(world||""))).map(p=>{
       /* реплика над фигурой (этап 7): последняя фраза посетителя — 30 с от времени сообщения (at); sayAt — это время, чтобы музей гасил пузырь вовремя */
       const say=[...L.msgs].reverse().find(m=>m.peer===p.peer&&Date.now()-m.at<SAY_MS);
-      return {id:p.peer,v:p.presence.v===1?1:0,name:nameOf(p),x:+p.presence.x,z:+p.presence.z,yaw:+p.presence.yaw||0,color:colOf(p.by||p.peer),say:say?say.text:"",sayAt:say?say.at:0,g:gOf(p.presence.g),sy:isFinite(+p.presence.sy)?Math.max(0,Math.min(1.05,+p.presence.sy)):0,hd:typeof p.presence.hd==="string"?p.presence.hd.slice(0,40):"",k:kOf(p.presence.k),hall:String(p.presence.hall||""),w:String(p.presence.w||"")}})},
+      return {id:p.peer,v:p.presence.v===1?1:0,name:nameOf(p),x:+p.presence.x,z:+p.presence.z,yaw:+p.presence.yaw||0,color:colOf(p.by||p.peer),say:say?say.text:"",sayAt:say?say.at:0,g:gOf(p.presence.g),sy:isFinite(+p.presence.sy)?Math.max(0,Math.min(1.05,+p.presence.sy)):0,hd:typeof p.presence.hd==="string"?p.presence.hd.slice(0,40):"",k:kOf(p.presence.k),av:avOf(p.presence.av),hall:String(p.presence.hall||""),w:String(p.presence.w||"")}})},
     /* своя последняя фраза (для пузыря над своей фигурой в виде из-за спины) */
     mine(){const m=[...L.msgs].reverse().find(m=>m.me);return m&&Date.now()-m.at<SAY_MS?{text:m.text,at:m.at}:null},
     /* этап 7: чат зала внутри музея (полноэкранный вид) — тот же канал, что и панель под музеем */
