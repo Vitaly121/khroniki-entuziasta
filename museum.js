@@ -1462,11 +1462,11 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
     let liftEl=null;
     function liftClose(){if(!liftEl)return;liftEl.remove();liftEl=null;try{canvas.focus({preventScroll:true})}catch(e){}}
     function liftOpen(){const go=WORLD?WORLD.onLift:(opt.lift&&opt.lift.go);if(!go||liftEl)return;if(locked())document.exitPointerLock();pause();
-      const here=WORLD?WF.floor:"book",L=[["551","Этаж 551 · Верстак"],["43","Этаж 43 · Голоса"],["17","Этаж 17 · Квартиры"],["-1","Этаж −1 · Неотвеченное"],["book","Музей книги · девять залов"],["inf","Этаж ∞ · Библиотека"],["mk","Супермаркет"],["cl","Клуб энтузиастов · крыло"]];
+      const here=WORLD?WF.floor:"book",L=[["551","Этаж 551 · Верстак"],["43","Этаж 43 · Голоса"],["17","Этаж 17 · Квартиры"],["-1","Этаж −1 · Неотвеченное"],["book","Музей книги · девять залов"],["inf","Этаж ∞ · Библиотека"],["mk","Супермаркет"],["cl","Клуб энтузиастов · крыло"],["top","Вершина горы"],["gy","Галерея года"],["pr","Комнаты близких"]];
       const el=document.createElement("div");el.className="mz-lift";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Лифт: куда поехать");
       el.innerHTML=`<div class="mz-liftb"><b>Лифт</b><span>Этажи посетителей и музей книги</span>${L.map(([k,t])=>`<button type="button" data-lift="${k}"${k===here?' aria-current="true"':""}>${t}${k===here?" · вы здесь":""}</button>`).join("")}${LB?`<form class="mz-liftaddr" data-addr><span>Адрес зала библиотеки</span><label>ярус <input name="L" inputmode="numeric" value="${LB.L}" size="6"></label><label>зал <input name="q" inputmode="numeric" value="${LB.q}" size="6"> , <input name="r" inputmode="numeric" value="${LB.r}" size="6"></label><button type="submit">перейти</button></form>`:""}<button type="button" class="mz-liftx" data-lift="">Остаться</button></div>`;
       {const fa=el.querySelector("[data-addr]");if(fa){fa.addEventListener("click",ev=>ev.stopPropagation());fa.onsubmit=ev=>{ev.preventDefault();const v=k=>parseInt(String(fa[k].value).replace(/[−–]/g,"-"),10);const q=v("q"),r=v("r"),L=v("L");if([q,r,L].every(Number.isFinite)){liftClose();libJump(q,r,L)}}}}
-      el.addEventListener("click",ev=>{const b=ev.target.closest("[data-lift]");if(!b){if(ev.target===el)liftClose();return}const k=b.dataset.lift;if(!k||k===here){liftClose();return}
+      el.addEventListener("click",ev=>{const b=ev.target.closest("[data-lift]");if(!b){if(ev.target===el)liftClose();return}const k=b.dataset.lift;if(!k||k===here){liftClose();return}if(EZ&&!WORLD&&/^(top|gy|pr)$/.test(k)){liftClose();if(k==="top")canvas.__mz.goZone("top");else pmGo(k);return}
         CARRY={at:Date.now(),fs:FS&&FS.mode?1:0,view:C.want};snd.cue("chat");liftClose();
         /* этап 22: пока собирается следующий этаж, полноэкранный вид закрыт шторкой — страница под ним не мелькает */
         if(CARRY.fs){let cv=document.getElementById("mzCarry");if(!cv){cv=document.createElement("div");cv.id="mzCarry";cv.setAttribute("aria-hidden","true");cv.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#0C0E10;color:#CFC6B4;display:grid;place-items:center;font:500 14px/1 system-ui,sans-serif;letter-spacing:.08em";cv.textContent="лифт · "+(b.textContent||"").trim().slice(0,48);document.body.appendChild(cv)}clearTimeout(window.__mzCarryT);window.__mzCarryT=setTimeout(()=>{const c=document.getElementById("mzCarry");if(c)c.remove()},9000)}try{go(k)}catch(e){}});
@@ -1631,7 +1631,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
         const m=new T.Mesh(new T.ConeGeometry(w,h,7),mm);m.position.set(x,h/2-40,z);m.rotation.y=rnd()*3;S.add(m);const c=new T.Mesh(new T.ConeGeometry(w*.32,h*.32,7),sm);c.position.set(x,h-40-h*.16+.3,z);c.rotation.y=m.rotation.y;S.add(c)}
       /* море облаков */
       const cl=new T.Mesh(new T.PlaneGeometry(600,600),new T.MeshLambertMaterial({color:0xFFFFFF,transparent:true,opacity:.92}));cl.rotation.x=-Math.PI/2;cl.position.set(X,-22,Z);S.add(cl);
-      const sun=new T.Mesh(new T.SphereGeometry(9,20,14),new T.MeshBasicMaterial({color:0xFFF1C8,fog:false}));sun.position.set(X-120,60,Z-140);S.add(sun);
+      const sun=new T.Mesh(new T.SphereGeometry(9,20,14),new T.MeshBasicMaterial({color:0xFFF1C8,fog:false}));sun.position.set(X-120,60,Z-140);S.add(sun);TOP.sun=sun;
       textPlane(textCanvas("Вершина","над облаками · тишина без условий",{w:900,h:240,ts:62,bs:30,pad:28,bg:"#F4F7FA",fg:"#1E242A",fg2:"#5F6670",font:"Golos Text, sans-serif"}),2.2,.59,X,2.9,zb+.08,0,true);
       TOP.lifts.push(skyLift(X+3.2,zf+3.2,0,"Вершина","sv"))}
     function skyLift(x,z,ry,label,dest){const g=new T.Group(),st=new T.MeshLambertMaterial({color:0xC9B98F}),dk=new T.MeshLambertMaterial({color:0x2B2E33});g.position.set(x,0,z);g.rotation.y=ry;
@@ -1649,6 +1649,365 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
       setTimeout(()=>{TELE.el.style.opacity="1"},650);
       setTimeout(()=>{P.x=to.out.x;P.z=to.out.z;P.y=0;P.yaw=C.yaw=to.ry+Math.PI;V.x=V.z=V.vy=0;V.ground=true;to.open=0;to.want=1;airSnap=true;mapDirty=true;TELE.el.style.opacity="0";from.want=1;setTimeout(()=>{TELE.busy=false},500)},1100)}
     function teleStep(dt){TOP.lifts.forEach(L=>{L.open+=(L.want-L.open)*Math.min(1,dt*5);L.dL.position.x=-.4-.42*L.open;L.dR.position.x=.4+.42*L.open})}
+    /* ---------- этап 37: личный музей — «Положить в музей», Галерея года (комната дня), комнаты близких, колодец, камень на вершине, F8 ---------- */
+    const PM={GY:{x:0,z:1100},PR:{x:0,z:1300},day:"",pid:"",view:"me",me:null,store:null,local:false,dyn:{gy:[],pr:[],top:[]},coll:{gy:[],pr:[],top:[]},items:{gy:[],pr:[],top:[]},
+      hold:null,edit:false,sel:null,undo:[],busy:false,fadeEl:null,audio:null,people:[],gyHi:-1,prHi:-1,win:null,winT:0,sunT:0,doorT:0,lock:0,well:null,stone:null,css:false,btn:null,toastEl:null};
+    const pmEsc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const PMK={photo:"Фото",thought:"Мысль",object:"Вещь",idea:"Идея",message:"Послание",audio:"Голос",place:"Место",line:"Строка дня",note:"Записка"};
+    const PMM=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],PMW=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+    const pmIso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const pmD=s=>{const a=String(s).split("-").map(Number);return new Date(a[0],a[1]-1,a[2],12)};
+    const pmAdd=(s,n)=>{const d=pmD(s);d.setDate(d.getDate()+n);return pmIso(d)};
+    const pmHuman=(s,y)=>{const d=pmD(s);return d.getDate()+" "+PMM[d.getMonth()]+(y?" "+d.getFullYear():"")};
+    const pmDoy=s=>{const d=pmD(s),a=new Date(d.getFullYear(),0,1,12);return Math.round((d-a)/864e5)+1};
+    PM.day=pmIso(new Date());try{const q=sessionStorage.getItem("pm_day");if(/^\d{4}-\d\d-\d\d$/.test(q||""))PM.day=q;PM.pid=localStorage.getItem("pm_pid")||""}catch(e){}
+    /* слоты: где что лежит в комнате дня и в комнате человека (координаты от центра комнаты; ry — куда смотрит лицо) */
+    const PMS_DAY={window:[[0,1.95,-4.88,0]],wall:[[-4.5,1.7,-4.88,0],[-2.9,1.7,-4.88,0],[2.9,1.7,-4.88,0],[4.5,1.7,-4.88,0],[-5.88,1.7,-3.4,Math.PI/2],[-5.88,1.7,-2,Math.PI/2],[-5.88,1.7,2,Math.PI/2],[-5.88,1.7,3.4,Math.PI/2],[5.88,1.7,-3.4,-Math.PI/2],[5.88,1.7,-2,-Math.PI/2],[5.88,1.7,2,-Math.PI/2],[5.88,1.7,3.4,-Math.PI/2]],
+      lectern:[[-2.6,1.2,.62,0],[-2.52,1.21,.6,.12],[-2.68,1.22,.64,-.1],[-2.58,1.23,.58,.2],[-2.62,1.24,.62,-.18]],desk:[[2.2,.775,.7,.2],[2.55,.776,.95,-.15],[2.95,.777,.7,.1],[2.4,.778,.45,-.3],[2.8,.779,.45,.25]],note:[[3.05,.78,1.0,.4]],
+      pedestal:[[0,.92,-1.8,0]],audio:[[-4.75,.72,3.45,0],[-4.45,.721,3.75,0],[-4.85,.722,3.85,0]],door:[[0,3.25,4.87,Math.PI]]};
+    const PMS_PR={portrait:[[0,2.05,-4.88,0]],album:[[-4.5,1.6,-4.88,0],[-2.9,1.6,-4.88,0],[2.9,1.6,-4.88,0],[4.5,1.6,-4.88,0],[5.88,1.5,-3.4,-Math.PI/2],[5.88,1.5,-2,-Math.PI/2],[5.88,1.5,2,-Math.PI/2],[5.88,1.5,3.4,-Math.PI/2]],
+      thing:[[-5.62,1.04,-3.3,Math.PI/2],[-5.62,1.04,-2.4,Math.PI/2],[-5.62,1.04,-1.5,Math.PI/2],[-5.62,1.64,-3.3,Math.PI/2],[-5.62,1.64,-2.4,Math.PI/2],[-5.62,1.64,-1.5,Math.PI/2]],
+      words:[[-2.6,1.2,.62,0],[-2.52,1.21,.6,.12],[-2.68,1.22,.64,-.1],[-2.58,1.23,.58,.2],[-2.62,1.24,.62,-.18]],voice:[[4.45,.72,3.45,0],[4.75,.721,3.75,0],[4.35,.722,3.85,0]]};
+    const PMCAP={window:1,wall:12,lectern:5,desk:5,note:1,pedestal:1,audio:3,door:1,portrait:1,album:8,thing:6,words:5,voice:3,stone:1};
+    function pmSlotFor(zone,kind,o){o=o||{};if(zone==="summit")return "stone";if(zone==="person"){if(o.portrait)return "portrait";return {photo:"album",place:"album",object:"thing",audio:"voice"}[kind]||"words"}
+      if(o.window)return "window";return {photo:"wall",place:"wall",thought:"lectern",idea:"lectern",message:"desk",note:"note",object:"pedestal",audio:"audio",line:"door"}[kind]||"desk"}
+
+    /* ---- хранилище: сервер (schema8.sql) или этот браузер ---- */
+    const PML={k:"pm_local_v1",get(){try{return JSON.parse(localStorage.getItem(this.k)||"")||{items:[],people:[]}}catch(e){return {items:[],people:[]}}},put(d){try{localStorage.setItem(this.k,JSON.stringify(d));return true}catch(e){pmToast("В этом браузере кончилось место. Войдите — тогда вещи будут храниться на сервере.");return false}}};
+    const pmId=()=>"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    function pmBlobUrl(blob){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res("");r.readAsDataURL(blob)})}
+    async function pmSmall(file){/* локально: фото до 1200 px, JPEG */try{const bm=await createImageBitmap(file);const k=Math.min(1,1200/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}catch(e){return ""}}
+    async function pmInit(){if(PM.store)return PM.store;const B=window.Backend&&window.Backend.museum;let me={id:null,owner:false};if(B)try{me=await B.me()}catch(e){}PM.me=me;
+      let srv=!!(B&&me.id);if(srv){try{const t=await B.list({zone:"summit",limit:1,host:"me"});if(t===null)srv=false}catch(e){srv=false}}
+      PM.local=!srv;if(!me.id)PM.view="author";
+      PM.store={
+        async list(zone,zkey){if(PM.view==="author"&&zone!=="person"){if(!B)return [];try{const r=await B.pub(zone,zkey);return r||[]}catch(e){return []}}
+          if(srv)return (await B.list({zone,zkey,host:zone==="person"?undefined:"me"}))||[];return PML.get().items.filter(i=>i.zone===zone&&i.zkey===zkey)},
+        async add(it,file){if(srv)return B.add(it,file);const d=PML.get(),row=Object.assign({id:pmId(),zone:"day",zkey:"",slot:"",kind:"note",text:"",caption:"",who:"",access:"private",status:"published",by:"owner",pos:null,created_at:new Date().toISOString()},it);
+          if(file){row.file=/^image\//.test(file.type)?await pmSmall(file):file.size<1.5e6?await pmBlobUrl(file):"";row.mime=file.type;if(!row.file&&!/^image\//.test(file.type))pmToast("Запись слишком длинная для хранения в браузере — войдите, чтобы хранить её на сервере.")}
+          d.items.push(row);return PML.put(d)?row:null},
+        async update(id,patch){if(srv)return B.update(id,patch);const d=PML.get(),i=d.items.find(x=>x.id===id);if(i)Object.assign(i,patch);PML.put(d);return i},
+        async del(id){if(srv)return B.del(id);const d=PML.get();d.items=d.items.filter(x=>x.id!==id);PML.put(d);return true},
+        async url(f){if(!f)return "";if(/^data:/.test(f))return f;if(B)try{return await B.fileUrl(f)}catch(e){}return ""},
+        async people(){if(srv)return (await B.people.list())||[];return PML.get().people},
+        async savePerson(p){if(srv)return B.people.save(p);const d=PML.get();if(p.id){const i=d.people.findIndex(x=>x.id===p.id);if(i>=0)d.people[i]=Object.assign(d.people[i],p)}else{p.id=pmId();p.owner="local";d.people.push(p)}PML.put(d);return p},
+        async delPerson(id){if(srv)return B.people.del(id);const d=PML.get();d.people=d.people.filter(x=>x.id!==id);d.items=d.items.filter(x=>!(x.zone==="person"&&x.zkey===id));PML.put(d);return true}};
+      return PM.store}
+
+    /* ---- комнаты: каркас (статичный набор kit) и площади ---- */
+    function pmRoomLayout(k,name,O){WN[k]=name;AIR[k]=Object.assign({},AIR.kv,k==="wgy"?{sky:0xFFF4E4,fog:0xEDE4D6,fn:14,ff:60,ai:.3,hi:.8}:{sky:0xFFEBD2,fog:0xE8DCC8,fn:14,ff:60,ai:.28,hi:.76});
+      const x0=O.x-6,x1=O.x+6,z0=O.z+5,z1=O.z-5;
+      HALLZ.push({k,side:true,bz:0,world:"c",floor:"planks",D:10,z0,z1,x0,x1,H:4,cz:O.z,cx:O.x,pools:[{x:O.x-2.5,z:O.z,r:4,w:1,c:[.42,.36,.26]},{x:O.x+2.5,z:O.z,r:4,w:1,c:[.42,.36,.26]}],name,short:name,spawn:{x:O.x,z:O.z+3.6,yaw:0},hit:[x0,x1,z1,z0]});
+      const hi=HALLZ.length-1;VEST.push([x0-.3,x1+.3,z1-.3,z0+.3,hi]);
+      const fm=new T.Mesh(new T.BoxGeometry(12,.3,10),bmat({map:tex("planks","",[4,4])}));fm.position.set(O.x,-.15,O.z);S.add(fm);floors.push(fm);surf.push(fm);
+      walk.push([x0+.25,x1-.25,z1+.25,z0-.25]);return hi}
+    function pmLayout(){PM.gyHi=pmRoomLayout("wgy","Галерея года",PM.GY);PM.prHi=pmRoomLayout("wpr","Комнаты близких",PM.PR)}
+    const pmInv=new T.MeshBasicMaterial({visible:false});
+    function pmColl(key,x,y,z,w,h,d){const fl=h<=.1&&y<3;const m=new T.Mesh(fl?new T.PlaneGeometry(w,d).rotateX(-Math.PI/2):new T.BoxGeometry(w,h,d),pmInv);m.position.set(x,fl?y+h/2:y,z);m.updateMatrixWorld(true);m.userData.pmSurf=1;S.add(m);PM.coll[key].push(m);return m}
+    function pmShell(k,O,wall,key){const K=PROPS.kit(k),X=O.x,Z=O.z,trim=0x6B5238;
+      K.box(X,0,Z-5,12,4,.2,wall);K.box(X,0,Z+5,12,4,.2,wall);K.box(X-6,0,Z,.2,4,10,wall);K.box(X+6,0,Z,.2,4,10,wall);K.box(X,4,Z,12.2,.15,10.2,0xF3EFE8);
+      [[X,Z-4.88,12,.04],[X,Z+4.88,12,.04]].forEach(([x,z,w,d])=>K.box(x,0,z,w,.14,d,trim));[[X-5.88,Z],[X+5.88,Z]].forEach(([x,z])=>K.box(x,0,z,.04,.14,10,trim));
+      /* двери: южная — назад в «Святилище»; у комнаты дня ещё западная (вчера) и восточная (завтра) */
+      const door=(x,z,ry)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;const fr=new T.Mesh(new T.BoxGeometry(1.9,2.75,.12),new T.MeshLambertMaterial({color:0x4A3826}));fr.position.y=1.375;g.add(fr);
+        const lf=new T.Mesh(new T.BoxGeometry(1.6,2.55,.06),new T.MeshLambertMaterial({color:0x8A6A44}));lf.position.set(0,1.275,.05);g.add(lf);const kb=new T.Mesh(new T.SphereGeometry(.045,10,8),new T.MeshLambertMaterial({color:0xC9A64A}));kb.position.set(.6,1.05,.1);g.add(kb);S.add(g);return g};
+      const ds=door(X,Z+4.86,Math.PI);ds.userData.pmDoor="out";ds.userData.label="Дверь — назад в «Святилище»";ds.userData.hb={x:X,z:Z+4.5,top:2.6,r:.9};clickable.push(ds);
+      ["n","s","w","e"].forEach(sd=>{const w=sd==="n"||sd==="s";camBlock.push(pmColl(key,X+(sd==="w"?-5.95:sd==="e"?5.95:0),2,Z+(sd==="n"?-4.95:sd==="s"?4.95:0),w?12:.1,4,w?.1:10))});pmColl(key,X,-.05,Z,12,.1,10);camBlock.push(pmColl(key,X,4.05,Z,12,.1,10));
+      return {K,door}}
+    const pmLbl=(t,b,o)=>textCanvas(t,b,Object.assign({w:900,h:240,ts:58,bs:30,pad:28,bg:"#F6F1E8",fg:"#1F1A14",fg2:"#6B5A44",font:"Golos Text, sans-serif"},o||{}));
+    function pmPlane(c,w,h,x,y,z,ry,key){const t=new T.CanvasTexture(c);if(T.sRGBEncoding)t.encoding=T.sRGBEncoding;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:false}));m.position.set(x,y,z);m.rotation.y=ry||0;S.add(m);if(key)PM.dyn[key].push(m);return m}
+    function pmDecorGY(){const O=PM.GY,X=O.x,Z=O.z,{K,door}=pmShell("wgy",O,0xEDE7DC,"gy");
+      const dw=door(X-5.86,Z,Math.PI/2);dw.userData.pmDoor="prev";dw.userData.label="Дверь во вчерашний день";clickable.push(dw);const de=door(X+5.86,Z,-Math.PI/2);de.userData.pmDoor="next";de.userData.label="Дверь в завтрашний день";clickable.push(de);
+      /* окно дня: рама, подоконник; картинка в раме меняется по времени суток или показывает фото «окно» */
+      K.box(X,.88,Z-4.84,3.1,.08,.3,0xE9E2D4);[[-1.48,0],[1.48,0]].forEach(([dx])=>K.box(X+dx,.92,Z-4.86,.12,2.1,.14,0xF4F0E8));K.box(X,2.98,Z-4.86,3.1,.12,.14,0xF4F0E8);K.box(X,1.95,Z-4.85,.06,2.06,.1,0xF4F0E8);
+      /* кафедра, стол, постамент, столик с граммофоном */
+      K.box(X-2.6,0,Z+.75,.5,1.05,.4,0x5A4532);K.box(X-2.6,1.05,Z+.62,.75,.08,.55,0x6B5238,{rx:-.32});K.solid(X-2.9,X-2.3,Z+.45,Z+1.0,1.2);pmColl("gy",X-2.6,1.12,Z+.62,.75,.06,.55).rotation.x=-.32;
+      K.box(X+2.6,0,Z+.7,1.7,.76,.85,0x8A6A44);K.solid(X+1.75,X+3.45,Z+.27,Z+1.13,.76);pmColl("gy",X+2.6,.75,Z+.7,1.7,.04,.85);
+      K.box(X,0,Z-1.8,.62,.9,.62,0xE6DED0);K.solid(X-.31,X+.31,Z-2.11,Z-1.49,.9);pmColl("gy",X,.89,Z-1.8,.62,.04,.62);
+      K.box(X-4.6,0,Z+3.6,.8,.7,.8,0x6B5238);K.solid(X-5,X-4.2,Z+3.2,Z+4,.7);pmColl("gy",X-4.6,.69,Z+3.6,.8,.04,.8);K.box(X-4.85,.7,Z+3.45,.36,.12,.36,0x3A2A1C);K.cyl(X-4.85,.82,Z+3.45,.14,.02,0x111111);K.cone(X-4.55,.9,Z+3.35,.18,.5,0xC9A64A,{rz:-.9});
+      K.box(X+4.6,0,Z+3.7,1.6,.45,.5,0x6B5238);K.solid(X+3.8,X+5.4,Z+3.45,Z+3.95,.45);
+      /* фото дня у стен: пустые рамы-подсказки рисует pmFill */
+      PM.win=pmPlane(pmSky(new Date()),2.8,1.95,X,1.95,Z-4.9,0,null);
+      PM.gyLab={};const lab=(k,x,y,z,ry,w,h)=>{const m=pmPlane(pmLbl(" "," "),w,h,X+x,y,Z+z,ry,null);m.userData.pmLab=k;PM.gyLab[k]=m;return m};
+      lab("date",-3.2,2.15,4.89,Math.PI,2.3,.62).userData.label="Табличка дня — выбрать другой день";clickable.push(PM.gyLab.date);
+      lab("add",3.2,2.15,4.89,Math.PI,2.3,.62).userData.label="Положить вещь в этот день";clickable.push(PM.gyLab.add);
+      lab("prev",-5.88,3.05,0,Math.PI/2,1.6,.42);lab("next",5.88,3.05,0,-Math.PI/2,1.6,.42);lab("line",0,3.3,4.87,Math.PI,4.2,.55);
+      pmLabels()}
+    function pmDecorPR(){const O=PM.PR,X=O.x,Z=O.z,{K}=pmShell("wpr",O,0xE2D3BC,"pr");
+      /* полки с вещами у западной стены, полочка со свечой под портретом, кафедра со словами, стол с альбомом, радио */
+      [1,1.6].forEach(y=>{K.box(X-5.7,y-.04,Z-2.4,.38,.04,2.6,0x6B5238);pmColl("pr",X-5.7,y-.02,Z-2.4,.38,.04,2.6)});K.box(X-5.86,0,Z-2.4,.1,2,2.7,0x5A4532);
+      K.box(X,.98,Z-4.78,1.2,.05,.24,0x6B5238);pmColl("pr",X,1.0,Z-4.78,1.2,.04,.24);
+      K.box(X-2.6,0,Z+.75,.5,1.05,.4,0x5A4532);K.box(X-2.6,1.05,Z+.62,.75,.08,.55,0x6B5238,{rx:-.32});K.solid(X-2.9,X-2.3,Z+.45,Z+1.0,1.2);pmColl("pr",X-2.6,1.12,Z+.62,.75,.06,.55).rotation.x=-.32;
+      K.box(X+2.6,0,Z+.7,1.4,.76,.9,0x8A6A44);K.solid(X+1.9,X+3.3,Z+.25,Z+1.15,.76);pmColl("pr",X+2.6,.75,Z+.7,1.4,.04,.9);
+      K.box(X+4.6,0,Z+3.6,.8,.7,.8,0x6B5238);K.solid(X+4.2,X+5,Z+3.2,Z+4,.7);pmColl("pr",X+4.6,.69,Z+3.6,.8,.04,.8);K.box(X+4.75,.7,Z+3.45,.42,.26,.2,0x4A3A2C);K.box(X+4.75,.75,Z+3.56,.3,.14,.01,0xC9B98F);
+      K.box(X-3.6,0,Z+3.8,1.6,.45,.55,0x6B5238);K.solid(X-4.4,X-2.8,Z+3.52,Z+4.08,.45);
+      /* альбом на столе */
+      const al=new T.Mesh(new T.BoxGeometry(.5,.06,.36),new T.MeshLambertMaterial({color:0x6B2A22}));al.position.set(X+2.6,.8,Z+.7);al.rotation.y=.2;S.add(al);al.userData.pmAlbum=1;al.userData.label="Альбом — все фото комнаты";clickable.push(al);
+      /* свеча */
+      const cg=new T.Group();cg.position.set(X+.35,1.0,Z-4.75);const cb=new T.Mesh(new T.CylinderGeometry(.035,.035,.16,12),new T.MeshLambertMaterial({color:0xF2EBDD}));cb.position.y=.08;cg.add(cb);
+      const fl=new T.Mesh(new T.ConeGeometry(.022,.07,8),new T.MeshBasicMaterial({color:0xFFC46A}));fl.position.y=.2;cg.add(fl);S.add(cg);cg.userData.pmCandle=1;cg.userData.label="Свеча — зажечь или погасить";clickable.push(cg);PM.candle={g:cg,fl};
+      PM.prLab={};const lab=(k,x,y,z,ry,w,h)=>{const m=pmPlane(pmLbl(" "," "),w,h,X+x,y,Z+z,ry,null);m.userData.pmLab=k;PM.prLab[k]=m;return m};
+      lab("name",-3.2,2.15,4.89,Math.PI,2.3,.62).userData.label="Табличка комнаты — о человеке, приглашения";clickable.push(PM.prLab.name);
+      lab("rooms",3.2,2.15,4.89,Math.PI,2.3,.62).userData.label="Комнаты близких — выбрать или создать";clickable.push(PM.prLab.rooms);
+      lab("time",5.88,2.95,0,-Math.PI/2,9,.62)}
+    function pmDecorTop(){const X=TOP.x+7,Z=TOP.z+5;const st=new T.Mesh(new T.DodecahedronGeometry(.75,0),new T.MeshLambertMaterial({color:0x7B7670}));st.scale.set(1.2,.6,1);st.position.set(X,.32,Z);S.add(st);block(X-.85,X+.85,Z-.7,Z+.7,.6,"ns");
+      st.userData.pmStone=1;st.userData.label="Камень на вершине — для одной вещи";clickable.push(st);PM.stone=st;pmColl("top",X,.62,Z,1.3,.04,1)}
+    function pmDecorSv(){const sv=HALLZ.find(h=>h.k==="sv");if(!sv)return;const X=-5.2,Z=sv.z1+2.7;
+      const rim=new T.Mesh(new T.CylinderGeometry(.85,.9,.55,28,1,true),new T.MeshLambertMaterial({color:0x5A524C,side:T.DoubleSide}));rim.position.set(X,.275,Z);S.add(rim);
+      const top=new T.Mesh(new T.RingGeometry(.72,.9,28),new T.MeshLambertMaterial({color:0x6E655D}));top.rotation.x=-Math.PI/2;top.position.set(X,.551,Z);S.add(top);
+      const dark=new T.Mesh(new T.CircleGeometry(.73,28),new T.MeshBasicMaterial({color:0x020203}));dark.rotation.x=-Math.PI/2;dark.position.set(X,.2,Z);S.add(dark);
+      block(X-.9,X+.9,Z-.9,Z+.9,.55,"ns");const g=new T.Group();g.position.set(X,.6,Z);S.add(g);g.userData.pmWell=1;g.userData.label="Колодец — бесконечное падение";clickable.push(g);PM.wellAt={x:X,z:Z}}
+    function pmDecor(){pmDecorGY();pmDecorPR();pmDecorTop();pmDecorSv();pmCss();pmHud();pmDrop();setTimeout(()=>{pmFill("gy");pmFill("pr");pmFill("top")},1200)}
+
+    /* ---- вид из окна: небо по настоящему времени ---- */
+    function pmSkyCol(h){const k=[[0,[12,18,34],[24,32,56]],[5,[20,26,48],[60,52,70]],[6.5,[250,170,110],[120,140,190]],[8,[170,205,240],[230,236,240]],[17,[160,200,240],[236,232,220]],[19,[240,140,90],[90,90,140]],[20.5,[30,34,64],[50,44,70]],[24,[12,18,34],[24,32,56]]];
+      let i=0;while(i<k.length-2&&h>=k[i+1][0])i++;const a=k[i],b=k[i+1],t=(h-a[0])/(b[0]-a[0]),m=(p,q)=>p.map((v,j)=>Math.round(v+(q[j]-v)*t));return [m(a[1],b[1]),m(a[2],b[2])]}
+    function pmSky(d){const h=d.getHours()+d.getMinutes()/60,c=document.createElement("canvas");c.width=512;c.height=356;const g=c.getContext("2d"),[top,bot]=pmSkyCol(h),gr=g.createLinearGradient(0,0,0,356);
+      gr.addColorStop(0,`rgb(${top})`);gr.addColorStop(1,`rgb(${bot})`);g.fillStyle=gr;g.fillRect(0,0,512,356);const day=h>6&&h<20;
+      if(day){const u=(h-6)/14,x=40+u*432,y=300-Math.sin(u*Math.PI)*240;g.fillStyle="rgba(255,244,214,.95)";g.beginPath();g.arc(x,y,22,0,7);g.fill()}else{g.fillStyle="#E9EEF6";for(let i=0;i<40;i++){g.fillRect((i*97)%512,(i*53)%220,1.5,1.5)}g.beginPath();g.arc(380,70,16,0,7);g.fill()}
+      g.fillStyle=day?"rgba(70,80,90,.55)":"rgba(10,12,20,.8)";g.beginPath();g.moveTo(0,356);for(let x=0;x<=512;x+=32)g.lineTo(x,300-Math.sin(x*.02)*22-(x%96?0:14));g.lineTo(512,356);g.fill();return c}
+
+    /* ---- наполнение комнаты вещами ---- */
+    function pmClear(key){PM.dyn[key].forEach(m=>{S.remove(m);const i=clickable.indexOf(m);if(i>=0)clickable.splice(i,1);m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(q=>{if(q.map)q.map.dispose();q.dispose()})}})});PM.dyn[key]=[]}
+    function pmOrigin(key){return key==="gy"?PM.GY:key==="pr"?PM.PR:{x:TOP.x+7,z:TOP.z+5}}
+    function pmKeyOf(zone){return zone==="day"?"gy":zone==="person"?"pr":"top"}
+    function pmZk(key){return key==="gy"?["day",PM.day]:key==="pr"?["person",PM.pid]:["summit",""]}
+    const pmSort=(a,b)=>String(a.at||a.created_at||"").localeCompare(String(b.at||b.created_at||""));
+    async function pmFill(key){const st=await pmInit();const [zone,zkey]=pmZk(key);const tok=(PM["tok"+key]=(PM["tok"+key]||0)+1);
+      if(key==="pr"){try{PM.people=await st.people()}catch(e){PM.people=[]}if(PM.pid&&!PM.people.some(p=>p.id===PM.pid))PM.pid="";if(!PM.pid&&PM.people[0])PM.pid=PM.people[0].id}
+      let L=[];if(key!=="pr"||PM.pid)try{L=await st.list(zone,key==="pr"?PM.pid:zkey)}catch(e){L=[];pmToast(pmErr(e))}
+      if(tok!==PM["tok"+key])return;L=L.filter(i=>i.status!=="rejected").sort(pmSort);PM.items[key]=L;pmClear(key);
+      const O=pmOrigin(key),used={};L.forEach(it=>{let p=null;if(it.pos&&typeof it.pos==="object"&&isFinite(it.pos.x))p=it.pos;else{const sl=it.slot||pmSlotFor(zone,it.kind),S_=(key==="gy"?PMS_DAY:PMS_PR)[sl],n=used[sl]=(used[sl]||0)+1;
+          if(key==="top")p={x:0,y:it.kind==="photo"||it.kind==="place"&&it.file?1.1:it.kind==="object"?.62:.95,z:0,ry:Math.PI,w:"up"};else if(S_&&S_[n-1]){const s=S_[n-1];p={x:s[0],y:s[1],z:s[2],ry:s[3],w:sl}}else{const k=Object.values(used).reduce((a,b)=>a+b,0);p={x:-4+(k%9)*1,y:.02,z:4.2,ry:Math.PI,w:"floor"}}}
+        if(key==="top"&&used.stone_)return;if(key==="top")used.stone_=1;
+        if(key==="gy"&&(it.slot==="door"||it.kind==="line")&&!it.pos){PM.lineIt=it;return}
+        const g=pmMesh(it,p);g.position.set(O.x+p.x,p.y,O.z+p.z);g.rotation.y=p.ry||0;if(p.s)g.scale.setScalar(p.s);S.add(g);PM.dyn[key].push(g);clickable.push(g)});
+      if(key==="gy"){if(!L.some(i=>(i.slot==="door"||i.kind==="line")&&!i.pos))PM.lineIt=null;pmLabels();pmWindow(L.find(i=>i.slot==="window"))}
+      if(key==="pr")pmLabels();if(PM.edit)pmEditDraw()}
+    function pmMat(c){const t=new T.CanvasTexture(c);if(T.sRGBEncoding)t.encoding=T.sRGBEncoding;return new T.MeshBasicMaterial({map:t})}
+    function pmPaper(it){const tone=it.kind==="idea"?"#FFF3B8":it.kind==="message"?"#E9DCC4":"#FBF8F1";return textCanvas(it.kind==="message"?(it.who?"Кому: "+it.who:"Послание"):PMK[it.kind]||"Записка",String(it.text||it.caption||"").slice(0,260),{w:420,h:560,ts:34,bs:26,pad:30,bg:tone,fg:"#221C14",fg2:"#3A3024",font:"Literata, Georgia, serif"})}
+    function pmMesh(it,p){const g=new T.Group(),k=it.kind,w=p.w||"";g.userData.pm=it;g.userData.label=(PMK[k]||"Вещь")+(it.caption?" · "+String(it.caption).slice(0,40):it.text?" · "+String(it.text).slice(0,40):"")+(it.status==="pending"?" · ждёт одобрения":"");
+      const flat=w==="lectern"||w==="desk"||w==="note"||w==="words"||w==="floor"&&k!=="photo"&&k!=="object";
+      if(k==="photo"||k==="place"&&it.file){const big=w==="window"||w==="portrait",W=big?(w==="window"?2.7:1.25):1.1,H=big?(w==="window"?1.85:1.6):.82;
+        const fr=new T.Mesh(new T.BoxGeometry(W+.1,H+.1,.04),new T.MeshLambertMaterial({color:w==="window"?0xF4F0E8:0x2A231C}));fr.position.z=-.02;if(w!=="window")g.add(fr);
+        const ph=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({color:0xD8D2C6}));g.add(ph);g.userData.ph=ph;g.userData.fr=fr;
+        if(w==="floor"||w==="desk"){g.rotation.x=0}PM.store.url(it.file).then(u=>{if(!u)return;new T.TextureLoader().load(u,tx=>{if(T.sRGBEncoding)tx.encoding=T.sRGBEncoding;ph.material.map=tx;ph.material.color.set(0xffffff);ph.material.needsUpdate=true;
+          const a=tx.image.width/tx.image.height;if(isFinite(a)&&w!=="window"){const m=big?1.6:1.0;const ww=a>=1?m:m*a,hh=a>=1?m/a:m;ph.scale.set(ww/W,hh/H,1);fr.scale.set((ww+.1)/(W+.1),(hh+.1)/(H+.1),1)}})})}
+      else if(k==="place"){const c=textCanvas("Место",String(it.text||it.caption||"").slice(0,160),{w:560,h:380,ts:40,bs:30,pad:30,bg:"#DCE7EE",fg:"#1B2A36",fg2:"#2F4656",font:"Golos Text, sans-serif"});const m=new T.Mesh(new T.PlaneGeometry(.9,.61),pmMat(c));g.add(m)}
+      else if(k==="object"){const c=textCanvas("Вещь",String(it.caption||it.text||"").slice(0,90),{w:400,h:400,ts:44,bs:30,pad:28,bg:"#E8DCC6",fg:"#2A1E12",fg2:"#4A3A28",font:"Golos Text, sans-serif"});
+        const bx=new T.Mesh(new T.BoxGeometry(.34,.34,.34),[0,1,2,3,4,5].map(i=>i===4?pmMat(c):new T.MeshLambertMaterial({color:0xB8A48A})));bx.position.y=.17;g.add(bx);
+        if(it.file)PM.store.url(it.file).then(u=>{if(!u)return;new T.TextureLoader().load(u,tx=>{if(T.sRGBEncoding)tx.encoding=T.sRGBEncoding;bx.material[4]=new T.MeshBasicMaterial({map:tx});bx.material[2]=new T.MeshBasicMaterial({map:tx})})})}
+      else if(k==="audio"){const d=new T.Mesh(new T.CylinderGeometry(.15,.15,.012,28),new T.MeshLambertMaterial({color:0x151515}));g.add(d);const l=new T.Mesh(new T.CylinderGeometry(.05,.05,.014,20),new T.MeshLambertMaterial({color:0xC0392B}));g.add(l);g.userData.label="Голос"+(it.caption?" · "+it.caption:"")+" — послушать"}
+      else{const c=pmPaper(it),pm=new T.Mesh(new T.PlaneGeometry(.3,.4),pmMat(c));if(k==="message"){pm.scale.set(1.1,.75,1)}g.add(pm);if(flat){pm.rotation.x=-Math.PI/2+(w==="lectern"||w==="words"?.32:0)}}
+      if(it.status==="pending"){const r=new T.Mesh(new T.TorusGeometry(.12,.015,6,20),new T.MeshBasicMaterial({color:0xE0A020}));r.position.set(.0,k==="photo"?.55:.3,.05);g.add(r)}
+      g.userData.hb={x:0,z:0,top:1,r:.5};return g}
+    function pmWindow(it){if(!PM.win)return;if(it&&it.file){PM.store.url(it.file).then(u=>{if(!u)return;new T.TextureLoader().load(u,tx=>{if(T.sRGBEncoding)tx.encoding=T.sRGBEncoding;PM.win.material.map=tx;PM.win.material.needsUpdate=true;PM.win.userData.photo=1})})}
+      else if(PM.win.userData.photo){PM.win.userData.photo=0;PM.win.material.map=new T.CanvasTexture(pmSky(new Date()));PM.win.material.needsUpdate=true}}
+    function pmSetLab(m,c){if(!m)return;const t=new T.CanvasTexture(c);if(T.sRGBEncoding)t.encoding=T.sRGBEncoding;if(m.material.map)m.material.map.dispose();m.material.map=t;m.material.needsUpdate=true}
+    function pmLabels(){const L=PM.gyLab;if(L){const d=pmD(PM.day),who=PM.view==="author"?"год автора":PM.local?"ваш год · в этом браузере":"ваш год";
+        pmSetLab(L.date,pmLbl(pmHuman(PM.day,true),PMW[d.getDay()]+" · день "+pmDoy(PM.day)+" из "+(d.getFullYear()%4?365:366)+" · "+who));
+        pmSetLab(L.add,pmLbl(PM.view==="author"?"Смотреть свой год":"+ Положить сюда",PM.view==="author"?"нажмите, чтобы перейти к своим дням":"фото, мысль, вещь, голос — N или клик",{bg:"#1F1A14",fg:"#F6F1E8",fg2:"#C9B98F"}));
+        pmSetLab(L.prev,pmLbl("← "+pmHuman(pmAdd(PM.day,-1)),"",{w:600,h:160,ts:48,bs:1}));pmSetLab(L.next,pmLbl(pmHuman(pmAdd(PM.day,1))+" →","",{w:600,h:160,ts:48,bs:1}));
+        const li=PM.lineIt;pmSetLab(L.line,textCanvas(li?String(li.text||li.caption).slice(0,90):"Строка дня — пока пусто","",{w:1400,h:180,ts:li?54:40,bs:1,pad:24,bg:"#EDE7DC",fg:li?"#2A2219":"#A89A86",font:"Literata, Georgia, serif"}));
+        L.line.userData.pm=li||null;if(li){L.line.userData.label="Строка дня · "+String(li.text).slice(0,40);if(clickable.indexOf(L.line)<0)clickable.push(L.line)}else{const i=clickable.indexOf(L.line);if(i>=0)clickable.splice(i,1)}}
+      const R_=PM.prLab;if(R_){const p=PM.people.find(q=>q.id===PM.pid);pmSetLab(R_.name,p?pmLbl(p.name,(p.years?p.years+" · ":"")+(p.kind==="friend"?"друг":"семья")+(p.mine===false||p.owner&&PM.me&&PM.me.id&&p.owner!==PM.me.id?" · вас пригласили":"")):pmLbl("Комната пока пустая","создайте первую — табличка справа"));
+        pmSetLab(R_.rooms,pmLbl("Комнаты близких",PM.people.length?PM.people.length+" · выбрать или создать":"создать комнату",{bg:"#1F1A14",fg:"#F6F1E8",fg2:"#C9B98F"}));pmSetLab(R_.time,pmTimeline(p))}}
+    function pmTimeline(p){const c=document.createElement("canvas");c.width=2048;c.height=140;const g=c.getContext("2d");g.fillStyle="#E2D3BC";g.fillRect(0,0,2048,140);g.fillStyle="#3A2E22";g.font="600 30px Golos Text, sans-serif";
+      if(!p){g.fillText("Линия лет появится, когда у комнаты будут годы и вещи с датами",40,80);return c}const ys=String(p.years||"").match(/\d{4}/g)||[],it=PM.items.pr.filter(i=>i.at),yrs=it.map(i=>new Date(i.at).getFullYear());
+      let a=+ys[0]||Math.min(...yrs,new Date().getFullYear()-30),b=+ys[1]||Math.max(...yrs,new Date().getFullYear());if(!(b>a))b=a+1;const X=y=>60+(y-a)/(b-a)*1928;
+      g.strokeStyle="#3A2E22";g.lineWidth=3;g.beginPath();g.moveTo(60,70);g.lineTo(1988,70);g.stroke();g.font="500 24px Golos Text, sans-serif";
+      const step=b-a>60?20:b-a>20?10:b-a>8?2:1;for(let y=Math.ceil(a/step)*step;y<=b;y+=step){g.fillRect(X(y)-1,62,2,16);g.fillText(String(y),X(y)-26,110)}
+      g.fillStyle="#8A2A1E";it.forEach((i,n)=>{const y=new Date(i.at),x=X(y.getFullYear()+y.getMonth()/12);g.beginPath();g.arc(x,70,7,0,7);g.fill();g.font="500 20px Golos Text, sans-serif";g.fillText(String(i.caption||i.text||PMK[i.kind]).slice(0,22),x-40,n%2?34:50)});
+      g.fillStyle="#3A2E22";g.font="600 26px Golos Text, sans-serif";g.fillText(String(ys[0]||a),20,40);return c}
+    const pmErr=e=>{try{return window.Backend&&Backend.spaces&&Backend.spaces.message?Backend.spaces.message(e):String(e&&e.message||e)}catch(_){return "Не получилось."}};
+
+    /* ---- переходы ---- */
+    function pmFade(fn){if(!PM.fadeEl){PM.fadeEl=document.createElement("div");PM.fadeEl.style.cssText="position:absolute;inset:0;background:#0C0E10;opacity:0;transition:opacity .3s;pointer-events:none;z-index:8";wrap.appendChild(PM.fadeEl);stopFns.push(()=>PM.fadeEl&&PM.fadeEl.remove())}
+      if(PM.busy)return;PM.busy=true;PM.fadeEl.style.opacity="1";setTimeout(()=>{try{fn()}catch(e){}V.x=V.z=V.vy=0;V.ground=true;airSnap=true;mapDirty=true;setTimeout(()=>{PM.fadeEl.style.opacity="0";PM.busy=false},120)},330)}
+    function pmPut(x,z,yaw){P.x=x;P.z=z;P.y=0;P.yaw=C.yaw=yaw;V.x=V.z=V.vy=0;V.ground=true}
+    function pmGo(k,instant){const f=()=>{if(k==="gy"){pmPut(PM.GY.x,PM.GY.z+3.6,0);pmFill("gy")}else if(k==="pr"){pmPut(PM.PR.x,PM.PR.z+3.6,0);pmFill("pr")}else if(k==="sv"){const sv=HALLZ.find(h=>h.k==="sv");pmPut(-HW+2.8,sv.z0-2.6,-Math.PI/2)}};
+      if(instant){f();airSnap=true;mapDirty=true}else pmFade(f);snd.cue("chat");return true}
+    function pmDay(n,abs){const to=abs||pmAdd(PM.day,n);pmFade(()=>{PM.day=to;try{sessionStorage.setItem("pm_day",to)}catch(e){}if(n<0)pmPut(PM.GY.x+4.6,PM.GY.z,Math.PI/2);else if(n>0)pmPut(PM.GY.x-4.6,PM.GY.z,-Math.PI/2);pmFill("gy")})}
+
+    /* ---- карточки (общий вид) ---- */
+    function pmCss(){if(PM.css)return;PM.css=true;const s=document.createElement("style");s.textContent=`.pm-dlg{position:absolute;inset:0;z-index:31;display:grid;place-items:center;background:rgba(8,10,12,.5);padding:12px}
+.pm-b{width:min(520px,100%);max-height:calc(100% - 8px);overflow:auto;background:#FBFAF7;color:#16191D;border-radius:8px;padding:18px 20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6);font:15px/1.45 "Golos Text",system-ui,sans-serif}
+.pm-b h3{margin:0 0 4px;font-size:19px}.pm-b .pm-s{font-size:12.5px;color:#5A6470;margin:0 0 12px}.pm-b p{margin:0 0 10px;white-space:pre-wrap}
+.pm-b label{display:grid;gap:4px;font-size:12.5px;color:#4A535C;margin:0 0 10px}.pm-b input,.pm-b select,.pm-b textarea{font:inherit;font-size:15px;color:#16191D;border:1px solid #C9CED4;border-radius:4px;padding:8px 10px;background:#fff;min-height:40px}.pm-b textarea{min-height:84px;resize:vertical}.pm-b input,.pm-b select,.pm-b textarea{min-width:0;width:100%;box-sizing:border-box}.pm-b input[type=checkbox]{width:auto}@media (max-width:520px){.pm-two{grid-template-columns:1fr}}
+.pm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.pm-chips button{min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid #C9CED4;background:#fff;font:inherit;font-size:14px;cursor:pointer}.pm-chips button[aria-pressed="true"]{background:#16191D;color:#fff;border-color:#16191D}
+.pm-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pm-row button{min-height:40px;padding:8px 14px;border-radius:4px;border:1px solid #16191D;background:#16191D;color:#fff;font:inherit;cursor:pointer}.pm-row button.gh{background:transparent;color:#16191D;border-color:#C9CED4}.pm-row button.warn{background:transparent;color:#B3261E;border-color:#B3261E}.pm-row button:disabled{opacity:.5}
+.pm-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pm-img{width:100%;max-height:46vh;object-fit:contain;background:#EEE;border-radius:4px;margin:0 0 10px}.pm-msg{font-size:13px;color:#5A6470;min-height:1.2em}
+.pm-list{list-style:none;margin:0 0 10px;padding:0;border-top:1px solid #E2E5E8}.pm-list li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #E2E5E8}.pm-list small{color:#5A6470}
+.pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:0 0 10px}.pm-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;cursor:pointer;background:#EEE}
+.pm-add{position:absolute;left:12px;top:calc(84px + var(--mz-top,0px));z-index:6;min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid rgba(255,255,255,.5);background:rgba(16,18,21,.66);color:#F4EFE6;font:600 13px "Golos Text",sans-serif;cursor:pointer}
+.pm-toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:32;background:rgba(16,18,21,.9);color:#F4EFE6;border-radius:6px;padding:8px 14px;font:13.5px "Golos Text",sans-serif;max-width:min(560px,90%);text-align:center;pointer-events:none;transition:opacity .4s}
+.pm-edit{position:absolute;left:10px;top:calc(124px + var(--mz-top,0px));z-index:12;width:min(320px,calc(100% - 20px));padding:12px;border-radius:10px;background:rgba(20,23,26,.93);color:#F2F4F6;font:13.5px/1.4 "Golos Text",system-ui,sans-serif}
+.pm-edit b{display:block;font-size:15px;margin-bottom:4px}.pm-edit kbd{display:inline-block;min-width:1.6em;text-align:center;border:1px solid #5A6470;border-radius:3px;padding:0 4px;margin-right:4px;font:12px ui-monospace,monospace}.pm-edit .s{color:#7FE3CC;margin-top:6px}
+.pm-b [hidden],.pm-well[hidden]{display:none!important}.hallwrap.pm-inwell .hud,.hallwrap.pm-inwell .pm-add,.hallwrap.pm-inwell .mz-hp{visibility:hidden}
+.pm-well{position:absolute;inset:16% 0 auto 0;z-index:9;display:flex;flex-direction:column;align-items:center;gap:8px;color:#D9D4CC;font:500 14px "Golos Text",sans-serif;pointer-events:none;text-align:center}.pm-well b{font:500 22px Literata,Georgia,serif}.pm-well button{pointer-events:auto;min-height:40px;padding:8px 16px;border-radius:20px;border:1px solid #8A8279;background:rgba(0,0,0,.4);color:#EEE;font:inherit;cursor:pointer}
+@media (pointer:coarse){.pm-add{top:calc(150px + var(--mz-top,0px))}.pm-edit{top:auto;bottom:150px}}`;document.head.appendChild(s);stopFns.push(()=>s.remove())}
+    function pmToast(t){if(!PM.toastEl){PM.toastEl=document.createElement("div");PM.toastEl.className="pm-toast";PM.toastEl.setAttribute("role","status");wrap.appendChild(PM.toastEl)}PM.toastEl.textContent=t;PM.toastEl.style.opacity="1";clearTimeout(PM.toastT);PM.toastT=setTimeout(()=>{if(PM.toastEl)PM.toastEl.style.opacity="0"},4200)}
+    function pmDlg(html,wire){if(locked())document.exitPointerLock();pause();const d=document.createElement("div");d.className="pm-dlg";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.innerHTML=`<div class="pm-b">${html}</div>`;wrap.appendChild(d);
+      const close=()=>{d.remove();try{canvas.focus({preventScroll:true})}catch(e){}};d.addEventListener("click",ev=>{if(ev.target===d||ev.target.closest("[data-x]"))close()});d.addEventListener("keydown",ev=>{ev.stopPropagation();if(ev.key==="Escape"){ev.preventDefault();close()}});d.addEventListener("keyup",ev=>ev.stopPropagation());
+      setTimeout(()=>{const f=d.querySelector("input,textarea,select,button:not([data-x])");if(f)try{f.focus({preventScroll:true})}catch(e){}},30);if(wire)wire(d.firstChild,close);return close}
+    function pmHud(){const b=document.createElement("button");b.type="button";b.className="pm-add";b.textContent="＋ В музей";b.title="Положить в музей — клавиша N";b.onclick=()=>{if(PM.hold)pmPlace();else pmForm()};wrap.appendChild(b);PM.btn=b;stopFns.push(()=>b.remove())}
+
+    /* ---- «Положить в музей» ---- */
+    async function pmForm(pre){pre=pre||{};const st=await pmInit();const hk=HALLZ[lastHall]&&HALLZ[lastHall].k;let where=pre.zone||(hk==="wpr"?"person":hk==="wtop"?"summit":"day");if(where==="person"&&!PM.people.length)where="day";
+      const people=PM.people.filter(p=>!p.owner||!PM.me||!PM.me.id||p.owner===PM.me.id||p.owner==="local"),inv=PM.people.filter(p=>!people.includes(p));
+      const kinds=["photo","thought","object","idea","message","audio","place","line"];let kind=pre.kind||"photo",rec=null,recBlob=null;
+      const host=pre.host||"";const html=`<h3>Положить в музей</h3><p class="pm-s">${PM.local?"Вы не вошли или сервер ещё не настроен: вещь сохранится в этом браузере.":"Вещь видите только вы, пока не откроете её близким или всем."}</p>
+        <div class="pm-chips" data-k>${kinds.map(k=>`<button type="button" data-kind="${k}" aria-pressed="${k===kind}">${PMK[k]}</button>`).join("")}</div>
+        <label data-f="file">Файл <input type="file" name="file" accept="image/*"></label>
+        <div class="pm-row" data-f="rec" hidden><button type="button" class="gh" data-rec>● Записать голос</button><span class="pm-msg" data-rs></span></div>
+        <label data-f="text"><span data-tl>Подпись</span><textarea name="text" maxlength="4000"></textarea></label>
+        <label data-f="who" hidden>Кому или от кого<input name="who" maxlength="120"></label>
+        <div class="pm-two"><label>Куда<select name="where"><option value="day"${where==="day"?" selected":""}>День в Галерее года</option>${people.length||inv.length?`<option value="person"${where==="person"?" selected":""}>Комната человека</option>`:""}<option value="summit"${where==="summit"?" selected":""}>Камень на вершине</option></select></label>
+        <label data-f="date">Дата<input type="date" name="date" value="${pre.day||PM.day}"></label><label data-f="person" hidden>Чья комната<select name="pid">${people.map(p=>`<option value="${pmEsc(p.id)}"${p.id===(pre.pid||PM.pid)?" selected":""}>${pmEsc(p.name)}</option>`).join("")}${inv.map(p=>`<option value="${pmEsc(p.id)}" data-host="${pmEsc(p.owner)}"${p.id===(pre.pid||PM.pid)?" selected":""}>${pmEsc(p.name)} · приглашение</option>`).join("")}</select></label></div>
+        <div class="pm-two"><label>Время (если важно)<input type="time" name="time"></label><label>Кто видит<select name="access"><option value="private">только я</option><option value="close">близкие</option><option value="all">все${PM.me&&PM.me.owner?"":" — после одобрения"}</option></select></label></div>
+        <label data-f="opt"><span><input type="checkbox" name="opt" style="min-height:0;width:auto"> <span data-ol>в окно дня</span></span></label>
+        <div class="pm-msg" data-m role="status"></div><div class="pm-row"><button type="submit" data-ok>Положить</button><button type="button" class="gh" data-x>Отмена</button></div>`;
+      pmDlg(html,(b,close)=>{const $=s=>b.querySelector(s),sync=()=>{b.querySelectorAll("[data-kind]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.kind===kind)));const w=$("[name=where]").value;
+          const fileK=kind==="photo"||kind==="object"||kind==="place"||kind==="audio";$("[data-f=file]").hidden=!fileK;$("[name=file]").accept=kind==="audio"?"audio/*":"image/*";$("[data-f=rec]").hidden=kind!=="audio";
+          $("[data-tl]").textContent=kind==="photo"||kind==="object"||kind==="audio"?"Подпись":kind==="place"?"Что за место":kind==="line"?"Одна строка над дверью":"Текст";$("[data-f=who]").hidden=kind!=="message";
+          $("[data-f=date]").hidden=w!=="day";$("[data-f=person]").hidden=w!=="person";$("[data-f=opt]").hidden=!(kind==="photo"&&(w==="day"||w==="person"));$("[data-ol]").textContent=w==="person"?"это портрет":"в окно дня"};
+        b.querySelectorAll("[data-kind]").forEach(x=>x.onclick=()=>{kind=x.dataset.kind;sync()});$("[name=where]").onchange=sync;sync();
+        $("[data-rec]").onclick=async()=>{const bt=$("[data-rec]"),rs=$("[data-rs]");if(rec){rec.stop();return}try{const s=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>ch.push(e.data);
+          rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());recBlob=new Blob(ch,{type:rec.mimeType||"audio/webm"});rec=null;bt.textContent="● Записать заново";rs.textContent="Записано: "+Math.round(recBlob.size/1024)+" КБ"};rec.start();bt.textContent="■ Остановить";rs.textContent="Идёт запись…";
+          setTimeout(()=>{if(rec)rec.stop()},120000)}catch(e){rs.textContent="Микрофон недоступен — выберите файл."}};
+        $("[data-ok]").onclick=async()=>{const m=$("[data-m]"),w=$("[name=where]").value,txt=$("[name=text]").value.trim(),fl=$("[name=file]").files[0],opt=$("[name=opt]").checked;let file=kind==="audio"?(recBlob?new File([recBlob],"voice.webm",{type:recBlob.type}):fl):fl;
+          if((kind==="photo"||kind==="audio")&&!file){m.textContent=kind==="audio"?"Запишите голос или выберите файл.":"Выберите фото.";return}if(!file&&!txt&&kind!=="object"){m.textContent="Напишите хоть пару слов.";return}if(kind==="object"&&!file&&!txt){m.textContent="Сфотографируйте вещь или подпишите её.";return}
+          if(file&&kind!=="audio"&&!/^image\//.test(file.type)){m.textContent="Нужна картинка (JPEG, PNG, WebP).";return}
+          const zone=w,day=$("[name=date]").value||PM.day,pidSel=$("[name=pid]"),pid=pidSel&&pidSel.value,hostOf=pidSel&&pidSel.selectedOptions[0]&&pidSel.selectedOptions[0].dataset.host;if(zone==="person"&&!pid){m.textContent="Сначала создайте комнату человека.";return}
+          const zkey=zone==="day"?day:zone==="person"?pid:"";const tm=$("[name=time]").value;const at=zone==="day"?new Date(day+"T"+(tm||"12:00")).toISOString():tm?new Date(pmIso(new Date())+"T"+tm).toISOString():null;
+          const slot=pmSlotFor(zone,kind,{window:opt&&zone==="day",portrait:opt&&zone==="person"});const row={zone,zkey,slot,kind:kind==="line"?"line":kind,text:kind==="photo"||kind==="object"||kind==="audio"?"":txt,caption:kind==="photo"||kind==="object"||kind==="audio"?txt:"",who:$("[name=who]").value.trim(),access:$("[name=access]").value,at};
+          if(hostOf)row.host=hostOf;if(zone==="summit"&&PM.items.top.length&&!confirmLike(m))return;
+          const go=$("[data-ok]");go.disabled=true;m.textContent="Кладём…";try{const r=await st.add(row,file,p=>{m.textContent="Готовим фото… "+Math.round(p*100)+"%"});if(r===null)throw new Error("no_schema");
+            close();pmToast(row.status==="pending"||(row.access==="all"&&!(PM.me&&PM.me.owner))||hostOf?"Положено. Появится для других после одобрения.":"Положено.");if(PM.view==="author"){PM.view="me";pmLabels()}
+            if(zone==="day"){if(PM.day!==day&&lastHall===PM.gyHi)pmDay(0,day);else{PM.day=day;pmFill("gy")}}else pmFill(pmKeyOf(zone))}catch(e){go.disabled=false;m.textContent=pmErr(e)}};
+        function confirmLike(m){if(m.dataset.ok)return true;m.dataset.ok="1";m.textContent="На камне уже лежит вещь. Новая встанет рядом, старую можно убрать из её карточки. Нажмите «Положить» ещё раз.";return false}})}
+
+    /* ---- карточка вещи ---- */
+    async function pmCard(it,g){const st=await pmInit();const mine=PM.local||!PM.me||!PM.me.id||it.host===PM.me.id||(!it.host&&it.owner===PM.me.id)||PM.me.owner&&it.access==="all";const url=it.file?await st.url(it.file):"";const isImg=url&&!/^audio\//.test(it.mime||"")&&it.kind!=="audio";
+      const acc={private:"только я",close:"близкие",all:"все"};const when=it.at?new Date(it.at).toLocaleString("ru-RU",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+      const html=`<h3>${pmEsc(PMK[it.kind]||"Вещь")}${it.caption?" · "+pmEsc(it.caption):""}</h3><p class="pm-s">${when?pmEsc(when)+" · ":""}видят: ${acc[it.access]||"только я"}${it.status==="pending"?" · ждёт одобрения":""}${it.by==="agent"?" · положил агент дня":it.by==="visitor"?" · принёс гость":""}</p>
+        ${isImg?`<img class="pm-img" src="${pmEsc(url)}" alt="${pmEsc(it.caption||PMK[it.kind])}">`:""}${url&&!isImg?`<audio controls src="${pmEsc(url)}" style="width:100%;margin:0 0 10px"></audio>`:""}
+        ${it.who?`<p class="pm-s">${it.kind==="message"?"Кому / от кого":"Кто"}: ${pmEsc(it.who)}</p>`:""}${it.text?`<p data-t>${pmEsc(it.text)}</p>`:""}
+        ${mine?`<label>Кто видит<select data-acc><option value="private"${it.access==="private"?" selected":""}>только я</option><option value="close"${it.access==="close"?" selected":""}>близкие</option><option value="all"${it.access==="all"?" selected":""}>все${PM.me&&PM.me.owner?"":" — после одобрения"}</option></select></label>`:""}
+        <div class="pm-msg" data-m role="status"></div><div class="pm-row">${mine&&it.status==="pending"?`<button type="button" data-a="ok">Одобрить</button><button type="button" class="warn" data-a="no">Отклонить</button>`:""}${g?`<button type="button" class="gh" data-a="take">Взять в руки (T)</button>`:""}${mine?`<button type="button" class="gh" data-a="edit">Изменить текст</button><button type="button" class="warn" data-a="del">Убрать</button>`:""}<button type="button" class="gh" data-x>Закрыть</button></div>`;
+      pmDlg(html,(b,close)=>{const m=b.querySelector("[data-m]"),refill=()=>pmFill(pmKeyOf(it.zone));const sel=b.querySelector("[data-acc]");if(sel)sel.onchange=async()=>{try{const v=sel.value,p={access:v};if(v==="all"&&!(PM.me&&PM.me.owner)&&!PM.local)p.status="pending";await st.update(it.id,p);Object.assign(it,p);m.textContent=p.status==="pending"?"Откроется всем после одобрения.":"Сохранено.";refill()}catch(e){m.textContent=pmErr(e)}};
+        b.querySelectorAll("[data-a]").forEach(x=>x.onclick=async()=>{const a=x.dataset.a;try{if(a==="ok"){await st.update(it.id,{status:"published"});close();refill()}else if(a==="no"){await st.update(it.id,{status:"rejected"});close();refill()}
+          else if(a==="take"){close();pmTakeG(g)}else if(a==="del"){if(!x.dataset.sure){x.dataset.sure="1";x.textContent="Точно убрать?";return}PM.undo.push({t:"del",it:Object.assign({},it)});await st.del(it.id);close();refill();pmToast("Убрано. Ctrl+Z в режиме правки (F8) вернёт.")}
+          else if(a==="edit"){const pt=b.querySelector("[data-t]")||document.createElement("p");const ta=document.createElement("textarea");ta.value=it.kind==="photo"||it.kind==="object"||it.kind==="audio"?it.caption||"":it.text||"";ta.style.width="100%";pt.replaceWith(ta);if(!pt.parentNode)b.querySelector(".pm-msg").before(ta);x.textContent="Сохранить";x.dataset.a="save";ta.focus()}
+          else if(a==="save"){const ta=b.querySelector("textarea");const f=it.kind==="photo"||it.kind==="object"||it.kind==="audio"?"caption":"text";await st.update(it.id,{[f]:ta.value.trim()});close();refill()}}catch(e){m.textContent=pmErr(e)}})})}
+    function pmAlbum(){const L=PM.items.pr.filter(i=>i.file&&(i.kind==="photo"||i.kind==="place"));Promise.all(L.map(i=>PM.store.url(i.file))).then(U=>{pmDlg(`<h3>Альбом</h3><p class="pm-s">${L.length?L.length+" фото":"Пока пусто — положите фото в эту комнату (N)."}</p><div class="pm-grid">${U.map((u,i)=>u?`<img src="${pmEsc(u)}" data-i="${i}" alt="${pmEsc(L[i].caption||"фото")}">`:"").join("")}</div><div class="pm-row"><button type="button" class="gh" data-x>Закрыть</button></div>`,(b,close)=>{b.querySelectorAll("[data-i]").forEach(im=>im.onclick=()=>{close();pmCard(L[+im.dataset.i])})})})}
+    function pmDatePick(){pmDlg(`<h3>Перейти к дню</h3><label>Дата<input type="date" data-d value="${PM.day}"></label><div class="pm-row"><button type="button" data-ok>Перейти</button><button type="button" class="gh" data-a="t">Сегодня</button><button type="button" class="gh" data-x>Закрыть</button></div>${PM.me&&PM.me.id?`<p class="pm-s" style="margin-top:12px">Сейчас: ${PM.view==="author"?"год автора":"ваш год"}. <a href="#" data-v>${PM.view==="author"?"Смотреть свой год":"Смотреть год автора"}</a></p>`:`<p class="pm-s" style="margin-top:12px">Сейчас: ${PM.view==="author"?"год автора":"ваш год в этом браузере"}. <a href="#" data-v>${PM.view==="author"?"Смотреть свой год":"Смотреть год автора"}</a></p>`}`,(b,close)=>{
+      b.querySelector("[data-ok]").onclick=()=>{const v=b.querySelector("[data-d]").value;close();if(v&&v!==PM.day)pmDay(0,v)};b.querySelector("[data-a=t]").onclick=()=>{close();pmDay(0,pmIso(new Date()))};
+      b.querySelector("[data-v]").onclick=ev=>{ev.preventDefault();close();PM.view=PM.view==="author"?"me":"author";pmFill("gy");pmFill("top")}})}
+    async function pmRooms(){const st=await pmInit();let L=[];try{L=await st.people()}catch(e){}PM.people=L;const myId=PM.me&&PM.me.id;
+      pmDlg(`<h3>Комнаты близких</h3><p class="pm-s">Портрет, вещи, голос, слова, альбом, линия лет и свеча. Друга можно пригласить — он принесёт свои вещи, вы их одобрите.</p>
+        <ul class="pm-list">${L.map(p=>`<li><span><b>${pmEsc(p.name)}</b> <small>${pmEsc(p.years||"")} ${p.kind==="friend"?"· друг":"· семья"}${myId&&p.owner&&p.owner!==myId&&p.owner!=="local"?" · вас пригласили":""}</small></span><span><button type="button" class="adb" data-room="${pmEsc(p.id)}" style="min-height:34px;padding:4px 10px;border-radius:4px;border:1px solid #16191D;background:#16191D;color:#fff;cursor:pointer">Войти</button></span></li>`).join("")||"<li><small>Пока ни одной комнаты.</small></li>"}</ul>
+        <div class="pm-row"><button type="button" data-new>+ Новая комната</button><button type="button" class="gh" data-x>Закрыть</button></div>`,(b,close)=>{b.querySelectorAll("[data-room]").forEach(x=>x.onclick=()=>{close();pmOpenPerson(x.dataset.room)});b.querySelector("[data-new]").onclick=()=>{close();pmPerson(null)}})}
+    function pmOpenPerson(id){PM.pid=id;try{localStorage.setItem("pm_pid",id)}catch(e){}if(lastHall===PM.prHi)pmFade(()=>{pmPut(PM.PR.x,PM.PR.z+3.6,0);pmFill("pr")});else pmGo("pr")}
+    async function pmPerson(p){const st=await pmInit();const mine=!p||!PM.me||!PM.me.id||p.owner===PM.me.id||p.owner==="local";if(p&&!mine){pmDlg(`<h3>${pmEsc(p.name)}</h3><p class="pm-s">${pmEsc(p.years||"")} · вас пригласили в эту комнату</p>${p.about?`<p>${pmEsc(p.about)}</p>`:""}<p class="pm-s">Вы можете принести сюда вещи: фото, слова, голос. Хозяин комнаты увидит их и одобрит.</p><div class="pm-row"><button type="button" data-add>Принести вещь</button><button type="button" class="gh" data-x>Закрыть</button></div>`,(b,close)=>{b.querySelector("[data-add]").onclick=()=>{close();pmForm({zone:"person",pid:p.id,host:p.owner})}});return}
+      p=p||{name:"",kind:"family",years:"",about:"",invited:[],access:"private",gone:false};
+      pmDlg(`<h3>${p.id?"Комната · "+pmEsc(p.name):"Новая комната"}</h3><label>Имя<input name="name" maxlength="80" value="${pmEsc(p.name)}"></label><div class="pm-two"><label>Кто<select name="kind"><option value="family"${p.kind==="family"?" selected":""}>семья</option><option value="friend"${p.kind==="friend"?" selected":""}>друг</option></select></label><label>Годы<input name="years" maxlength="40" placeholder="1931–2004" value="${pmEsc(p.years)}"></label></div>
+        <label>О человеке<textarea name="about" maxlength="2000">${pmEsc(p.about)}</textarea></label><label>Пригласить (почта через запятую)${PM.local?" — работает после входа на сайт":""}<input name="inv" value="${pmEsc((p.invited||[]).join(", "))}"></label>
+        <div class="pm-two"><label>Кто видит<select name="access"><option value="private"${p.access==="private"?" selected":""}>только я и приглашённые</option><option value="close"${p.access==="close"?" selected":""}>близкие</option><option value="all"${p.access==="all"?" selected":""}>все</option></select></label><label><span><input type="checkbox" name="gone"${p.gone?" checked":""} style="min-height:0;width:auto"> помним (свеча горит)</span></label></div>
+        <div class="pm-msg" data-m role="status"></div><div class="pm-row"><button type="button" data-save>${p.id?"Сохранить":"Создать и войти"}</button>${p.id?`<button type="button" class="warn" data-del>Удалить комнату</button>`:""}<button type="button" class="gh" data-x>Отмена</button></div>`,(b,close)=>{const $=s=>b.querySelector(s),m=$("[data-m]");
+        $("[data-save]").onclick=async()=>{const name=$("[name=name]").value.trim();if(!name){m.textContent="Нужно имя.";return}const row={id:p.id,name,kind:$("[name=kind]").value,years:$("[name=years]").value.trim(),about:$("[name=about]").value.trim(),access:$("[name=access]").value,gone:$("[name=gone]").checked,invited:$("[name=inv]").value.split(/[,;\s]+/).map(s=>s.trim().toLowerCase()).filter(s=>/@/.test(s)).slice(0,20)};
+          if(!row.id)delete row.id;try{const r=await st.savePerson(row);close();pmOpenPerson(r.id)}catch(e){m.textContent=pmErr(e)}};
+        const dl=$("[data-del]");if(dl)dl.onclick=async()=>{if(!dl.dataset.s){dl.dataset.s=1;dl.textContent="Точно? Вещи комнаты тоже уйдут";return}try{await st.delPerson(p.id);PM.pid="";close();pmFill("pr")}catch(e){m.textContent=pmErr(e)}}})}
+    function pmLiftMenu(){pmDlg(`<h3>Лифт «Святилища»</h3><p class="pm-s">Куда подняться</p><div class="pm-row" style="flex-direction:column"><button type="button" data-g="top">Вершина горы · рассвет и закат по настоящему времени</button><button type="button" data-g="gy">Галерея года · комната дня</button><button type="button" data-g="pr">Комнаты близких</button><button type="button" class="gh" data-x>Остаться</button></div>`,(b,close)=>{b.querySelectorAll("[data-g]").forEach(x=>x.onclick=()=>{close();const k=x.dataset.g;if(k==="top")teleGo("top");else pmGo(k)})})}
+
+    /* ---- действия по клику / E ---- */
+    function pmAct(o){const u=o.userData;if(u.pmDoor){if(u.pmDoor==="out")pmGo("sv");else pmDay(u.pmDoor==="prev"?-1:1);return true}if(u.pmLab==="date"){pmDatePick();return true}
+      if(u.pmLab==="add"){if(PM.view==="author"){PM.view="me";pmFill("gy");return true}pmForm({zone:"day"});return true}if(u.pmLab==="rooms"){pmRooms();return true}if(u.pmLab==="name"){const p=PM.people.find(q=>q.id===PM.pid);if(p)pmPerson(p);else pmRooms();return true}
+      if(u.pmAlbum){pmAlbum();return true}if(u.pmCandle){const k="pm_candle_"+PM.pid;let on=true;try{on=localStorage.getItem(k)!=="0";localStorage.setItem(k,on?"0":"1")}catch(e){}PM.candle.fl.visible=!on;snd.cue("chat");return true}
+      if(u.pmWell){pmWellEnter();return true}if(u.pmStone){if(PM.items.top[0]){const g=PM.dyn.top[0];pmCard(PM.items.top[0],g)}else if(PM.view==="author")pmToast("Камень пуст.");else pmForm({zone:"summit"});return true}
+      if(u.pm){pmCard(u.pm,PM.dyn[pmKeyOf(u.pm.zone)].includes(o)?o:null);return true}return false}
+
+    /* ---- взять в руки и поставить (T), режим правки (F8) ---- */
+    const pmRay=new T.Raycaster(),pmV=new T.Vector3(),pmN=new T.Vector3();
+    function pmKeyHere(){return lastHall===PM.gyHi?"gy":lastHall===PM.prHi?"pr":lastHall===TOP.hi?"top":""}
+    function pmCanEdit(it){return it&&(PM.local||!PM.me||!PM.me.id||it.host===PM.me.id||PM.me.owner&&it.access==="all")&&PM.view!=="author"}
+    function pmTakeG(g){if(!g||!g.userData.pm)return false;if(!pmCanEdit(g.userData.pm)){pmToast("Эту вещь может переставить только хозяин комнаты.");return true}PM.hold={g,from:{p:g.position.clone(),r:g.rotation.y,s:g.scale.x}};if(PM.btn)PM.btn.textContent="Поставить сюда · T";snd.cue("chat");pmToast("Подойдите к стене, столу или полке и нажмите T — вещь встанет туда. Esc — вернуть.");return true}
+    function pmTake(){if(PM.hold){pmPlace();return true}const k=pmKeyHere();if(!k)return false;const g=nearObj&&nearObj.userData.pm&&PM.dyn[k].includes(nearObj)?nearObj:PM.edit?PM.sel:null;return g?pmTakeG(g):false}
+    function pmHoldStep(){const g=PM.hold&&PM.hold.g;if(!g)return;cam.getWorldDirection(pmV);g.position.copy(cam.position).addScaledVector(pmV,1.3);g.position.y=Math.max(.3,Math.min(2.4,g.position.y));g.rotation.set(0,C.yaw,0)}
+    async function pmPlace(){const H=PM.hold;if(!H)return;const g=H.g,k=pmKeyHere()||pmKeyOf(g.userData.pm.zone),O=pmOrigin(k);cam.getWorldDirection(pmV);pmRay.set(cam.position,pmV);pmRay.far=6;g.visible=false;
+      const hit=pmRay.intersectObjects(PM.coll[k],false)[0];g.visible=true;let pos;
+      if(hit){pmN.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);if(Math.abs(pmN.y)<.5){const ry=Math.atan2(pmN.x,pmN.z);g.position.copy(hit.point).addScaledVector(pmN,.03);if(g.position.y<.6)g.position.y=1.5;g.rotation.set(0,ry,0);pos={w:"wall"}}
+        else{g.position.copy(hit.point);g.position.y+=.005;g.rotation.set(0,C.yaw,0);pos={w:"up"}}}
+      else{g.position.set(P.x-Math.sin(C.yaw)*1.1,.01,P.z-Math.cos(C.yaw)*1.1);g.rotation.set(0,C.yaw,0);pos={w:"up"}}
+      g.updateMatrixWorld(true);if(pos.w==="up"){const bb=new T.Box3().setFromObject(g),fy=hit?hit.point.y:0;g.position.y+=fy-bb.min.y+.003}
+      PM.hold=null;if(PM.btn)PM.btn.textContent="＋ В музей";pos=Object.assign(pos,{x:+(g.position.x-O.x).toFixed(3),y:+g.position.y.toFixed(3),z:+(g.position.z-O.z).toFixed(3),ry:+g.rotation.y.toFixed(3),s:+g.scale.x.toFixed(3)});
+      PM.undo.push({t:"pos",it:g.userData.pm,pos:g.userData.pm.pos||null});try{await PM.store.update(g.userData.pm.id,{pos});g.userData.pm.pos=pos;snd.cue("chat");pmToast("Место запомнено.")}catch(e){pmToast(pmErr(e))}}
+    function pmHoldCancel(){const H=PM.hold;if(!H)return;H.g.position.copy(H.from.p);H.g.rotation.set(0,H.from.r,0);PM.hold=null;if(PM.btn)PM.btn.textContent="＋ В музей"}
+    async function pmSavePos(g){const O=pmOrigin(pmKeyOf(g.userData.pm.zone)),old=g.userData.pm.pos||null;const pos={w:(old&&old.w)||"up",x:+(g.position.x-O.x).toFixed(3),y:+g.position.y.toFixed(3),z:+(g.position.z-O.z).toFixed(3),ry:+g.rotation.y.toFixed(3),s:+g.scale.x.toFixed(3)};
+      PM.undo.push({t:"pos",it:g.userData.pm,pos:old});try{await PM.store.update(g.userData.pm.id,{pos});g.userData.pm.pos=pos}catch(e){pmToast(pmErr(e))}}
+    function pmEditToggle(){const k=pmKeyHere();if(!k&&!PM.edit){if(typeof arrOk==="function"&&arrOk(lastHall)){arrOpen(!ARR.open);return}pmToast("F8 — правка в Галерее года, в комнатах близких и на вершине. В залах книги — «изменить расстановку».");return}
+      PM.edit=!PM.edit;if(PM.edit){PM.editEl=document.createElement("div");PM.editEl.className="pm-edit";PM.editEl.setAttribute("role","group");PM.editEl.setAttribute("aria-label","Режим правки");wrap.appendChild(PM.editEl);pmEditDraw()}else{if(PM.editEl)PM.editEl.remove();PM.editEl=null;pmSelect(null)}}
+    function pmSelect(g){if(PM.selBox){S.remove(PM.selBox);PM.selBox.geometry.dispose();PM.selBox=null}PM.sel=g;if(g){PM.selBox=new T.BoxHelper(g,0x7FE3CC);S.add(PM.selBox)}pmEditDraw()}
+    function pmEditDraw(){if(!PM.editEl)return;const it=PM.sel&&PM.sel.userData.pm;PM.editEl.innerHTML=`<b>Правка · F8</b><div>Наведите центр экрана на вещь — она выделится.</div><div><kbd>G</kbd>или<kbd>T</kbd> взять и поставить · <kbd>R</kbd> повернуть (Shift — обратно)</div><div><kbd>S</kbd> крупнее (Shift — мельче) · <kbd>Del</kbd> убрать</div><div><kbd>Ctrl</kbd>+<kbd>D</kbd> копия · <kbd>Ctrl</kbd>+<kbd>Z</kbd> отменить · ходить назад — <kbd>↓</kbd></div><div>Файлы с компьютера можно бросить прямо на стену.</div><div class="s">${it?pmEsc((PMK[it.kind]||"Вещь")+(it.caption?" · "+it.caption:it.text?" · "+String(it.text).slice(0,30):"")):"ничего не выбрано"}</div>`}
+    function pmEditPick(){const k=pmKeyHere();if(!PM.edit||!k||PM.hold)return;pmRay.setFromCamera({x:0,y:0},cam);pmRay.far=8;const h=pmRay.intersectObjects(PM.dyn[k],true)[0];let g=h&&h.object;while(g&&!g.userData.pm)g=g.parent;if(g&&g!==PM.sel&&PM.dyn[k].includes(g))pmSelect(g);if(PM.selBox)PM.selBox.update()}
+    async function pmUndo(){const u=PM.undo.pop();if(!u){pmToast("Отменять нечего.");return}try{if(u.t==="pos"){await PM.store.update(u.it.id,{pos:u.pos});u.it.pos=u.pos}else if(u.t==="del"){const r=Object.assign({},u.it);delete r.id;await PM.store.add(r,null)}else if(u.t==="add"){await PM.store.del(u.id)}pmFill(pmKeyOf(u.it?u.it.zone:u.zone));pmToast("Отменено.")}catch(e){pmToast(pmErr(e))}}
+    function pmKey(ev){const c=ev.code;if(typing(ev.target)||cust.isOpen||document.querySelector(".pm-dlg"))return false;
+      if(PM.well&&PM.well.on){if(c==="KeyE"||c==="Escape"||c==="Space"||c==="Enter"){ev.preventDefault();if(!ev.repeat)pmWellExit()}return true}
+      if(c==="F8"){ev.preventDefault();if(!ev.repeat)pmEditToggle();return true}
+      if(c==="KeyN"&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){if(!ev.repeat)pmForm();return true}
+      if(PM.hold&&c==="Escape"){pmHoldCancel();return true}
+      if(!PM.edit)return false;const g=PM.sel,ctl=ev.ctrlKey||ev.metaKey;
+      if(ctl&&c==="KeyZ"){ev.preventDefault();pmUndo();return true}
+      if(ctl&&c==="KeyD"){ev.preventDefault();if(g&&pmCanEdit(g.userData.pm)){const r=Object.assign({},g.userData.pm);delete r.id;delete r.owner;delete r.created_at;delete r.updated_at;delete r.status;{const O=pmOrigin(pmKeyOf(r.zone)),ry=g.rotation.y;r.pos={w:(r.pos&&r.pos.w)||"up",x:+(g.position.x-O.x+Math.cos(ry)*.45).toFixed(3),y:+g.position.y.toFixed(3),z:+(g.position.z-O.z-Math.sin(ry)*.45).toFixed(3),ry:+ry.toFixed(3),s:+g.scale.x.toFixed(3)}}
+        PM.store.add(r,null).then(n=>{if(n)PM.undo.push({t:"add",id:n.id,zone:r.zone});pmFill(pmKeyOf(r.zone));pmToast("Копия рядом.")}).catch(e=>pmToast(pmErr(e)))}return true}
+      if(ctl)return false;
+      if(c==="KeyG"){if(!ev.repeat){if(PM.hold)pmPlace();else if(g)pmTakeG(g)}return true}
+      if(!g)return c==="KeyR"||c==="KeyS"?(ev.preventDefault(),true):false;if(!pmCanEdit(g.userData.pm)){if(c==="KeyR"||c==="KeyS"||c==="Delete"||c==="Backspace"){pmToast("Эту вещь правит хозяин комнаты.");return true}return false}
+      if(c==="KeyR"){ev.preventDefault();g.rotation.y+=(ev.shiftKey?-1:1)*Math.PI/12;clearTimeout(PM.svT);PM.svT=setTimeout(()=>pmSavePos(g),500);return true}
+      if(c==="KeyS"){ev.preventDefault();const s=Math.max(.3,Math.min(3,g.scale.x*(ev.shiftKey?1/1.1:1.1)));g.scale.setScalar(s);clearTimeout(PM.svT);PM.svT=setTimeout(()=>pmSavePos(g),500);return true}
+      if(c==="Delete"||c==="Backspace"){ev.preventDefault();pmCard(g.userData.pm,g);return true}return false}
+    /* бросить файлы на стену: фото ложатся туда, куда указали */
+    function pmDrop(){const over=ev=>{if(pmKeyHere()&&ev.dataTransfer&&[...ev.dataTransfer.types].includes("Files")){ev.preventDefault();ev.dataTransfer.dropEffect="copy"}};canvas.addEventListener("dragover",over);
+      canvas.addEventListener("drop",async ev=>{const k=pmKeyHere();if(!k)return;ev.preventDefault();if(PM.view==="author"){pmToast("Это год автора — перейдите к своему году (табличка дня).");return}const F=[...ev.dataTransfer.files].filter(f=>/^image\//.test(f.type)).slice(0,12);if(!F.length)return;
+        const r=canvas.getBoundingClientRect(),mx=(ev.clientX-r.left)/r.width*2-1,my=-(ev.clientY-r.top)/r.height*2+1;pmRay.setFromCamera({x:mx,y:my},cam);pmRay.far=12;const hit=pmRay.intersectObjects(PM.coll[k],false)[0];const st=await pmInit(),O=pmOrigin(k);
+        if(k==="pr"&&!PM.pid){pmToast("Сначала создайте комнату человека.");return}let n=0;pmToast("Вешаем "+F.length+" фото…");
+        for(const f of F){let pos=null;if(hit){pmN.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);const p=hit.point.clone().addScaledVector(pmN,.03);if(Math.abs(pmN.y)<.5){const tg=new T.Vector3(-pmN.z,0,pmN.x);p.addScaledVector(tg,(n-(F.length-1)/2)*1.2);pos={w:"wall",x:+(p.x-O.x).toFixed(3),y:+Math.max(1.2,p.y).toFixed(3),z:+(p.z-O.z).toFixed(3),ry:+Math.atan2(pmN.x,pmN.z).toFixed(3),s:1}}
+            else pos={w:"up",x:+(p.x-O.x+n*.4).toFixed(3),y:+p.y.toFixed(3),z:+(p.z-O.z).toFixed(3),ry:C.yaw,s:.6}}
+          const [zone,zkey]=pmZk(k);const at=f.lastModified?new Date(f.lastModified).toISOString():null;try{await st.add({zone,zkey:k==="pr"?PM.pid:zkey,slot:pmSlotFor(zone,"photo"),kind:"photo",caption:f.name.replace(/\.[a-z0-9]+$/i,"").slice(0,80),access:"private",at:zone==="day"?new Date(PM.day+"T12:00").toISOString():at,pos},f);n++}catch(e){pmToast(pmErr(e));break}}
+        if(n){pmFill(k);pmToast("Повешено фото: "+n+".")}})}
+
+    /* ---- колодец бесконечного падения: отдельная сцена ---- */
+    function pmStoneTex(){const c=document.createElement("canvas");c.width=256;c.height=256;const g=c.getContext("2d");g.fillStyle="#3A3530";g.fillRect(0,0,256,256);for(let y=0;y<256;y+=32)for(let x=0;x<256;x+=64){const o=(y/32)%2?32:0;g.fillStyle=`rgb(${70+Math.random()*30|0},${62+Math.random()*26|0},${56+Math.random()*22|0})`;g.fillRect((x+o)%256+2,y+2,60,28)}
+      const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(6,8);return t}
+    function pmWellBuild(){const W={on:false,S:new T.Scene(),cam:new T.PerspectiveCamera(72,1,.1,90),seg:[],fl:[],depth:0,src:[],k:0,el:null};W.S.background=new T.Color(0x030405);W.S.fog=new T.Fog(0x030405,4,46);W.cam.rotation.order="YXZ";
+      W.S.add(new T.AmbientLight(0xffffff,.35));const lamp=new T.PointLight(0xFFD9A0,1.2,22);W.cam.add(lamp);W.S.add(W.cam);const tx=pmStoneTex(),mt=new T.MeshLambertMaterial({map:tx,side:T.BackSide});
+      for(let i=0;i<2;i++){const g=new T.Group(),sh=new T.Mesh(new T.CylinderGeometry(3.2,3.2,60,36,1,true),mt);g.add(sh);for(let r=0;r<10;r++){const ring=new T.Mesh(new T.TorusGeometry(3.15,.08,6,40),new T.MeshLambertMaterial({color:0x5A4E42}));ring.rotation.x=Math.PI/2;ring.position.y=-30+r*6;g.add(ring)}g.position.y=-i*60;W.S.add(g);W.seg.push(g)}
+      return W}
+    async function pmWellEnter(){if(!PM.well)PM.well=pmWellBuild();const W=PM.well;pmFade(()=>{W.on=true;W.depth=0;W.cam.position.set(0,0,0);wrap.classList.add("pm-inwell");if(!W.el){W.el=document.createElement("div");W.el.className="pm-well";W.el.innerHTML=`<b>Колодец</b><span data-d>падение</span><button type="button">Подняться · E</button>`;W.el.querySelector("button").onclick=pmWellExit;wrap.appendChild(W.el);stopFns.push(()=>W.el&&W.el.remove())}W.el.hidden=false});
+      /* что пролетает мимо: ваши дни — фото и мысли; гостю — открытый год автора */
+      const st=await pmInit();let L=[];try{if(PM.view==="author"||!PM.me||!PM.me.id&&!PM.local)L=await (window.Backend&&Backend.museum?Backend.museum.pub("day",null,null):[]);else L=PM.local?PML.get().items.filter(i=>i.zone==="day"):await Backend.museum.list({zone:"day",host:"me",limit:200})}catch(e){}
+      L=(L||[]).filter(i=>i.status!=="rejected"&&(i.file&&/^image\//.test(i.mime||"image/")&&i.kind!=="audio"||i.text));W.src=L.length?L:[{kind:"thought",text:"Здесь будут пролетать ваши дни — фото и мысли из Галереи года."},{kind:"thought",text:"Падать можно сколько угодно. Подняться — E."}];W.k=0;
+      W.fl.forEach(f=>{W.S.remove(f);f.geometry.dispose();if(f.material.map)f.material.map.dispose();f.material.dispose()});W.fl=[];for(let i=0;i<7;i++)pmWellSpawn(W,-8-i*6)}
+    function pmWellSpawn(W,y){const it=W.src[W.k++%W.src.length];const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,transparent:true,opacity:.92,fog:true}));
+      if(it.file){m.scale.set(1.3,1,1);PM.store.url(it.file).then(u=>{if(u)new T.TextureLoader().load(u,tx=>{if(T.sRGBEncoding)tx.encoding=T.sRGBEncoding;m.material.map=tx;m.material.needsUpdate=true;const a=tx.image.width/tx.image.height;if(isFinite(a))m.scale.set(a>=1?1.5:1.5*a,a>=1?1.5/a:1.5,1)})})}
+      else{const c=pmPaper(it);m.material.map=new T.CanvasTexture(c);m.scale.set(.75,1,1)}const a=Math.random()*Math.PI*2,r=1+Math.random()*1.4;m.position.set(Math.cos(a)*r,y,Math.sin(a)*r);m.userData.v=.6+Math.random()*.8;m.userData.sp=(Math.random()-.5)*.6;m.lookAt(0,y,0);W.S.add(m);W.fl.push(m)}
+    function pmWellStep(dt){const W=PM.well,v=5.5;W.depth+=v*dt;W.seg.forEach(g=>{g.position.y+=v*dt;if(g.position.y>45)g.position.y-=120});
+      W.fl.forEach(m=>{m.position.y+=(v*.55+m.userData.v)*dt;m.rotation.y+=m.userData.sp*dt});for(let i=W.fl.length-1;i>=0;i--){const m=W.fl[i];if(m.position.y>7){W.S.remove(m);m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose();W.fl.splice(i,1);pmWellSpawn(W,-40)}}
+      W.cam.aspect=cam.aspect;W.cam.updateProjectionMatrix();W.cam.rotation.set(Math.max(-1.5,Math.min(.6,C.pitch-1.15)),C.yaw,0);if(W.el){const d=W.el.querySelector("[data-d]");if(d)d.textContent="глубина "+Math.floor(W.depth)+" м"}}
+    function pmWellExit(){const W=PM.well;if(!W||!W.on)return;pmFade(()=>{W.on=false;wrap.classList.remove("pm-inwell");if(W.el)W.el.hidden=true;const a=PM.wellAt;if(a)pmPut(a.x+1.4,a.z-.2,-Math.PI/2)})}
+
+    /* ---- кадр: двери, окно, солнце на вершине, руки ---- */
+    function pmStep(dt,now){if(PM.hold)pmHoldStep();if(PM.edit&&now-(PM.pkT||0)>120){PM.pkT=now;pmEditPick()}
+      if(lastHall===PM.gyHi&&!PM.busy&&now>PM.lock){const dx=P.x-PM.GY.x,dz=P.z-PM.GY.z;if(Math.abs(dz)<.75&&(dx<-5.25||dx>5.25)){PM.lock=now+1500;pmDay(dx<0?-1:1)}else if(dz>4.3&&Math.abs(dx)<.75){PM.lock=now+1500;pmGo("sv")}}
+      if(lastHall===PM.prHi&&!PM.busy&&now>PM.lock){const dx=P.x-PM.PR.x,dz=P.z-PM.PR.z;if(dz>4.3&&Math.abs(dx)<.75){PM.lock=now+1500;pmGo("sv")}}
+      if(PM.candle&&lastHall===PM.prHi){let on=true;try{const v=localStorage.getItem("pm_candle_"+PM.pid);const p=PM.people.find(q=>q.id===PM.pid);on=v===null?true:v==="1"}catch(e){}PM.candle.fl.visible=on;if(on)PM.candle.fl.scale.set(1,1+Math.sin(now/90)*.12+Math.sin(now/37)*.06,1)}
+      if(PM.win&&!PM.win.userData.photo&&now-PM.winT>60000){PM.winT=now;const t=new T.CanvasTexture(pmSky(new Date()));if(PM.win.material.map)PM.win.material.map.dispose();PM.win.material.map=t;PM.win.material.needsUpdate=true}
+      if(TOP.sun&&now-PM.sunT>(lastHall===TOP.hi?5000:60000)){PM.sunT=now;pmSun()}}
+    /* солнце на вершине идёт по настоящему времени посетителя: восход около шести, закат около восьми вечера */
+    function pmSun(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,u=(h-6)/14,e=Math.sin(u*Math.PI),X=TOP.x,Z=TOP.z;const az=Math.PI*(1-u);
+      TOP.sun.position.set(X+Math.cos(az)*170,Math.max(-40,e*110-6),Z-Math.sin(az)*120-40);const [top,bot]=pmSkyCol(h),A=ATG[TOP.hi];if(!A)return;
+      const day=Math.max(0,Math.min(1,e*2+.2));A.sky.setRGB(top[0]/255,top[1]/255,top[2]/255);A.fog.setRGB(bot[0]/255,bot[1]/255,bot[2]/255);A.hi=.25+.75*day;A.ai=.12+.26*day;
+      TOP.sun.material.color.setRGB(1,.75+.2*day,.55+.35*day);TOP.sun.visible=e>-.12}
+
     function embDecor(z,fn){const n0=S.children.length,w0=walk.length;fn();S.children.slice(n0).forEach(o=>z.G.add(o));for(let i=w0;i<walk.length;i++){const r=walk[i],q=ezR(z,r);r[0]=q[0];r[1]=q[1];r[2]=q[2];r[3]=q[3]}}
     /* ---------- этап 35: зал поединков — за восточной стеной «Красоты». Ринг со спарринг-двойниками, груши со счётчиком, мишени для бросков,
        ящик с мячами, аптечка, «Вызов» — волна теней. Всё — без перехода и загрузки ---------- */
@@ -1707,7 +2066,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
         for(let i=0;i<3;i++){const n=FZ.npc("Тень",z.x0+8+i*3,z.z1+4+(i%2)*2,"#2A2A30");n.temp=true;n.hp=n.max=20+lvl*5;n.aggro=99;n.dmg=[3+lvl,6+lvl];n.spdK=1+lvl*.08;n.name0=n.name}
         try{snd.cue("found")}catch(e){}}}
     if(LB)libLayout();else if(MKW)mkLayout();else if(CLW)clLayout();else if(WORLD)wLayout();else{bLayout();
-      if(EZ){const kr=HALLZ.findIndex(h=>h.k==="kr"),kl=HALLZ.findIndex(h=>h.k==="kl");const a=embLayout(EZ.mk,mkLayout);link(kr,a);const b=embLayout(EZ.cl,clLayout);link(kl,b);link(b,b+1);fzLayout(a);tpLayout()}}
+      if(EZ){const kr=HALLZ.findIndex(h=>h.k==="kr"),kl=HALLZ.findIndex(h=>h.k==="kl");const a=embLayout(EZ.mk,mkLayout);link(kr,a);const b=embLayout(EZ.cl,clLayout);link(kl,b);link(b,b+1);fzLayout(a);tpLayout();pmLayout()}}
     /* VEST проверяется в обратном порядке: берег — после крыла */
     const hallAt=(zz,xx)=>{if(!WORLD&&xx!=null)for(let q=0;q<VEST.length;q++){const v=VEST[q];if(xx>=v[0]&&xx<=v[1]&&zz>=v[2]&&zz<=v[3])return v[4]}if(WORLD){if(xx!=null)for(let i=1;i<HALLZ.length;i++){const q=HALLZ[i].hit;if(xx>=q[0]&&xx<=q[1]&&zz>=q[2]&&zz<=q[3])return i}return 0}if(xx!=null){for(let q=0;q<BRQ.length;q++){const b=HALLZ[BRQ[q].hi].hit;if(xx>=b[0]&&xx<=b[1]&&zz>=b[2]&&zz<=b[3])return BRQ[q].hi}if(xx>BASE.xm)return xx>BASE2.xm?IB2:IB;if(xx<CORR.xm){for(let i=IC+1;i<HALLZ.length;i++){const q=HALLZ[i].hit;if(xx>=q[0]&&xx<=q[1]&&zz>=q[2]&&zz<=q[3])return i}return IC}}
       for(let i=0;i<NH;i++)if(zz<=HALLZ[i].z0+.1&&zz>=HALLZ[i].z1-.1)return i;return zz>0?0:NH-1};
@@ -2020,6 +2379,7 @@ cg.traverse(m=>m.userData.id="cards");cg.userData.label=cards.name;cg.userData.n
       if(ar==="cl"){const h=HALLZ.find(q=>q.k==="kl");if(h){P.x=-HW-2.2;P.z=h.z0-5.1;P.yaw=C.yaw=-Math.PI/2}}
       else if(ar==="mk"){const h=HALLZ.find(q=>q.k==="kr");if(h){P.x=0;P.z=h.z1-2.4;P.yaw=C.yaw=Math.PI}}
       else if(EZ&&(ar==="fzin"||ar==="topin")){const h=HALLZ.find(q=>q.k===(ar==="fzin"?"wfight":"wtop"));if(h){P.x=h.spawn.x;P.z=h.spawn.z;P.yaw=C.yaw=h.spawn.yaw}}
+      else if(EZ&&(ar==="gyin"||ar==="prin")){const O=ar==="gyin"?PM.GY:PM.PR;P.x=O.x;P.z=O.z+3.6;P.yaw=C.yaw=0}
       else if(EZ&&(ar==="clin"||ar==="mkin")){const z=ar==="clin"?EZ.cl:EZ.mk,w=ezW(z,0,-5);P.x=w[0];P.z=w[1];P.yaw=C.yaw=z.rot}}
     /* вертикаль (этап 4, этап 9): прыжок с вершиной ≈0,84 м (точное интегрирование — высота не зависит от частоты кадров): со стоящего
        места и с разбега хватает на стол 0,75 м и столешницу 0,9 м; ступенька без прыжка до 0,22 м, в воздухе — подхват края до 0,12 м.
@@ -2089,6 +2449,7 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
     const gestNow=()=>GS.waveT>0?"wave":GS.sit?"sit":"";
     const gOk=v=>v==="wave"||v==="sit"?v:"";
     const kd=ev=>{
+      if(pmKey(ev))return;
       /* этап 23: E при открытой карточке вещи закрывает её */
       if(ev.code==="KeyE"&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!cust.isOpen){const ov=document.querySelector(".overlay"),t=ev.target;
         if(ov&&!document.querySelector(".lbx,.loupe")&&!(t&&t.closest&&t.closest("input,textarea,select,[contenteditable]"))){ev.preventDefault();const x=ov.querySelector("button.x");if(x)x.click();else ov.remove();try{canvas.focus({preventScroll:true})}catch(e){}return}}
@@ -2271,7 +2632,7 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
         const w=new T.Group(),inner=new T.Group();inner.add(cl);w.add(inner);w.userData.shared=true;w.userData.hs=Math.min(1,.3/mx);w.userData.ws=1;o.visible=false;
         return {group:w,color:(o.material.color?o.material.color.getHex():0xCCCCCC),home:{x:ct.x,y:ct.y,z:ct.z},restore(){o.visible=true}}}
       return null}
-    function holdToggle(){if(HOLD.on){holdDrop();return}{const it=looseNear();if(it){looseTake(it);return}}if(FIGHT_HOOK.take&&FIGHT_HOOK.take())return;let id="",pr=null,home=null;
+    function holdToggle(){if(pmTake())return;if(HOLD.on){holdDrop();return}{const it=looseNear();if(it){looseTake(it);return}}if(FIGHT_HOOK.take&&FIGHT_HOOK.take())return;let id="",pr=null,home=null;
       if(INS.on){id=INS.id;insClose()}else if(!WORLD&&nearObj&&nearObj.userData.id&&OBJM[nearObj.userData.id]){id=nearObj.userData.id;if(BOOKPED[id]!==nearObj){const n_=nearObj,bs_=new T.Box3().setFromObject(n_).getSize(new T.Vector3());/* в руку — то, что в руку помещается: не стена, не башня */
           if(Math.max(bs_.x,bs_.y,bs_.z)>1.7)id=null;else{n_.visible=false;HOLD.restore=()=>{n_.visible=true};home={x:n_.position.x,y:n_.position.y,z:n_.position.z}}}}
       else if(LB){const b=libPickC();if(b)id="book:"+b.color.toString(16)}
@@ -2287,7 +2648,7 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
       const g=HOLD.g.clone();g.userData=Object.assign({},HOLD.g.userData,{shared:true});g.traverse(x=>{if(x.material)x.material=x.material.clone()});g.scale.setScalar(HOLD.g.userData.hs||1);g.position.set(.22,-.14,-.55);g.rotation.set(.1,-.5,0);HOLD.fp=g;HOLD.S.add(g)}
     window.__mzSmallProps=()=>{const out=[];((PROPS&&PROPS.meshes)||[]).forEach(me=>{if(!me.visible)return;(me.userData.items||[]).forEach(it=>{if(it.geo===PROPS.G.plane||it.v0==null)return;it.m.decompose(prP,prQ,prS);if(Math.max(Math.abs(prS.x),Math.abs(prS.y),Math.abs(prS.z))<=.3&&Math.min(Math.abs(prS.x),Math.abs(prS.y),Math.abs(prS.z))>=.07&&prP.y>.7&&prP.y<1.3)out.push([+prP.x.toFixed(2),+prP.y.toFixed(2),+prP.z.toFixed(2)])})});return out};
     stopFns.push(()=>{holdFree(HOLD.g);holdFree(HOLD.fp);if(HOLD.lod)HOLD.lod.th.visible=true;if(HOLD.restore)try{HOLD.restore()}catch(e){}});
-    function activate(o){if(locked())document.exitPointerLock();pause();if(o.userData.lift){liftOpen();return}if(o.userData.pill){pillCard();return}if(o.userData.dno){dnoOpen();return}if(o.userData.mkc){mkCard(o.userData.mkc);return}if(o.userData.gofl){goFloor(o.userData.gofl,o.userData.label);return}if(o.userData.tele){teleGo(o.userData.tele);return}if(o.userData.sobj){wOpenObj(o);return}if(o.userData.photo){openPhoto(o.userData.photo);return}if(o.userData.go){snd.cue("chat");const nav=(window.__APP&&window.__APP.go)||window.__goMsgs;if(nav)nav(o.userData.go);return}if(o.userData.id){if(INS.on&&INS.id===o.userData.id){insCard();return}if(markFound(o.userData.id))snd.cue("found");if(opt.onObj)opt.onObj(o.userData.id)}}
+    function activate(o){if(locked())document.exitPointerLock();pause();if(pmAct(o))return;if(o.userData.tele==='top'&&EZ){pmLiftMenu();return}if(o.userData.lift){liftOpen();return}if(o.userData.pill){pillCard();return}if(o.userData.dno){dnoOpen();return}if(o.userData.mkc){mkCard(o.userData.mkc);return}if(o.userData.gofl){goFloor(o.userData.gofl,o.userData.label);return}if(o.userData.tele){teleGo(o.userData.tele);return}if(o.userData.sobj){wOpenObj(o);return}if(o.userData.photo){openPhoto(o.userData.photo);return}if(o.userData.go){snd.cue("chat");const nav=(window.__APP&&window.__APP.go)||window.__goMsgs;if(nav)nav(o.userData.go);return}if(o.userData.id){if(INS.on&&INS.id===o.userData.id){insCard();return}if(markFound(o.userData.id))snd.cue("found");if(opt.onObj)opt.onObj(o.userData.id)}}
 
     /* ---------- этап 27: таблетка и регулируемый сон ---------- */
     const DREAM={k:0,t0:0,dur:0,el:null,line:-1};
@@ -3654,7 +4015,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
           R_.list.push(["скрытая дверь (закрыта)",dr.wall,0])});
         const L=ROOMB;(r.props||[]).forEach(p=>{const f=L[p[0]];if(f)f(K,R_,p[1],p[2],p[3]||{})})});
     })();
-    if(WORLD&&!LB&&!MKW&&!CLW)wDecor();if(MKW)mkDecor();if(CLW)clDecor();if(BOOK){if(EZ){embDecor(EZ.mk,mkDecor);embDecor(EZ.cl,clDecor);fzDecor();tpDecor();{const sv=HALLZ.find(h=>h.k==="sv");if(sv)TOP.lifts.unshift(skyLift(-HW+.5,sv.z0-2.6,Math.PI/2,"Святилище","top"))}}bookPill();bookClubDoor()}
+    if(WORLD&&!LB&&!MKW&&!CLW)wDecor();if(MKW)mkDecor();if(CLW)clDecor();if(BOOK){if(EZ){embDecor(EZ.mk,mkDecor);embDecor(EZ.cl,clDecor);fzDecor();tpDecor();{const sv=HALLZ.find(h=>h.k==="sv");if(sv)TOP.lifts.unshift(skyLift(-HW+.5,sv.z0-2.6,Math.PI/2,"Святилище","top"))}pmDecor()}bookPill();bookClubDoor()}
     const PR=PROPS.finish();
     if(BOOK)bookLate();
     /* этап 9: фотографии владельца — ленивая загрузка, крупный просмотр (просмотрщик сайта, если он доступен как window.__lightbox(src, подпись, opener); иначе — свой) */
@@ -3773,7 +4134,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
     const titleEl=hud.querySelector(".mz-title");let titleT=0;stopFns.push(()=>clearTimeout(titleT));
     function showTitle(i){const h=HALLZ[i];titleEl.textContent="";const b=document.createElement("b"),sm=document.createElement("small");b.textContent=TN(h.k);
       if(WORLD){sm.textContent=h.world==="r"?(isHallRow(h.space)?"зал автора сайта"+(h.space.descr?" · "+String(h.space.descr).slice(0,120):""):"пространство посетителя · автор: "+(h.space.author||"посетитель")+(h.space.status!=="approved"?" · "+(W_ST[h.space.status]||h.space.status):"")):(MKW?"всё лежит так, как ты хотел":CLW?"вход для своих · до среды":WR.length?"пространства посетителей: "+WR.length:"здесь пока нет пространств");titleEl.append(b,sm);titleEl.classList.add("on");clearTimeout(titleT);titleT=setTimeout(()=>titleEl.classList.remove("on"),2600);return}
-      sm.textContent=h.abr?"Зал автора сайта · вход из зала «"+HN(SPEC[h.par].k)+"»":h.branch?"Боковая ветка у «Квартир»":h.k==="wmk"?"за «Красотой» · всё лежит так, как ты хотел":h.k==="wcl"?"крыло клуба · вход для своих · до среды":h.k==="wbch"?"берег за крылом клуба · проект «Океан»":h.k==="wfight"?"из супермаркета · F — удар · R — блок · Q — бросок":h.k==="wtop"?"лифт из «Святилища» · над облаками":h.side?"Боковой зал у «Предметов» · бегать, лазать, прыгать":`Зал ${i+1} из ${NH} · найдено ${fc.h[h.k]||0} из ${TOT[h.k]||0}`;titleEl.append(b,sm);
+      sm.textContent=h.abr?"Зал автора сайта · вход из зала «"+HN(SPEC[h.par].k)+"»":h.branch?"Боковая ветка у «Квартир»":h.k==="wmk"?"за «Красотой» · всё лежит так, как ты хотел":h.k==="wcl"?"крыло клуба · вход для своих · до среды":h.k==="wbch"?"берег за крылом клуба · проект «Океан»":h.k==="wfight"?"из супермаркета · F — удар · R — блок · Q — бросок":h.k==="wtop"?"лифт из «Святилища» · над облаками":h.k==="wgy"?"комната дня · двери во вчера и в завтра · N — положить вещь":h.k==="wpr"?"портрет, вещи, голос, слова, альбом, свеча":h.side?"Боковой зал у «Предметов» · бегать, лазать, прыгать":`Зал ${i+1} из ${NH} · найдено ${fc.h[h.k]||0} из ${TOT[h.k]||0}`;titleEl.append(b,sm);
       /* этап 12: подпись автора из оформления зала */{const nt_=h.Q?(h.Q.s.hall&&h.Q.s.hall.note)||h.Q.s.descr:HS[h.k]&&HS[h.k].note;if(nt_){const nt=document.createElement("small");nt.className="mz-hsnote";nt.textContent=String(nt_).slice(0,300);titleEl.append(nt)}}titleEl.classList.add("on");clearTimeout(titleT);titleT=setTimeout(()=>titleEl.classList.remove("on"),2600)}
 
     /* мини-карта: сверху — окрестность в масштабе (вперёд по анфиладе — вправо), снизу — все девять залов; нажатие на зал переносит туда */
@@ -3896,6 +4257,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
     function frame(now){
       if(stopped)return;const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
       const W=canvas.clientWidth,H=canvas.clientHeight;if(canvas.width!==Math.floor(W*R.getPixelRatio())||canvas.height!==Math.floor(H*R.getPixelRatio())){R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}
+      if(PM.well&&PM.well.on){pmWellStep(dt);R.render(PM.well.S,PM.well.cam);raf=requestAnimationFrame(frame);return}
       const fp=fpMode();
       /* ввод → желаемая скорость относительно камеры */
       let f=0,s=0,turn=0;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyA)s-=1;if(keys.KeyD)s+=1;
@@ -3938,10 +4300,10 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       if(hi!==lastHall){lastHall=hi;const hz=HALLZ[hi];try{if(window.Backend&&Backend.track&&hz)Backend.track("hall",String(hz.space&&hz.space.title||hz.k||"").slice(0,80))}catch(e){}whereEl.textContent=TN(hz.k);whereSm.textContent=WORLD?(hz.world==="r"?(isHallRow(hz.space)?"ЗАЛ АВТОРА":"ПРОСТРАНСТВО ПОСЕТИТЕЛЯ"):(WF.floor==="mk"?"СУПЕРМАРКЕТ · ЭТАЖ М":WF.floor==="cl"?"КЛУБ ЭНТУЗИАСТОВ · КРЫЛО":"ЭТАЖ "+wLab(WF.floor))):hz.abr?"ЗАЛ АВТОРА":hz.branch?"БОКОВАЯ ВЕТКА":hz.side?"БОКОВОЙ ЗАЛ":`ЗАЛ ${hi+1} ИЗ ${NH}`;
         bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.h===hi)));updFound();showTitle(hi);mapDirty=true}
       /* этап 13: из ветки зала автора видны её зал и соседи — дальние слои не отключаются */
-      const ab_=!!HALLZ[hi].abr||!!HALLZ[hi].emb||/^w(fight|top)$/.test(HALLZ[hi].k);if(BOOK&&(hi>=IB&&!ab_)!==farOff){farOff=hi>=IB&&!ab_;if(farOff)cam.layers.disable(FAR);else cam.layers.enable(FAR)}
+      const ab_=!!HALLZ[hi].abr||!!HALLZ[hi].emb||/^w(fight|top|gy|pr)$/.test(HALLZ[hi].k);if(BOOK&&(hi>=IB&&!ab_)!==farOff){farOff=hi>=IB&&!ab_;if(farOff)cam.layers.disable(FAR);else cam.layers.enable(FAR)}
       {const mo=BOOK&&hi>=IB&&hi!==IB&&!ab_;if(mo!==midOff){midOff=mo;if(mo)cam.layers.disable(MID);else cam.layers.enable(MID)}}
       {const no=HALLZ[hi].branch==="r"||hi===IB2;if(no!==nearOff){nearOff=no;if(no)cam.layers.disable(NEAR);else cam.layers.enable(NEAR)}}
-      stepAir(dt);stepLights();stepDbl(dt,t,hi);stepProps(hi,t,dt);if(BOOK){stepNiche(t,hi);stepTower(t,hi);stepEmb(hi)}stepPhotos(hi);if(BOOK)hsStep(hi);if(LB)libStep(dt,now);else if(MKW)mkStep(now);else if(CLW)clStep(now);if(EZ){clStep(now);fzStep(dt,now);teleStep(dt)}else if(WORLD)stepWorld(hi,now);else stepBranch(hi,now);dreamStep(now);if(LB)dnoStep(dt,now);if(BOOK){krDoorStep(now);klDoorStep()}if(hi!==arrSync.h){arrSync.h=hi;arrSync(hi)}mus.want(HALLZ[hi].room&&HALLZ[hi].room.mus||HALLZ[hi].k);
+      stepAir(dt);stepLights();stepDbl(dt,t,hi);stepProps(hi,t,dt);if(BOOK){stepNiche(t,hi);stepTower(t,hi);stepEmb(hi)}stepPhotos(hi);if(BOOK)hsStep(hi);if(LB)libStep(dt,now);else if(MKW)mkStep(now);else if(CLW)clStep(now);if(EZ){clStep(now);fzStep(dt,now);teleStep(dt);pmStep(dt,now)}else if(WORLD)stepWorld(hi,now);else stepBranch(hi,now);dreamStep(now);if(LB)dnoStep(dt,now);if(BOOK){krDoorStep(now);klDoorStep()}if(hi!==arrSync.h){arrSync.h=hi;arrSync(hi)}mus.want(HALLZ[hi].room&&HALLZ[hi].room.mus||HALLZ[hi].k);
       /* звуковые постели: тот же переход у проёмов, что и у воздуха залов (±2,5 м) */
       if(now-(frame._am||0)>120){const ddt=(now-(frame._am||now))/1000;frame._am=now;const {i,j,t:tt}=blendAt(P.x,P.z),W={};
         W[HALLZ[i].k]=1-tt;if(j!==i)W[HALLZ[j].k]=tt;snd.mix(W,ddt)}
@@ -4153,7 +4515,7 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       return {punch,throw_,step,hurt,dblBusy,hud,get blk(){return F.blk},get hp(){return F.hp},state:F}})();
     canvas.__mz.fight=FIGHT;
     canvas.__mz.probe=()=>{let a=null,b=null,e="";try{a=propTake(true)}catch(x){e+="p:"+x.message}try{b=meshTake(true)}catch(x){e+=" m:"+x.message}return {a,b,e,near:!!nearObj}};
-    canvas.__mz.goZone=k=>{if(!EZ)return false;if(k==="fz"||k==="top"){const h=HALLZ.find(q=>q.k===(k==="fz"?"wfight":"wtop"));if(!h)return false;P.x=h.spawn.x;P.z=h.spawn.z;P.y=0;P.yaw=C.yaw=h.spawn.yaw;V.x=V.z=V.vy=0;V.ground=true;airSnap=true;mapDirty=true;return true}const z=k==="cl"?EZ.cl:k==="mk"?EZ.mk:null;if(!z)return false;const w=ezW(z,0,-5);P.x=w[0];P.z=w[1];P.y=0;P.yaw=C.yaw=z.rot;V.x=V.z=V.vy=0;V.ground=true;mapDirty=true;return true};
+    canvas.__mz.pm=PM;canvas.__mz.scene=S;canvas.__mz.pmEdit=on=>{if(on&&PM.edit)return;pmEditToggle()};canvas.__mz.goZone=k=>{if(!EZ)return false;if(k==='gy'||k==='pr')return pmGo(k,true);if(k==="fz"||k==="top"){const h=HALLZ.find(q=>q.k===(k==="fz"?"wfight":"wtop"));if(!h)return false;P.x=h.spawn.x;P.z=h.spawn.z;P.y=0;P.yaw=C.yaw=h.spawn.yaw;V.x=V.z=V.vy=0;V.ground=true;airSnap=true;mapDirty=true;return true}const z=k==="cl"?EZ.cl:k==="mk"?EZ.mk:null;if(!z)return false;const w=ezW(z,0,-5);P.x=w[0];P.z=w[1];P.y=0;P.yaw=C.yaw=z.rot;V.x=V.z=V.vy=0;V.ground=true;mapDirty=true;return true};
     canvas.__mz.shot=(w)=>{try{R.render(S,cam);const src=R.domElement,k=Math.min(1,(w||640)/src.width),c=document.createElement("canvas");c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext("2d").drawImage(src,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.62)}catch(e){return ""}};
     canvas.__mz.loose=()=>LOOSE.map(it=>[it.id,+it.g.position.x.toFixed(2),+it.g.position.y.toFixed(2),+it.g.position.z.toFixed(2)]);canvas.__mz.hold=()=>HOLD.on?HOLD.id:"";
     hint0();syncView();raf=requestAnimationFrame(frame);
