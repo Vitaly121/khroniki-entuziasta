@@ -136,6 +136,11 @@ let hasSes=false;try{hasSes=Object.keys(localStorage).some(k=>/^sb-.+-auth-token
 const SP_FLOORS=["551","43","17","-1"];
 const SP_LIM={spaces:3,objects:24,fileBytes:2*1024*1024,maxSide:1600,targetBytes:600*1024,types:["image/jpeg","image/png","image/webp"]};
 const SP_MSG={
+  museum_video_type:"Выберите видео MP4 (предпочтительно H.264).",
+  museum_track_type:"Для трека выберите файл MP3, M4A или OGG.",museum_track_size:"Аудиофайл должен быть не больше 6 МБ.",museum_track_setup:"Для музыки комнат нужно обновить сервер (schema11).",museum_track_title:"Укажите название трека.",museum_archive_size:"Слишком много записей: попробуйте выгрузить их по месяцам.",
+  museum_video_size:"Видео должно быть не больше 6 МБ.",
+  museum_video_scope:"Видео можно сохранить только для себя, в комнате дня.",
+  museum_video_setup:"Хранилище видео ещё не настроено. Выполните server/schema9.sql в Supabase.",
   login:"Войдите, чтобы продолжить.",
   limit_spaces:"У вас уже 3 пространства — это предел. Удалите одно, чтобы создать новое.",
   limit_objects:"В пространстве уже 24 предмета — это предел.",
@@ -199,7 +204,7 @@ async function spPrepare(file,onProgress,lim){lim=lim||{};const MAXS=lim.maxSide
   return out}
 async function spUpload(file,opts){opts=opts||{};const me=await spNeedMe();const onP=opts.onProgress;
   const prep=await spPrepare(file,onP,opts.lim);
-  const folder=opts.book?"book":me.id;if(opts.book&&!me.owner)throw spFail("not_permitted");
+  const folder=opts.book?"book":me.id;if(opts.book&&!me.owner&&!(await spEditor()))throw spFail("not_permitted");
   const path=folder+"/"+spRand()+(prep.type==="image/webp"?".webp":".jpg");
   if(onP)onP({stage:"upload",p:.5});
   const sb=await client();
@@ -233,6 +238,14 @@ async function spDecorate(rows){rows=rows||[];if(!rows.length)return rows;const 
   const objs=await spRun(sb.from("space_objects").select("space").in("space",rows.map(r=>r.id)));const cnt={};(objs||[]).forEach(o=>cnt[o.space]=(cnt[o.space]||0)+1);
   let names={};try{names=await user.profiles([...new Set(rows.map(r=>r.owner))])}catch(e){}
   return rows.map(r=>Object.assign({},r,{room:spRoom(r.room),kind:spIsHall(r)?"hall":"visitor",hall:spIsHall(r)?haNorm(r.hall):{},count:cnt[r.id]||0,author:spIsHall(r)?"автор сайта":(names[r.owner]&&names[r.owner].name)||"посетитель",cover:spCover(r.room)}))}
+/* Optional presentation overlay: no writes to visitor or source objects. */
+async function publishedPlacement(sb,rows){
+  const ids=rows.filter(s=>spIsHall(s)&&s.status==="approved").map(s=>s.id);
+  if(!ids.length)return {};
+  let timeout;
+  try{return (await Promise.race([spRun(sb.rpc("museum_project_placement_read",{p_halls:ids})),new Promise(r=>timeout=setTimeout(()=>r(null),550))]))||{}}
+  catch(_){return {}}finally{clearTimeout(timeout)}
+}
 const spaces={
   FLOORS:SP_FLOORS,LIMITS:SP_LIM,SIZES:SP_SIZES,message:c=>SP_MSG[c&&c.code||c]||SP_MSG.failed,url:spUrl,pathOk:spPathOk,normRoom:spRoom,normPlace:spPlace,roomImages:spRoomImgs,
   me:spMe,
@@ -240,8 +253,8 @@ const spaces={
     await spCols();return (await spDecorate(await spRun(sb.from("spaces").select(SP_COLS).eq("floor",String(floor)).eq("status","approved").order("updated_at",{ascending:false}).limit(200)))).filter(r=>!spIsHall(r))},
   async mine(){const me=await spNeedMe();const sb=await client();await spCols();return spDecorate(await spRun(sb.from("spaces").select(SP_COLS).eq("owner",me.id).order("created_at",{ascending:true})))},
   async get(id){const sb=await client();await spCols();const rows=await spRun(sb.from("spaces").select(SP_COLS).eq("id",String(id)).limit(1));if(!rows||!rows.length)throw spFail("not_found");
-    const [s]=await spDecorate(rows);const objs=await spRun(sb.from("space_objects").select(OB_COLS).eq("space",s.id).order("sort",{ascending:true}));
-    s.objects=(objs||[]).map(o=>Object.assign({},o,{place:spPlace(o.place),url:spUrl(o.img)})).sort((a,b)=>(a.sort-b.sort)||String(a.id).localeCompare(String(b.id)));
+    const [s]=await spDecorate(rows);const [objs,placements]=await Promise.all([spRun(sb.from("space_objects").select(OB_COLS).eq("space",s.id).order("sort",{ascending:true})),publishedPlacement(sb,[s])]);
+    s.objects=(objs||[]).map(o=>Object.assign({},o,{place:spPlace(placements[o.id]||o.place),url:spUrl(o.img)})).sort((a,b)=>(a.sort-b.sort)||String(a.id).localeCompare(String(b.id)));
     const me=await spMe();s.mine=!!me.id&&(s.owner===me.id);s.canEdit=s.mine||me.owner;return s},
   async create(f){await spNeedMe();f=f||{};const sb=await client();await spCols();
     const row={floor:String(f.floor),title:String(f.title||"").trim().slice(0,60),descr:String(f.descr||"").slice(0,600),room:spRoom(f.room)};
@@ -287,8 +300,8 @@ const spaces={
     const by=new Map();(pub||[]).concat(own||[]).forEach(r=>by.set(r.id,r));
     const rows=(await spDecorate([...by.values()])).filter(r=>!(spIsHall(r)&&r.hall.dock&&r.hall.dock.hall)).sort((a,b)=>String(a.created_at||"").localeCompare(String(b.created_at||""))||String(a.id).localeCompare(String(b.id)));
     if(!rows.length)return [];
-    const objs=await spRun(sb.from("space_objects").select(OB_COLS).in("space",rows.map(r=>r.id)));const os={};
-    (objs||[]).forEach(o=>(os[o.space]=os[o.space]||[]).push(Object.assign({},o,{place:spPlace(o.place),url:spUrl(o.img)})));
+    const [objs,placements]=await Promise.all([spRun(sb.from("space_objects").select(OB_COLS).in("space",rows.map(r=>r.id))),publishedPlacement(sb,rows)]);const os={};
+    (objs||[]).forEach(o=>(os[o.space]=os[o.space]||[]).push(Object.assign({},o,{place:spPlace(placements[o.id]||o.place),url:spUrl(o.img)})));
     return rows.map(s=>Object.assign(s,{objects:(os[s.id]||[]).sort((a,b)=>(a.sort-b.sort)||String(a.id).localeCompare(String(b.id))),mine:!!me.id&&s.owner===me.id,canEdit:(!!me.id&&s.owner===me.id)||me.owner}))},
   /* часть 2: расстановка в 3D — записать place предмета и вернуть статус пространства (база сама возвращает на проверку) */
   async place(id,place){const o=await spaces.updateObject(id,{place});const sb=await client();
@@ -324,7 +337,7 @@ const halls={
   /* все залы автора (все этажи) с предметами; без полей schema4 в базе — пусто */
   load(opts){opts=opts||{};if(haP&&!opts.fresh)return haP;haP=(async()=>{const sb=await client();const cols=await spCols();if(cols===SP_COLS0)return [];
       const rows=await spDecorate(await spRun(sb.from("spaces").select(SP_COLS).eq("kind","hall").order("created_at",{ascending:true}).limit(200)));if(!rows.length)return [];
-      const objs=await spRun(sb.from("space_objects").select(OB_COLS).in("space",rows.map(r=>r.id)));const os={};(objs||[]).forEach(o=>(os[o.space]=os[o.space]||[]).push(Object.assign({},o,{place:spPlace(o.place),url:spUrl(o.img)})));
+      const [objs,placements]=await Promise.all([spRun(sb.from("space_objects").select(OB_COLS).in("space",rows.map(r=>r.id))),publishedPlacement(sb,rows)]);const os={};(objs||[]).forEach(o=>(os[o.space]=os[o.space]||[]).push(Object.assign({},o,{place:spPlace(placements[o.id]||o.place),url:spUrl(o.img)})));
       const me=await spMe();return rows.filter(spIsHall).map(s=>Object.assign(s,{objects:(os[s.id]||[]).sort((a,b)=>(a.sort-b.sort)||String(a.id).localeCompare(String(b.id))),mine:!!me.id&&s.owner===me.id,canEdit:!!me.owner}))})();
     haP.catch(()=>{haP=null});return haP},
   async create(f){await haNeedAdmin();f=f||{};const sb=await client();await spCols();
@@ -332,7 +345,7 @@ const halls={
     if(SP_FLOORS.indexOf(row.floor)<0||!row.title)throw spFail("invalid");if(JSON.stringify(row.hall).length>HA_LIM.bytes)throw spFail("invalid");
     const d=await spRun(sb.from("spaces").insert(row).select(SP_COLS));if(!d||!d.length)throw spFail("not_permitted");haP=null;if(!spIsHall(d[0]))throw spFail("not_permitted");return (await spDecorate(d))[0]},
   /* правка зала: название, подпись, этаж, комната (размер, поверхности), hall (стыковка, картины, свет, подпись при входе); ненужные картинки удаляются */
-  async save(id,f){await haNeedAdmin();f=f||{};const cur=await spaces.get(id);if(!spIsHall(cur))throw spFail("not_permitted");const row={};
+  async save(id,f){await spNeedEditor();f=f||{};const cur=await spaces.get(id);if(!spIsHall(cur))throw spFail("not_permitted");const row={};
     if("floor" in f){if(SP_FLOORS.indexOf(String(f.floor))<0)throw spFail("invalid");row.floor=String(f.floor)}
     if("title" in f){row.title=String(f.title||"").trim().slice(0,60);if(!row.title)throw spFail("invalid")}
     if("descr" in f)row.descr=String(f.descr||"").slice(0,600);
@@ -344,7 +357,7 @@ const halls={
     void keep;return n},
   /* удалить зал: строка, предметы и все картинки (стены, картины, предметы) */
   async remove(id){await haNeedAdmin();const s=await spaces.get(id);if(!spIsHall(s))throw spFail("not_permitted");const r=await spaces.remove(id);haP=null;return r},
-  uploadImage(file,opts){opts=opts||{};return haNeedAdmin().then(()=>spUpload(file,{onProgress:opts.onProgress,lim:{maxSide:HA_LIM.maxSide,targetBytes:HA_LIM.targetBytes}}))},
+  uploadImage(file,opts){opts=opts||{};return spNeedEditor().then(()=>spUpload(file,{onProgress:opts.onProgress,lim:{maxSide:HA_LIM.maxSide,targetBytes:HA_LIM.targetBytes}}))},
   removeImages(paths){return spRemoveFiles((paths||[]).filter(spPathOk))}
 };
 /* правки предметов книги: читают все, пишут только админы */
@@ -353,15 +366,15 @@ const objEdits={
   url:spUrl,
   load(opts){opts=opts||{};if(oeP&&!opts.fresh)return oeP;oeP=(async()=>{const sb=await client();const d=await spRun(sb.from("obj_edits").select("id,data,updated_at").limit(5000));const out={};(d||[]).forEach(r=>{if(r&&typeof r.id==="string"&&r.data&&typeof r.data==="object")out[r.id]=r.data});return out})();
     oeP.catch(()=>{oeP=null});return oeP},
-  async save(id,data){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");id=String(id);if(!id||id.length>40)throw spFail("invalid");
+  async save(id,data){const me=await spNeedEditor();id=String(id);if(!id||id.length>40)throw spFail("invalid");
     if(JSON.stringify(data).length>7000)throw spFail("invalid");const sb=await client();
     const ex=await spRun(sb.from("obj_edits").select("id").eq("id",id).limit(1));
     const d=await spRun(ex&&ex.length?sb.from("obj_edits").update({data,updated_by:me.id,updated_at:new Date().toISOString()}).eq("id",id).select("id,data"):sb.from("obj_edits").insert({id,data,updated_by:me.id}).select("id,data"));
     if(!d||!d.length)throw spFail("not_permitted");oeP=null;return d[0]},
-  async remove(id){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");const sb=await client();
+  async remove(id){const me=await spNeedEditor();const sb=await client();
     const d=await spRun(sb.from("obj_edits").delete().eq("id",String(id)).select("id"));oeP=null;return {id:String(id),removed:(d||[]).length}},
   /* часть 2: место предмета книги в 3D-музее (data.pos); pos=null — вернуть автоматическое; остальные правки сохраняются */
-  async setPos(id,pos){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");id=String(id);const sb=await client();
+  async setPos(id,pos){const me=await spNeedEditor();id=String(id);const sb=await client();
     const cur=await spRun(sb.from("obj_edits").select("id,data").eq("id",id).limit(1));const data=Object.assign({},cur&&cur[0]&&cur[0].data||{});
     if(pos&&isFinite(+pos.x)&&isFinite(+pos.z)&&typeof pos.h==="string")data.pos={h:pos.h.slice(0,4),x:+(+pos.x).toFixed(2),z:+(+pos.z).toFixed(2),r:isFinite(+pos.r)?Math.round(+pos.r)%360:0};else delete data.pos;
     if(!Object.keys(data).length){if(cur&&cur.length)await objEdits.remove(id);oeP=null;return {id,data:null}}
@@ -392,7 +405,12 @@ const hsImgs=d=>{d=d||{};const a=[];["wall","floor","ceil"].forEach(n=>{if(d[n]&
 function hsResolve(map){const out={};Object.keys(map||{}).forEach(k=>{if(HS_IDS.indexOf(k)<0)return;const d=hsNorm(map[k],k),r=JSON.parse(JSON.stringify(d));
   ["wall","floor","ceil"].forEach(n=>{if(r[n]&&r[n].img)r[n].img=hsUrl(r[n].img)});(r.paintings||[]).forEach(p=>p.img=hsUrl(p.img));if(Object.keys(r).length)out[k]=r});return out}
 let hsP=null;
-async function hsNeedAdmin(){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");return me}
+/* этап 57: «Редактор музея» (schema10 + schema14) правит все залы проекта так же, как владелец; без роли — только владелец */
+let edP=null;
+function spEditor(){if(!edP)edP=(async()=>{const me=await spMe();if(!me.id)return false;if(me.owner)return true;if(asGuest())return false;
+  try{const sb=await client();const {data,error}=await sb.rpc("museum_editor_account");if(error)return false;return !!(data&&data.editor)}catch(_){return false}})();return edP}
+async function spNeedEditor(){const me=await spNeedMe();if(!me.owner&&!(await spEditor()))throw spFail("not_permitted");return me}
+async function hsNeedAdmin(){return spNeedEditor()}
 const hallStyles={
   IDS:HS_IDS,LIMITS:HS_LIM,url:hsUrl,pathOk:hsPathOk,imgOk:hsImgOk,norm:hsNorm,resolve:hsResolve,images:hsImgs,
   load(opts){opts=opts||{};if(hsP&&!opts.fresh)return hsP;hsP=(async()=>{const sb=await client();const d=await spRun(sb.from("hall_styles").select("id,data,updated_at").limit(50));const out={};
@@ -423,19 +441,106 @@ function smClean(r){const c=Array.isArray(r.comments)?r.comments.filter(x=>x&&ty
   return {n:r.n==null||r.n===""?null:Math.max(0,Math.min(999,Math.round(+r.n)||0)),ym:r.ym?Math.round(+r.ym)||null:null,url:String(r.url||"").trim(),title:String(r.title||"").slice(0,160),who:String(r.who||"").slice(0,60),note:String(r.note||"").slice(0,1200),comments:c,sort:Math.round(+r.sort||0)}}
 /* этап 37: личный музей (schema8.sql) — вещи Галереи года, комнат людей и Вершины; близкие; ключи агента дня */
 const MZ_URL={};
+const MZ_VIDEO_BUCKET="museum-video",MZ_VIDEO_MAX=6_000_000;
+async function mzCheckVideo(file){
+  if(!file||!(/\.mp4$/i.test(file.name||""))||!["video/mp4","","application/octet-stream"].includes(file.type||""))throw spFail("museum_video_type");
+  if(file.size>MZ_VIDEO_MAX)throw spFail("museum_video_size");
+  const sig=new Uint8Array(await file.slice(0,12).arrayBuffer());
+  if(sig.length<12||String.fromCharCode(...sig.subarray(4,8))!=="ftyp")throw spFail("museum_video_type");
+}
+/* Private day tracks and streamed index of an owner's diary; never used by a public view. */
+const MZ_TRACK_BUCKET="museum-day-audio",MZ_TRACK_MAX=6_000_000;
+const MZ_TRACK_FIELDS="day,title,artist,audio_path";
+const mzTrackMime={mp3:"audio/mpeg",m4a:"audio/mp4",ogg:"audio/ogg"};
+function mzTrackDate(d){return typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>="2026-12-13"&&d<="2027-12-31"}
+function mzTrackPath(p,id){return !!id&&typeof p==="string"&&p.startsWith(id+"/")&&/^[0-9a-z]{16,48}\.(mp3|m4a|ogg)$/.test(p.slice(id.length+1))}
+function mzTrackFail(e){if(noSchema(e)||/bucket not found/i.test(e&&(e.message||e.detail)||""))throw spFail("museum_track_setup");throw spMap(e)}
+async function mzTrackType(file){
+  const ext=((file&&file.name||"").match(/\.(mp3|m4a|ogg)$/i)||[])[1];
+  if(!ext)throw spFail("museum_track_type");
+  if(file.size>MZ_TRACK_MAX)throw spFail("museum_track_size");
+  const e=ext.toLowerCase(),s=new Uint8Array(await file.slice(0,12).arrayBuffer()),four=(i,n)=>String.fromCharCode(...s.slice(i,i+n));
+  if(e==="mp3"?!((s[0]===255&&(s[1]&224)===224)||four(0,3)==="ID3"):e==="m4a"?four(4,4)!=="ftyp":four(0,4)!=="OggS")throw spFail("museum_track_type");
+  return {e,mime:mzTrackMime[e]};
+}
+async function mzReadTrack(sb,id,day){
+  const {data,error}=await sb.from("museum_day_tracks").select(MZ_TRACK_FIELDS).eq("owner",id).eq("day",day).maybeSingle();
+  if(error)mzTrackFail(error);return data||null;
+}
+async function mzRemoveTrackFile(sb,id,path){
+  if(!mzTrackPath(path,id))return true;
+  try{const r=await sb.storage.from(MZ_TRACK_BUCKET).remove([path]);return !r.error}catch(_){return false}
+}
+const dayTracks={
+  async get(day){const me=await spNeedMe();if(!mzTrackDate(day))throw spFail("invalid");return mzReadTrack(await client(),me.id,day)},
+  async range(from,to){
+    const me=await spNeedMe();if(!mzTrackDate(from)||!mzTrackDate(to)||from>to)throw spFail("invalid");const sb=await client();
+    const {data,error}=await sb.from("museum_day_tracks").select(MZ_TRACK_FIELDS).eq("owner",me.id).gte("day",from).lte("day",to).order("day").limit(384);
+    if(error)mzTrackFail(error);return (data||[]).map(t=>({day:t.day,title:t.title,artist:t.artist,has_audio:!!t.audio_path}));
+  },
+  async url(path){const me=await spNeedMe();if(!mzTrackPath(path,me.id))return "";
+    const {data,error}=await (await client()).storage.from(MZ_TRACK_BUCKET).createSignedUrl(path,900);
+    if(error)mzTrackFail(error);return data&&data.signedUrl||"";
+  },
+  async save(day,meta,file,{removeAudio=false}={}){
+    const me=await spNeedMe();if(!mzTrackDate(day))throw spFail("invalid");const sb=await client();
+    const title=String(meta.title||"").trim().slice(0,150),artist=String(meta.artist||"").trim().slice(0,150);
+    if(!title)throw spFail("museum_track_title");
+    const row={owner:me.id,day,title,artist};let added="",previous=null;
+    if(file||removeAudio)previous=await mzReadTrack(sb,me.id,day);
+    if(file){const {e,mime}=await mzTrackType(file);const path=me.id+"/"+spRand()+"."+e;let r;
+      try{r=await sb.storage.from(MZ_TRACK_BUCKET).upload(path,file,{contentType:mime,cacheControl:"60",upsert:false})}catch(err){mzTrackFail(err)}
+      if(r.error)mzTrackFail(r.error);row.audio_path=added=path;
+    }else if(removeAudio)row.audio_path="";
+    const {data,error}=await sb.from("museum_day_tracks").upsert(row,{onConflict:"owner,day",defaultToNull:false}).select(MZ_TRACK_FIELDS).single();
+    if(error){if(added&&/^(2[23][0-9A-Z]{3}|42501|42P01|PGRST20[02])$/.test(String(error.code||"")))await mzRemoveTrackFile(sb,me.id,added);mzTrackFail(error)}
+    const cleanup=previous&&previous.audio_path!==data.audio_path?await mzRemoveTrackFile(sb,me.id,previous.audio_path):true;
+    return {track:data,cleanup};
+  },
+  async remove(day){
+    const me=await spNeedMe();if(!mzTrackDate(day))throw spFail("invalid");const sb=await client();
+    const {data,error}=await sb.from("museum_day_tracks").delete().eq("owner",me.id).eq("day",day).select("audio_path").maybeSingle();
+    if(error)mzTrackFail(error);return {cleanup:!data||await mzRemoveTrackFile(sb,me.id,data.audio_path)};
+  }
+};
+async function mzDiaryItems(from,to){
+  const me=await spNeedMe();if(!mzTrackDate(from)||!mzTrackDate(to)||from>to)throw spFail("invalid");const sb=await client(),all=[];
+  // Ordered pagination: provider row caps must not turn a year export into an incomplete one.
+  for(let offset=0;;offset+=500){
+    const {data,error}=await sb.from("museum_items").select("zkey,kind,text,caption,who,at,created_at,status,access,mime,file")
+      .eq("host",me.id).eq("zone","day").neq("status","rejected").gte("zkey",from).lte("zkey",to).order("zkey").order("id").range(offset,offset+499);
+    if(error)mzTrackFail(error);all.push(...(data||[]));
+    if(!data||data.length<500)return all;
+    if(offset>=49500)throw spFail("museum_archive_size");
+  }
+}
 const museum={
+  dayTracks,diaryItems:mzDiaryItems,
   async me(){const m=await spMe();return {id:m.id||null,owner:!!m.owner,email:(m.email||"")}},
   async list(q){q=q||{};const me=await spMe();if(!me.id&&!q.public)return [];const sb=await client();let r=sb.from("museum_items").select("*").order("created_at",{ascending:true}).limit(q.limit||500);
     if(q.zone)r=r.eq("zone",q.zone);if(q.zkey)r=r.eq("zkey",q.zkey);if(q.host)r=r.eq("host",q.host==="me"?me.id:q.host);if(q.status)r=r.eq("status",q.status);if(q.like)r=r.like("zkey",q.like);
     const {data,error}=await r;if(error){if(noSchema(error))return null;throw spMap(error)}return data||[]},
   async add(it,file,onP){const me=await spNeedMe();const sb=await client();let f="",mime="";
-    if(file){if(/^audio\//.test(file.type)){if(file.size>8*1024*1024)throw spFail("too_large");const path=me.id+"/"+spRand()+"."+(file.type.split("/")[1]||"bin").replace(/[^a-z0-9]/g,"");
+    if(it.kind==="video"){
+      if(it.zone!=="day"||it.slot!=="wall"||(it.host&&it.host!==me.id)||(it.access&&it.access!=="private"))throw spFail("museum_video_scope");
+      if(file){await mzCheckVideo(file);const path=me.id+"/"+spRand()+".mp4";
+        try{await spRun(sb.storage.from(MZ_VIDEO_BUCKET).upload(path,file,{contentType:"video/mp4",cacheControl:"60",upsert:false}))}catch(e){if(/bucket not found/i.test(e.detail||""))throw spFail("museum_video_setup");throw e}
+        f=MZ_VIDEO_BUCKET+":"+path;mime="video/mp4";
+      }else if(!it.file||it.mime!=="video/mp4"||!it.file.startsWith(MZ_VIDEO_BUCKET+":"+me.id+"/"))throw spFail("museum_video_type");
+    }else if(file){if(/^audio\//.test(file.type)){if(file.size>8*1024*1024)throw spFail("too_large");const path=me.id+"/"+spRand()+"."+(file.type.split("/")[1]||"bin").replace(/[^a-z0-9]/g,"");
         await spRun(sb.storage.from("personal").upload(path,file,{contentType:file.type,upsert:false}));f="personal:"+path;mime=file.type}
       else{const prep=await spPrepare(file,onP,{fileBytes:20*1024*1024,maxSide:2400,targetBytes:900*1024});const path=me.id+"/"+spRand()+(prep.type==="image/webp"?".webp":".jpg");
         await spRun(sb.storage.from("personal").upload(path,prep.blob,{contentType:prep.type,cacheControl:"31536000",upsert:false}));f="personal:"+path;mime=prep.type}}
     const row=Object.assign({zone:"day",zkey:"",slot:"",kind:"note",text:"",caption:"",who:"",access:"private",status:"published",by:"owner",source_id:""},it,{owner:me.id});if(f){row.file=f;row.mime=mime}
     if(!row.host||row.host===me.id){row.host=me.id;row.by="owner";if(row.access==="all"&&!me.owner)row.status="pending"}else{row.by="visitor";row.status="pending"}delete row.id;delete row.created_at;delete row.updated_at;
-    const {data,error}=await sb.from("museum_items").insert(row).select().single();if(error){if(noSchema(error))return null;throw spMap(error)}return data},
+    const {data,error}=await sb.from("museum_items").insert(row).select().single();if(error){
+      if(it.kind==="video"){
+        // Only clean up on a definitive DB rejection; a failed network response may hide a successful insert.
+        if(f&&/^(2[23][0-9A-Z]{3}|42501)$/.test(String(error.code||"")))try{await sb.storage.from(MZ_VIDEO_BUCKET).remove([f.slice(MZ_VIDEO_BUCKET.length+1)])}catch(_){}
+        if(noSchema(error)||/museum_items_kind_check/.test(error.message||""))throw spFail("museum_video_setup");
+      }
+      if(noSchema(error))return null;throw spMap(error)
+    }return data},
   async update(id,patch){const sb=await client();const {data,error}=await sb.from("museum_items").update(patch).eq("id",id).select().single();if(error)throw spMap(error);return data},
   async del(id){const sb=await client();const {error}=await sb.from("museum_items").delete().eq("id",id);if(error)throw spMap(error);return true},
   async pub(zone,zkey,like){const sb=await client();const {data,error}=await sb.rpc("museum_public",{p_zone:zone,p_zkey:zkey||null,p_like:like||null});if(error){if(noSchema(error))return null;throw spMap(error)}return data||[]},
@@ -444,6 +549,11 @@ const museum={
   /* ссылка на файл вещи: personal:… — подписанная на час; blob:… — base64 от сервера (только владельцу) */
   async fileUrl(f){if(!f)return "";if(MZ_URL[f]&&MZ_URL[f].t>Date.now())return MZ_URL[f].u;const sb=await client();let u="";
     if(f.startsWith("personal:")){const {data,error}=await sb.storage.from("personal").createSignedUrl(f.slice(9),3600);if(!error&&data)u=data.signedUrl}
+    else if(f.startsWith(MZ_VIDEO_BUCKET+":")){
+      const me=await spMe(),path=f.slice(MZ_VIDEO_BUCKET.length+1);
+      if(!me.id||!path.startsWith(me.id+"/"))return "";
+      const {data,error}=await sb.storage.from(MZ_VIDEO_BUCKET).createSignedUrl(path,600);return !error&&data?data.signedUrl:"";
+    }
     else if(f.startsWith("blob:")){const {data,error}=await sb.rpc("museum_blob",{p_id:f.slice(5)});if(!error&&data)u="data:"+data.mime+";base64,"+data.b64}
     else if(/^https:\/\//.test(f))u=f;
     if(u)MZ_URL[f]={u,t:Date.now()+50*60*1000};return u},
@@ -543,7 +653,17 @@ const admin={
 const isAdmin=()=>spMe().then(m=>!!m.owner).catch(()=>false);
 /* этап 24: кто вошёл — для показа новичку (onboard.js) */
 const authUser=()=>session().then(s=>s?s.user:null).catch(()=>null);
-window.Backend={login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin,devNotes,museum,user:authUser,admin,track,storyMedia,isStaff:()=>spMe().then(m=>!!(m.owner||m.curator)).catch(()=>false)};
+const editorial={
+  async call(name,args){return spRun((await client()).rpc("museum_"+name,args||{}))},
+  previewGuest:asGuest,
+  async account(){return asGuest()?{owner:false,editor:false}:this.call("editor_account")},
+  async read(target,editor=false){return this.call("editorial_read",{p_target:target,p_editor:editor})},
+  async write(target,expected,action,doc=null,revision=null){if(asGuest())throw spFail("not_permitted");return this.call("editorial_write",{p_target:target,p_expected:expected,p_action:action,p_doc:doc,p_revision:revision})},
+  async grant(email,enabled){if(asGuest())throw spFail("not_permitted");return this.call("editor_grant",{p_email:email,p_enabled:enabled})},
+  async placement(hall,object){if(asGuest())throw spFail("not_permitted");return this.call("project_placement_state",{p_hall:hall,p_object:object})},
+  async place(hall,object,expected,action,pos=null,revision=null){if(asGuest())throw spFail("not_permitted");const d=await this.call("project_placement_write",{p_hall:hall,p_object:object,p_expected:expected,p_action:action,p_pos:pos,p_revision:revision});if(action==="publish")haP=null;return d}
+};
+window.Backend={canEditProject:()=>spEditor().catch(()=>false),login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin,devNotes,museum,editorial,user:authUser,admin,track,storyMedia,isStaff:()=>spMe().then(m=>!!(m.owner||m.curator)).catch(()=>false)};
 /* кнопка «Войти» в шапке и в подсказках открывает окно входа, а не Claude */
 document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest(".whoin");if(a){ev.preventDefault();login()}},true);
 /* «Выйти» в подвале */

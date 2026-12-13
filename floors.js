@@ -164,6 +164,8 @@ function go(k){const app=A();if(!app)return;k=String(k||"-1").replace(/^floor[-:
   let inf2d=false;if(k==="inf/2d"){k="inf";inf2d=true}else if(k==="inf"&&window.Backend&&Backend.spaces&&app.spaces&&window.Babel&&window.Babel.geo)k="inf/3d";
   if(k==="mk"||k==="cl")k+="/3d";{const wm=/^(mk|cl)\/3d$/.exec(k);if(wm){if(window.Backend&&Backend.spaces&&app.spaces){try{if(location.hash!=="#floor-"+k)history.pushState(null,"","#floor-"+k)}catch(e){}app.spaces(Sp=>Sp.world3d&&Sp.world3d(wm[1]));return}k="-1"}}
   {const m3=/^(m1|-1|17|43|551|inf)\/3d$/.exec(k);if(m3){const f=m3[1]==="m1"?"-1":m3[1];if(window.Backend&&Backend.spaces&&app.spaces){cur=f;st.set("cur",f);visited.add(f);st.set("visited",[...visited]);if(f==="inf")try{if(location.hash!=="#floor-inf/3d")history.pushState(null,"","#floor-inf/3d")}catch(e){}app.spaces(Sp=>Sp.world3d&&Sp.world3d(f));return}k=f}}
+  /* этап 57: адрес дня Галереи года — #floor-m1/day/2026-12-14: музей открывается сразу в этой комнате (права на содержимое проверяет сервер) */
+  {const dm=/^(?:m1|-1|gy)\/day\/(\d{4}-\d{2}-\d{2})$/.exec(k);if(dm){try{sessionStorage.setItem("mz_arrive","gyin");sessionStorage.setItem("mz_day",dm[1])}catch(e){}app.showMuseum();app.setNav("museum");try{if(location.hash!=="#floor-m1/day/"+dm[1])history.replaceState(null,"","#floor-m1/day/"+dm[1])}catch(e){}return}}
   k=k.replace(/^m1$/,"-1");
   if(/^invite:/.test(k)){const c=k.slice(7).toUpperCase();cur="43";st.set("pendingInvite",c);render("43");return}
   if(!FL[k])k="-1";

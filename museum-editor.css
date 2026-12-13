@@ -1,0 +1,26 @@
+.me-dialog{color:var(--ink,#211f1a);background:var(--sheet,#fff);border:1px solid var(--line,#aaa);border-radius:8px;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px;overflow:auto;box-shadow:0 12px 35px #0005}
+.me-dialog::backdrop{background:#0007}
+.me-dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.me-dialog h2{margin:.25em 0;line-height:1.2}
+.me-dialog h3{margin:1em 0 .4em}
+.me-dialog label{display:grid;gap:5px;margin:6px 0}
+.me-dialog input:not([type=file]),.me-dialog select,.me-dialog textarea{display:block;width:100%;max-width:100%;font:inherit;padding:6px;border:1px solid var(--line,#aaa);background:var(--paper,#fafafa);color:var(--ink,#211f1a);box-sizing:border-box}
+.me-dialog input[type=file]{max-width:100%}
+.me-dialog [hidden]{display:none}
+.me-dialog button,.me-launch,.me-floor-button,.hallwrap .me-card-button{background:var(--paper,#fafafa);color:var(--ink,#211f1a);border:1px solid var(--line,#aaa);border-radius:5px;padding:6px 10px;cursor:pointer;font:inherit}
+.me-dialog button:disabled{opacity:.55;cursor:not-allowed}
+.me-grid,.me-actions{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin:8px 0}
+.me-grid>label{flex:1 1 190px}
+.me-dialog figure{margin:12px 0;padding:8px;border:1px solid var(--line,#aaa)}
+.me-dialog img,.me-dialog video,.me-dialog audio{display:block;max-width:100%;max-height:54vh}
+.me-dialog details,.me-exhibit,.me-preview:not(:empty){border:1px solid var(--line,#aaa);padding:8px;margin:6px 0}
+.me-dialog summary{cursor:pointer}
+.me-copy{white-space:pre-wrap;overflow-wrap:anywhere}
+.me-status[data-error=true]{color:#a5261c}
+.me-launch,.me-floor-button{margin:8px}
+.hallwrap .me-card-button{position:absolute;top:52px;right:9px;z-index:5;pointer-events:auto;font-size:12px}
+@media (max-width:580px){.me-dialog{padding:9px}.me-dialog button{min-height:36px}.hallwrap .me-card-button{top:82px}}
+.hallwrap .me-3dbar{position:absolute;left:50%;top:calc(12px + var(--mz-top,0px));transform:translateX(-50%);z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border-radius:10px;background:rgba(20,23,26,.94);color:#F2F4F6;font:13px/1.3 "Golos Text",system-ui,sans-serif;pointer-events:auto;max-width:calc(100% - 24px)}
+.hallwrap .me-3dbar b{color:#7FE3CC;font-weight:600}
+.hallwrap .me-3dbar button{background:#F4EFE6;color:#16191D;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}
+.me-dialog .me-pub{background:#F4F7F5}

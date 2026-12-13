@@ -49,7 +49,7 @@ const bookBranches=()=>AHALLS.filter(s=>s&&s.floor==="-1"&&s.hall&&s.hall.dock&&
 const hallStylesFor=()=>{try{return window.Backend&&Backend.hallStyles?Backend.hallStyles.resolve(HSTY):{}}catch(e){return {}}};
 /* редактор оформления — отдельный файл, грузится только у админа по кнопке */
 let hsUiP=null;
-function loadHallUi(){if(!hsUiP)hsUiP=new Promise(res=>{if(window.HallStyleUI)return res(window.HallStyleUI);const sc=document.createElement("script");sc.src="hallstyle.js";sc.onload=()=>res(window.HallStyleUI||null);sc.onerror=()=>{hsUiP=null;res(null)};document.head.appendChild(sc)});return hsUiP}
+function loadHallUi(){if(!hsUiP)hsUiP=new Promise(res=>{if(window.HallStyleUI)return res(window.HallStyleUI);const sc=document.createElement("script");sc.src="hallstyle.js?v=2";sc.onload=()=>res(window.HallStyleUI||null);sc.onerror=()=>{hsUiP=null;res(null)};document.head.appendChild(sc)});return hsUiP}
 /* этап 14: открыть редактор оформления с индикатором на кнопке (файл грузится лениво) и понятным сообщением при ошибке.
    btn — нажатая кнопка (на время загрузки: disabled, aria-busy, «Открываю редактор…»); say(t,err) — куда писать ошибку */
 function openHallUi(k,btn,say){if(btn&&btn.getAttribute("aria-busy")==="true")return Promise.resolve(false);const t0=btn?btn.textContent:"";
@@ -67,7 +67,7 @@ function remountMuseum(){const m=document.getElementById("mus");if(!m||!m.queryS
 /* пространства посетителей и редакторы — отдельный файл, грузится только при подключённом сервере */
 let spacesP=null;
 function loadSpaces(){if(!(window.Backend&&Backend.spaces))return Promise.resolve(null);
-  if(!spacesP)spacesP=new Promise(res=>{if(window.Spaces)return res(window.Spaces);const sc=document.createElement("script");sc.src="spaces.js?v=34";sc.onload=()=>res(window.Spaces||null);sc.onerror=()=>res(null);document.head.appendChild(sc)});return spacesP}
+  if(!spacesP)spacesP=new Promise(res=>{if(window.Spaces)return res(window.Spaces);const sc=document.createElement("script");sc.src="spaces.js?v=35";sc.onload=()=>res(window.Spaces||null);sc.onerror=()=>res(null);document.head.appendChild(sc)});return spacesP}
 const withSpaces=fn=>{loadSpaces().then(S=>{if(S)try{fn(S)}catch(e){}})};
 
 /* ---------- хранение у читателя ---------- */
@@ -165,6 +165,10 @@ function setNav(v){window.__curView=v;const g=NAVOF[v]||"";document.querySelecto
   let cur=v;if(g==="museum"){const h=location.hash||"";cur=/inf/.test(h)?"floor:inf":/mk/.test(h)?"floor:mk":/floor-cl/.test(h)?"floor:cl":"museum"}
   sn.hidden=false;sn.innerHTML=L.map(([k,t])=>`<button type="button" data-sub="${k}" aria-current="${k===cur}">${t}${k==="tally"?'<span class="count" id="tallyCount"></span>':""}</button>`).join("");try{updTally()}catch(e){}}
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-sub]");if(b)go(b.dataset.sub)});
+/* этап 57 (аудит): подсветка подраздела музея следует за тем, где человек в 3D; запасной 2D-каталог, если 3D не запустилось */
+function markZone(z){const k=z==="museum"||!z?"museum":"floor:"+(z==="inf"?"lib":z);document.querySelectorAll("#subnav [data-sub]").forEach(x=>x.setAttribute("aria-current",String(x.dataset.sub===k)))}
+window.addEventListener("mz:zone",e=>markZone(e.detail&&e.detail.zone));
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-mz2d]");if(b){ev.preventDefault();showMuseum("swipe")}});
 const group=e=>GROUP_OF[e.v]||"viktor";
 const color=e=>GROUPS[group(e)].color;
 function dateOf(e){const w=e.where||"";let s=w.split(/(?<=[^0-9])\.\s/)[0]||w;const yr=s.match(/^(.*?20\d\d(?:\s?года)?)/);if(yr&&yr[1].length<70)s=yr[1];s=s.replace(/\s*—\s*предложение ИИ.*$/,"").replace(/,?\s*рабочий вариант.*$/,"");return s.length>84?s.slice(0,82)+"…":s}
@@ -600,7 +604,7 @@ function showHome(){
     msgs:{x:.89,y:.22,r:.09},museum:{x:.89,y:.74,r:.11},media:{x:.10,y:.86,r:.06},club:{x:.30,y:.91,r:.05}
   };
   const META={club:{name:"Клуб энтузиастов",color:"#E03A1E",what:"ваш двойник, разговоры двойников, посты, проекты",go:"club"},msgs:{name:"Переписка",color:"#C9A24A",what:"чаты из записей и двойники книги, которые отвечают",go:"msgs"},
-    museum:{name:"Музей вещей",color:"#D8D2C4",what:`${OBJS.length} предметов из записей, девять залов`,go:"museum"},
+    museum:{name:"Музей вещей",color:"#D8D2C4",what:`${OBJS.length} предметов из записей, ${(window.Museum&&Museum.HALLS_N)||10} залов книги`,go:"museum"},
     media:{name:"Плейлисты",color:"#C76B8C",what:"что слушает каждый персонаж",go:"media"}};
   const CHAT_TO={masha:"masha",valentina:"valentina",slm:"viktor",n:"n",club:"anton",superman:"viktor",v1:"v1",ncopy:"n",mark:"mark"};
   const vcount=k=>BOOK.filter(e=>group(e)===k).length;
@@ -1380,13 +1384,13 @@ function musStrip(b,cnt){const S=window.SiteDate,st=(window.BOOKDATA.stats||{}).
   const who=b<10?`<span>залов ещё нет: вещи лежат там, где их оставили</span>`:b>=17?`<span>покупателей: <b>1</b></span>`:`<span>в залах: людей <b>${ppl}</b> · агентов <b>${st.cum[b]||0}</b></span>`;
   return `<div class="sd-strip"><span><b>${esc(S.label())}</b></span>${who}<span>вещей: <b>${cnt}</b></span>${b>=15?`<span>подписи: ценники</span>`:b>=12?`<span>подписи: этикетки</span>`:""}</div>`}
 function showMuseum(tab){
-  clearView();setNav("museum");musTab="walk";
+  clearView();setNav("museum");musTab=tab==="swipe"?"swipe":"walk";
   /* этап 15: музей на дату сайта — вещи, которые уже появились; с марта подписи становятся этикетками, в мае — ценниками */
   const SDm=window.SiteDate,dm=!!(SDm&&!SDm.all()),mb=dm?SDm.blk:99;
   const OBJD=dm?OBJS.filter(o=>(!isFinite(+o.n)||SDm.has(+o.n))&&!(mb>=15&&/ракушк/i.test(o.name||""))):OBJS;
   const tagOf=o=>String(o.name||"").split(/\s+/).slice(0,2).join(" ").replace(/[,.:;—-]+$/,"");
   const plaqueOf=!dm||mb<12?null:mb<15?(o=>({name:tagOf(o),sub:""})):(o=>({name:tagOf(o),sub:((((+o.n||1)*37+String(o.name||"").length*13)%480)+19)+",90"}));
-  view.innerHTML=`<div class="page-head"><div class="eyebrow">Этаж −1 · Музей всего дорогого · девять залов · ${OBJD.length} предметов</div><h2>Вещи из записей</h2><div class="sub">Каждый зал устроен по образцу своего музея. Подписи безличны. Предметы ведут в записи, где они появились, и в записи, куда возвращаются.</div></div>
+  view.innerHTML=`<div class="page-head"><div class="eyebrow">Этаж −1 · Музей всего дорогого · ${(window.Museum&&Museum.HALLS_N)||10} залов книги · ${OBJD.length} предметов в каталоге</div><h2>Вещи из записей</h2><div class="sub">Каждый зал устроен по образцу своего музея. Подписи безличны. Предметы ведут в записи, где они появились, и в записи, куда возвращаются.</div></div>
    ${dm?musStrip(mb,OBJD.length):""}<div id="mus"></div>`;
   view.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>showMuseum(b.dataset.mt));if(window.Floors)Floors.lift("-1");
   {const mh=view.firstElementChild&&view.querySelector(".page-head");withSpaces(S=>S.museumHook&&mh&&mh.isConnected&&S.museumHook(view))}
@@ -1415,10 +1419,10 @@ function showMuseum(tab){
       branches:bookBranches(),enterBranch:enterB,spaceUrl:p=>window.Backend&&Backend.halls?Backend.halls.url(p):"",spaceMsg:e=>Backend.spaces.message(e),
       onSpaceObj:(s,o,op)=>withSpaces(S=>S.objCard&&S.objCard(s,o,op)),
       branchSave:window.Backend&&Backend.spaces?(s,o,place)=>Backend.spaces.place(o.id,place).then(r=>{const h=AHALLS.find(x=>x.id===s.id),ob=h&&h.objects.find(x=>x.id===o.id);if(ob)ob.place=r.obj.place;return r}):null,
-      hallEdit:window.Backend&&Backend.hallStyles?{can:()=>Backend.isAdmin(),open:(k,btn,say)=>openHallUi(k==="hb2"?"hb":k,btn,say)}:null,thumb:objThumb,photo:id=>imgOf(id),paint:PAINT,texUrl:n=>TEXIMG.has(n)?`img/tx_${n}.webp?v=2`:null,onObj:id=>showObj(id),onOpen:n=>openUnit(n),multi:window.Live?Live.museum():null,
+      hallEdit:window.Backend&&Backend.hallStyles?{can:()=>Backend.canEditProject?Backend.canEditProject():Backend.isAdmin(),open:(k,btn,say)=>openHallUi(k==="hb2"?"hb":k,btn,say)}:null,thumb:objThumb,photo:id=>imgOf(id),paint:PAINT,texUrl:n=>TEXIMG.has(n)?`img/tx_${n}.webp?v=2`:null,onObj:id=>showObj(id),onOpen:n=>openUnit(n),multi:window.Live?Live.museum():null,
       /* этап 8, часть 2: лифт на этажи посетителей и расстановка предметов автором сайта (только при подключённом сервере) */
       lift:window.Backend&&Backend.spaces?{go:t=>withSpaces(S=>S.liftGo&&S.liftGo(t))}:null,
-      placeBook:window.Backend&&Backend.objEdits?{can:()=>Backend.spaces.me().then(m=>!!m.owner).catch(()=>false),save:(id,pos)=>Backend.objEdits.setPos(id,pos).then(r=>{const o=OBJBY[id];if(o){if(pos)o.pos=r.data&&r.data.pos;else delete o.pos}if(r.data)OBJ_EDITS[id]=r.data;else delete OBJ_EDITS[id];return r}),msg:e=>Backend.spaces.message(e)}:null});cleanup.push(stop);if(window.Live){const off=Live.panel(m,()=>window.__curHall||"");cleanup.push(off)}}
+      placeBook:window.Backend&&Backend.objEdits?{can:()=>Backend.canEditProject?Backend.canEditProject():Backend.spaces.me().then(m=>!!m.owner).catch(()=>false),save:(id,pos)=>Backend.objEdits.setPos(id,pos).then(r=>{const o=OBJBY[id];if(o){if(pos)o.pos=r.data&&r.data.pos;else delete o.pos}if(r.data)OBJ_EDITS[id]=r.data;else delete OBJ_EDITS[id];return r}),msg:e=>Backend.spaces.message(e)}:null});cleanup.push(stop);if(window.Live){const off=Live.panel(m,()=>window.__curHall||"");cleanup.push(off)}}
     else m.innerHTML=`<p class="hint">Модуль музея не загрузился.</p>`;
   }
 }
@@ -1510,7 +1514,7 @@ function route(h){_routing=true;try{
 window.addEventListener("popstate",()=>{document.querySelectorAll(".overlay,.loupe").forEach(x=>x.remove());route((location.hash||"").slice(1))});
 function go(v){if(v==="club/copy"){setHash("club/copy");if(window.CopyGuide)CopyGuide.show();return}let [a,b]=String(v).split(":");
   /* этап 35: крыло клуба и супермаркет — внутри музея книги: если музей открыт — просто переходим туда, без загрузки */
-  if(a==="floor"&&b==="inf")b="lib";if(a==="floor"&&(b==="cl"||b==="mk"||b==="fz"||b==="top"||b==="gy"||b==="pr"||b==="lib")){const cv=document.querySelector(".hallwrap canvas");if(cv&&cv.__mz&&cv.__mz.goZone&&cv.__mz.goZone(b)){try{cv.focus({preventScroll:true})}catch(e){}return}try{sessionStorage.setItem("mz_arrive",b+"in")}catch(e){}a="museum";b=undefined}
+  if(a==="floor"&&b==="inf")b="lib";if(a==="floor"&&(b==="cl"||b==="mk"||b==="fz"||b==="top"||b==="gy"||b==="pr"||b==="lib")){const cv=document.querySelector(".hallwrap canvas");if(cv&&cv.__mz&&cv.__mz.goZone&&cv.__mz.goZone(b)){const hw=cv.closest(".hallwrap");try{if(hw)hw.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}markZone(b);try{cv.focus({preventScroll:true})}catch(e){}return}try{sessionStorage.setItem("mz_arrive",b+"in")}catch(e){}a="museum";b=undefined}
   /* этап 11: «essay:07» — из полки в музее; адрес страницы — #club/essay-07 */
   if(a==="essay"){if(window.Essays&&Essays.enabled())Essays.show(b||"");else go("club");return}
   if(a!=="museum"&&a!=="floor")setHash(a==="search"?"search":String(v));({feed:showFeed,voices:showVoices,map:()=>(window.Chron?Chron.show():showMap()),msgs:()=>showMsgs(b),media:showMedia,museum:()=>(window.Floors?Floors.go(b||"-1"):showMuseum()),floor:()=>(window.Floors?Floors.go(b):showMuseum()),posts:showPosts,reels:showReels,club:()=>(window.Floors?Floors.club():showHome()),meaning:()=>(window.Meaning?Meaning.show():showHome()),tally:()=>(window.Stats?Stats.show():showTally()),home:showHome,search:()=>showSearch(b?decodeURIComponent(b):"")})[a]()}

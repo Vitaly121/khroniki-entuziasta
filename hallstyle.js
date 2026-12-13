@@ -58,7 +58,7 @@ function css(){if(document.getElementById("hsCss"))return;const s=document.creat
 
 let open_=null;
 /* открыть редактор; k — код зала книги, "a:<id>" — зал автора, "new" — новый зал. Не админу — ничего не показываем */
-async function open(k){if(!HB())return false;if(!(await Backend.isAdmin()))return false;if(open_){open_.pick(k);return true}css();
+async function open(k){if(!HB())return false;if(!(await (Backend.canEditProject?Backend.canEditProject():Backend.isAdmin())))return false;if(open_){open_.pick(k);return true}css();
   const IDS=HB().IDS,app=A();const name=x=>(app&&app.hallName(x))||x;
   let saved={};try{saved=await HB().load({fresh:true})}catch(e){saved=app?clone(app.hallStyles()):{}}
   /* залы автора: строки из базы; черновики {st — вид (как у залов книги), meta — название, этаж, размер, стыковка} */

@@ -16,6 +16,8 @@ const RULE="Пространство увидят другие после тог
 const NOTICE="Загружайте только свои изображения или те, что вы вправе публиковать, и без личных данных других людей. JPEG, PNG или WebP до 2 МБ; большие снимки уменьшаются до 1600 пикселей.";
 const msg=e=>B()?B().message(e):"Не получилось.";
 const me=()=>B()?B().me():Promise.resolve({id:null,owner:false});
+/* этап 57: «Редактор музея» — те же инструменты предметов и залов книги, что у автора, без модерации, админки и создания залов */
+const canEd=async()=>{const m=await me();if(m.owner)return true;try{return !!(m.id&&B()&&B().canEditProject&&await B().canEditProject())}catch(e){return false}};
 const cardsHall=()=>A().HALL_KEYS.map(k=>[k,A().hallName(k)]);
 
 /* ---------- стили ---------- */
@@ -151,11 +153,12 @@ async function startNew(k,msgEl,btn){const m=await me();if(!m.id){window.Backend
   if(btn)btn.disabled=true;try{const mine=await B().mine();if(!m.owner&&mine.length>=B().LIMITS.spaces){setMsg(msgEl,msg("limit_spaces"),true);return}nav("space-new-"+k)}
   catch(e){setMsg(msgEl,msg(e),true)}finally{if(btn&&btn.isConnected)btn.disabled=false}}
 function floorHook(k){const host=document.querySelector(`[data-floorview="${k}"]`);if(host)floorSection(k,host)}
-async function museumHook(view){css();floorSection("-1",view);const m=await me();if(!m.owner||!view.isConnected)return;const head=view.querySelector(".page-head");if(!head||view.querySelector("#spOwnerBar"))return;
+async function museumHook(view){css();floorSection("-1",view);const m=await me();if(!(await canEd())||!view.isConnected)return;const head=view.querySelector(".page-head");if(!head||view.querySelector("#spOwnerBar"))return;
   const bar=document.createElement("div");bar.id="spOwnerBar";bar.className="sptools";bar.setAttribute("role","group");bar.setAttribute("aria-label","Для автора сайта");
   bar.innerHTML=`<button type="button" class="spb" id="spAdm">Мастерская</button><button type="button" class="spb gh" id="spObjAdd">Добавить предмет</button><button type="button" class="spb gh" id="spObjAll">Все предметы</button><button type="button" class="spb gh" id="spRev2">Заявки на пространства</button><button type="button" class="spb gh" id="spHall">Оформление залов</button><button type="button" class="spb gh" id="spHallAdd">Добавить зал</button><span class="spmsg" id="spHallM" role="alert"></span>`;
   /* этап 14: редактор грузится лениво — на кнопке индикатор, при ошибке — сообщение рядом */
   const hsGo=k=>ev=>{const a=A();if(a&&a.openHallUi)a.openHallUi(k,ev.currentTarget,(t,e)=>setMsg(bar.querySelector("#spHallM"),t,e))};
+  if(!m.owner){["#spAdm","#spRev2","#spHallAdd"].forEach(q=>{const x=bar.querySelector(q);if(x)x.hidden=true});bar.setAttribute("aria-label","Для редактора музея")}
   head.after(bar);bar.querySelector("#spHall").onclick=hsGo(undefined);bar.querySelector("#spHallAdd").onclick=hsGo("new");bar.querySelector("#spObjAdd").onclick=()=>objEditor(null);bar.querySelector("#spAdm").onclick=()=>{try{history.pushState(null,"","#admin")}catch(e){}if(window.AdminShop)AdminShop.route("admin")};bar.querySelector("#spObjAll").onclick=()=>nav("objs-all");bar.querySelector("#spRev2").onclick=()=>nav("spaces-review");
   const n=await pendingCount(true);const b=bar.querySelector("#spRev2");if(b)b.textContent="Заявки на пространства · "+n}
 async function clubHook(){const v=document.querySelector("[data-clubview=club]");if(!v||!B())return;css();const host=A().view;if(host.querySelector("#spClub"))return;
@@ -393,7 +396,7 @@ function reviewArticle(s,staff){const r=s.room,imgs=[];const add=(k,l)=>{const x
 let OF={q:"",hall:"all",show:"all",n:60};
 async function pageObjs(){const v=page("museum",`<div class="page-head"><div class="eyebrow">Для автора сайта</div><h2>Все предметы</h2><div class="sub">Правки видят все посетители после перезагрузки страницы. «Вернуть как было» убирает правку.</div></div><div id="spBody"><p class="sphint">Загружаем…</p></div>`);
   const body=v.querySelector("#spBody");const m=await me();
-  if(!m.owner){body.innerHTML=`<p class="spmsg err" role="alert">Этот раздел — только для автора сайта.</p>`;return}
+  if(!(await canEd())){body.innerHTML=`<p class="spmsg err" role="alert">Этот раздел — только для автора сайта и редактора музея.</p>`;return}
   if(!body.isConnected)return;
   body.innerHTML=`<form class="sped" role="search" onsubmit="return false" style="max-width:none"><div class="sptools" style="margin:0">
      <label class="f" style="flex:2 1 220px">Поиск<input type="search" id="spOq" value="${esc(OF.q)}" autocomplete="off"></label>
@@ -412,7 +415,7 @@ async function pageObjs(){const v=page("museum",`<div class="page-head"><div cla
   body.querySelector("#spObjAdd").onclick=()=>objEditor(null,()=>{if(body.isConnected)draw()});draw()}
 
 function newId(){const a="abcdefghijklmnopqrstuvwxyz0123456789";let s="x";for(let i=0;i<10;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
-async function objEditor(id,after){const m=await me();if(!m.owner)return;css();const app=A();
+async function objEditor(id,after){const m=await me();if(!(await canEd()))return;css();const app=A();
   const isNew=!id||!app.ORIGBY[id];const ed=id?app.edits()[id]||null:null;const cur=id?app.OBJ_ALL.find(o=>o.id===id):null;if(id&&!cur)return;
   const orig=id?app.ORIGBY[id]:null;const o=cur||{name:"",ret:"",n:app.ORDER[0],h:"kv"};const origImg=orig?app.imgOf(orig.id):null;
   let img=ed&&ed.img?ed.img:"";
@@ -452,7 +455,7 @@ async function objEditor(id,after){const m=await me();if(!m.owner)return;css();c
       if(ed&&ed.img&&ed.img!==img)B().removeImages([ed.img]).catch(()=>{});upl.delete(img);
       await finish("Сохранено.")}catch(e){b.disabled=false;setMsg(M,msg(e),true)}};
   f.name.focus()}
-async function cardHook(ov,o){const m=await me();if(!m.owner||!ov.isConnected)return;const head=ov.querySelector(".head");if(!head||head.querySelector("[data-spoe]"))return;
+async function cardHook(ov,o){const m=await me();if(!(await canEd())||!ov.isConnected)return;const head=ov.querySelector(".head");if(!head||head.querySelector("[data-spoe]"))return;
   const b=document.createElement("button");b.type="button";b.className="x";b.dataset.spoe="1";b.textContent="изменить";b.style.cssText="margin:-10px 10px -10px auto;min-height:44px;min-width:44px;padding:0 8px;color:var(--stamp);font-weight:600";b.setAttribute("aria-label","Изменить предмет: "+o.name);
   b.onclick=ev=>{ev.stopPropagation();ov.remove();objEditor(o.id)};head.insertBefore(b,head.querySelector(".x"))}
 

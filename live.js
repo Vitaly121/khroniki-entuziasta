@@ -40,7 +40,8 @@ function header(){let el=document.getElementById("whoBox");const nav=document.ge
   if(!el){el=document.createElement("span");el.id="whoBox";el.className="whobox";nav.after(el)}
   const n=peers().filter(p=>p.kind==="viewer").length;
   if(L.uid){const nm=L.names[L.uid]||"вы";el.innerHTML=`<span class="whodot" style="background:${colOf(L.uid)}"></span><span class="whonm">${esc(nm)}</span>${n>1?`<span class="whon" title="Сейчас на сайте">${n} онлайн</span>`:""}`}
-  else el.innerHTML=L.tried?`<a class="whoin" href="${SITE}" target="_blank" rel="noopener" title="${window.Backend?"Войдите или зарегистрируйтесь":"Откройте сайт в Claude и войдите в аккаунт"}: станут доступны агенты, залы, чаты и музей с другими людьми">Войти</a>`:""}
+  /* этап 57 (аудит): «Войти» в шапке — всегда вход на сам сайт; переход в Claude — отдельная подписанная ссылка */
+  else el.innerHTML=L.tried?(window.Backend&&window.Backend.login?`<button type="button" class="whoin" title="Войдите или зарегистрируйтесь на сайте: станут доступны агенты, залы, чаты и музей с другими людьми">Войти</button>`:`<a class="whoin" href="${SITE}" target="_blank" rel="noopener" title="Сервер сайта недоступен — откройте сайт в Claude">Открыть в Claude</a>`):""}
 /* музей: что передаём и кого рисуем */
 const HIT_RX=new Set();
 function museum(){init();let last=0,lastSent="",cur=null,lastPos=0;const VO=voice();const hb=setInterval(()=>{if(L.room&&cur){L.room.presence(cur).catch(()=>{});L.room.emit("pos",cur).catch(()=>{})}},2000);
@@ -157,7 +158,7 @@ function panel(host,getHall,getName){init();const box=document.createElement("di
 .whobox{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:13px;color:var(--muted);align-self:center}
 .whodot{width:9px;height:9px;border-radius:50%}
 .lvstaff{font-family:var(--f-mono);font-size:10px;border:1px solid var(--stamp);color:var(--stamp);border-radius:3px;padding:0 4px}.lvmod{margin-left:6px;display:inline-flex;gap:4px}.lvmod button{border:0;background:none;color:var(--muted);font:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer;padding:0}.lvmod button:hover{color:var(--stamp)}.whonm{color:var(--ink)}.whon{font-family:var(--f-mono);font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:0 6px}
-.whoin{display:inline-flex;align-items:center;border:1px solid #E03A1E;color:#E03A1E;border-radius:999px;padding:3px 11px;font-size:13px;text-decoration:none}
+.whoin{display:inline-flex;align-items:center;border:1px solid #E03A1E;color:#E03A1E;background:transparent;font:inherit;cursor:pointer;border-radius:999px;padding:3px 11px;font-size:13px;text-decoration:none}
 .whoin:hover,.whoin:focus-visible{background:#E03A1E;color:#fff;outline:none}.whoin:focus-visible{outline:2px solid var(--stamp,#E03A1E);outline-offset:2px}
 .livepanel{border:1px solid var(--line);background:var(--sheet);padding:10px 14px;margin-top:12px}
 .lvhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lvpeople{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
