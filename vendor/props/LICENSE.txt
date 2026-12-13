@@ -21,3 +21,6 @@ food_apple_01, lemon, food_lime_01, food_kiwi_01, food_avocado_01, food_pears_as
 
 Этап 49 («База Героев»), Poly Haven, CC0 1.0 (https://polyhaven.com/license):
 plastic_monobloc_chair_01, Barrel_01, rollershutter_door, korean_fire_extinguisher_01, potted_plant_04, security_camera_01 — https://polyhaven.com/models
+
+Этап 52 (квартиры), Poly Haven, CC0 1.0: Chandelier_01, Chandelier_03, electric_stove, desk_lamp_arm_01, ceramic_vase_02, rubber_duck_toy, multi_cleaner_bottle, vintage_suitcase, television_02 — https://polyhaven.com/models
+Этап 52: фото-текстуры полов Poly Haven (CC0): herringbone_parquet, laminate_floor_02, brown_floor_tiles, old_linoleum_flooring_01, large_grey_tiles — https://polyhaven.com/textures
