@@ -19,7 +19,7 @@ const SPEC=[
  {k:"kv",D:24,wall:"#D9CFBF",tex:"paper1",floor:"planks",ceil:"#ECE7DE",lc:0xFFE3BC,sub:"Исторические комнаты: кухня Valentina, съёмная квартира, квартира отца"},
  {k:"pr",D:18,wall:"#E6E2DA",tex:"plaster",floor:"darkwood",ceil:"#EEECE7",lc:0xFFD08A,sub:"Кунсткамера: витрины с вещами, которые возвращаются"},
  {k:"id",D:18,wall:"#F3F3F1",tex:"plaster",floor:"concrete",ceil:"#F6F6F4",lc:0xFFFFFF,sub:"Белый куб: тезисы Viktor"},
- {k:"sv",D:14,wall:"#2A2224",tex:"plaster",floor:"stone",ceil:"#120F10",lc:0xC9A27A,sub:"Тёмный восьмиугольник. Одна вещь"},
+ {k:"sv",D:18,wall:"#2A2224",tex:"plaster",floor:"stone",ceil:"#120F10",lc:0xC9A27A,sub:"Тёмный восьмиугольник. Одна вещь"},
  {k:"dv",D:18,wall:"#1C2628",tex:"plaster",floor:"concreteDark",ceil:"#0E1013",lc:0x8FB4FF,sub:"Медиазал: копии и журналы"},
  {k:"ot",D:16,wall:"#3B4838",tex:"paper2",floor:"parquet",ceil:"#E7E1D3",lc:0xFFDDAA,sub:"Дом-музей: стол, тетрадь, дверца"},
  {k:"se",D:16,wall:"#CDBBA4",tex:"paper3",floor:"planks",ceil:"#EFE9DF",lc:0xFFE4C0,sub:"Гостиная: август, сорок два, шестнадцать свечей"},
@@ -980,7 +980,7 @@ function mount(host,opt){
     /* этап 13: ветки залов автора в музее книги (место проверено: не пересекают залы и друг друга; неверное — не строится) */
     const XHL=[];if(BOOK&&opt.lift){{const ip=SPEC.findIndex(x=>x.k==="pr");if(ip>=0)XHL.push({i:ip,wall:"w",a:-39.3-1.5,b:-39.3+1.5,h:3.4})}const ik=SPEC.findIndex(x=>x.k==="kl");if(ik>=0){const c=ZS[ik][0]-5.1;XHL.push({i:ik,wall:"w",a:c-1.3,b:c+1.3,h:3.0})}}
     /* этап 53: колодец — в отдельной тёмной комнате за проёмом в правой стене «Святилища» */
-    {const is=SPEC.findIndex(x=>x.k==="sv");if(BOOK&&is>=0){const zc=(ZS[is][0]+ZS[is][1])/2;XHL.push({i:is,wall:"e",a:zc-.75,b:zc+.75,h:2.4})}}
+    {const is=SPEC.findIndex(x=>x.k==="sv");if(BOOK&&is>=0){const zc=(ZS[is][0]+ZS[is][1])/2;XHL.push({i:is,wall:"e",a:zc-1,b:zc+1,h:2.8})}}
     /* этап 50: «База Героев» уходит вбок — проём (фасад) в правой стене зала «bg» */
     {const ib=SPEC.findIndex(x=>x.k==="bg");if(BOOK&&ib>=0){const oz=ZS[ib][0]-13.5;XHL.push({i:ib,wall:"e",a:oz+(545-690)*BGK,b:oz+(728-690)*BGK,h:3.45})}}
     const ABR=[];if(BOOK)(opt.branches||[]).forEach(s=>{const g=brGeo(s);if(g&&!brClash(g,ABR).length)ABR.push(g)});
@@ -1322,18 +1322,18 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
       return true}
     function libStairs(d){if(!LB||LB.climb||LB.rail||!LB.near)return;pause();target=null;LB.climb={d,t:0,x:P.x,z:P.z};snd.cue("chat")}
     /* ---- этап 38: библиотека за крылом клуба — проём в северной стене крыла, коридор, и первый зал виден сразу. Без загрузки: вход и выход — просто шаг через дверь ---- */
-    const LBC={O:{x:-50,z:-78},hx:-20.3,zc:-78,cw:1.2,meshes:null,ui:null,on:false};
+    const LBC={O:{x:-50,z:-78},hx:-20.3,zc:-78,cw:1.2,z0:()=>EZ&&EZ.cl?EZ.cl.oz+27:-102.1,meshes:null,ui:null,on:false};
     function libAtEntry(){const L_=LBX;return !!L_&&L_.q===LBE.q&&L_.r===LBE.r&&L_.L===LBE.L}
     function libEmbLayout(){if(!LBEMB||!LBX)return;LOX=LBC.O.x;LOZ=LBC.O.z;const G=LBX.G,xd=LOX+G.A;
       WN.wlc="Коридор в библиотеку";AIR.wlc=Object.assign({},AIR.kv,{fog:0x2A2018,fn:14,ff:75,sky:0xB08A60,amb:0xFFE2B8,ai:.42,hi:.7,em:.35});
       WN.wlib="Библиотека";AIR.wlib=Object.assign({},AIR.wi||AIR.kv,{fog:0x120E0B,fn:5,ff:26});
-      const z0=-102.1,zc=LBC.zc,hx=LBC.hx,cw=LBC.cw;
-      HALLZ.push({k:"wlc",side:true,bz:0,floor:"concreteDark",D:40,z0:zc+cw,z1:z0,x0:xd,x1:hx+cw,H:3.4,cz:(z0+zc)/2,cx:hx,pools:[{x:hx,z:-90,r:4,w:.4,c:[.5,.36,.2]},{x:-30,z:zc,r:4,w:.4,c:[.5,.36,.2]}],name:"Коридор в библиотеку",short:"К библиотеке",spawn:{x:hx,z:-100,yaw:0},hit:[xd,hx+cw,z0,zc+cw]});
+      const z0=LBC.z0(),zc=LBC.zc,hx=LBC.hx,cw=LBC.cw;
+      HALLZ.push({k:"wlc",side:true,bz:0,floor:"concreteDark",D:40,z0:zc+cw,z1:z0,x0:xd,x1:hx+cw,H:3.4,cz:(z0+zc)/2,cx:hx,pools:[{x:hx,z:-90,r:4,w:.4,c:[.5,.36,.2]},{x:-30,z:zc,r:4,w:.4,c:[.5,.36,.2]}],name:"Коридор в библиотеку",short:"К библиотеке",spawn:{x:hx,z:z0+2.1,yaw:0},hit:[xd,hx+cw,z0,zc+cw]});
       const hi=HALLZ.length-1;VEST.push([hx-cw,hx+cw,z0-.05,zc+cw,hi],[xd-.05,hx+cw,zc-cw,zc+cw,hi]);
       HALLZ.push({k:"wlib",side:true,bz:0,floor:"concreteDark",D:50,z0:LOZ+26,z1:LOZ-26,x0:LOX-26,x1:LOX+26,H:9,cz:LOZ,cx:LOX,pools:[],name:"Библиотека",short:"Библиотека",spawn:{x:LOX,z:LOZ+2.4,yaw:Math.PI},hit:[LOX-26,LOX+26,LOZ-26,LOZ+26]});
       VEST.push([LOX-G.A-.6,xd+.02,LOZ-G.A*1.16,LOZ+G.A*1.16,HALLZ.length-1]);
       walk.push([hx-cw+.25,hx+cw-.25,z0-.6,zc+cw-.25],[hx-1.05,hx+1.05,z0-1.2,z0+.6],[xd+2.4,hx+cw-.25,zc-cw+.25,zc+cw-.25],[xd-1.0,xd+2.6,zc-.36,zc+.36])}
-    function libEmbDecor(){if(!LBEMB||!LBX)return;const K=PROPS.kit("wlc"),z0=-102.1,zc=LBC.zc,hx=LBC.hx,cw=LBC.cw,H=3.4,wd=0x4B3828,G=LBX.G,xd=LOX+G.A;
+    function libEmbDecor(){if(!LBEMB||!LBX)return;const K=PROPS.kit("wlc"),z0=LBC.z0(),zc=LBC.zc,hx=LBC.hx,cw=LBC.cw,H=3.4,wd=0x4B3828,G=LBX.G,xd=LOX+G.A;
       /* северный отрезок: от проёма в крыле клуба к повороту; западный — к двери первого зала */
       K.box(hx,-.3,(z0+zc-cw)/2,cw*2,.3,z0-(zc-cw),0x3A2E24);K.box(hx-cw,0,(z0+zc+cw)/2,.15,H,z0-(zc+cw),wd);K.box(hx+cw,0,(z0+zc-cw)/2,.15,H,z0-(zc-cw),wd);K.box(hx,H,(z0+zc-cw)/2,cw*2,.15,z0-(zc-cw),0x2A2019);
       K.box((xd+hx+cw)/2,-.3,zc,hx+cw-xd,.3,cw*2,0x3A2E24);K.box((xd+hx-cw)/2,0,zc+cw,hx-cw-xd,H,.15,wd);K.box((xd+hx+cw)/2,0,zc-cw,hx+cw-xd,H,.15,wd);K.box((xd+hx+cw)/2,H,zc,hx+cw-xd,.15,cw*2,0x2A2019);
@@ -1707,7 +1707,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
       /* море облаков */
       const cl=new T.Mesh(new T.PlaneGeometry(600,600),new T.MeshLambertMaterial({color:0xFFFFFF,transparent:true,opacity:.92}));cl.rotation.x=-Math.PI/2;cl.position.set(X,-22,Z);S.add(cl);
       const sun=new T.Mesh(new T.SphereGeometry(9,20,14),new T.MeshBasicMaterial({color:0xFFF1C8,fog:false}));sun.position.set(X-120,60,Z-140);S.add(sun);TOP.sun=sun;
-      textPlane(textCanvas("Вершина","над облаками · тишина без условий",{w:900,h:240,ts:62,bs:30,pad:28,bg:"#F4F7FA",fg:"#1E242A",fg2:"#5F6670",font:"Golos Text, sans-serif"}),2.2,.59,X,2.9,zb+.08,0,true);
+      
       TOP.lifts.push(skyLift(X+3.2,zf+3.2,0,"Вершина","sv"))}
     /* этап 38: лифт на вершину — латунь и стекло, решётчатые двери-гармошка, светящаяся кабина, веер-указатель над дверью */
     function skyLift(x,z,ry,label,dest){const g=new T.Group(),brass=new T.MeshLambertMaterial({color:0xC9A24A,emissive:0x3A2A08}),dark=new T.MeshLambertMaterial({color:0x1A1714}),glass=new T.MeshLambertMaterial({color:0xCFE4EE,transparent:true,opacity:.22,depthWrite:false});g.position.set(x,0,z);g.rotation.y=ry;
@@ -1903,22 +1903,22 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
     function pmDecorTop(){const X=TOP.x+7,Z=TOP.z+5;const st=new T.Mesh(new T.DodecahedronGeometry(.75,0),new T.MeshLambertMaterial({color:0x7B7670}));st.scale.set(1.2,.6,1);st.position.set(X,.32,Z);S.add(st);block(X-.85,X+.85,Z-.7,Z+.7,.6,"ns");
       st.userData.pmStone=1;st.userData.label="Камень на вершине — для одной вещи";clickable.push(st);PM.stone=st;pmColl("top",X,.62,Z,1.3,.04,1)}
     /* колодец: широкий сруб по колено; перепрыгнул через край — падаешь */
-    function pmDecorSv(){const sv=HALLZ.find(h=>h.k==="sv");if(!sv)return;const zc=(sv.z0+sv.z1)/2,RX0=HW,RX1=HW+7,RZ0=zc-3.5,RZ1=zc+3.5,RH=3.2,X=(RX0+RX1)/2+.3,Z=zc,R=1.25;
+    function pmDecorSv(){const sv=HALLZ.find(h=>h.k==="sv");if(!sv)return;const zc=(sv.z0+sv.z1)/2,RX0=HW,RX1=HW+11,RZ0=zc-5.5,RZ1=zc+5.5,RH=4.2,X=(RX0+RX1)/2+.2,Z=zc,R=1.3,DH=2.8,DW=1;
       /* комната колодца: тёмный камень, низкий потолок, свечи в четырёх углах */
       const wm=new T.MeshLambertMaterial({color:0x2A2422}),fm=new T.MeshLambertMaterial({color:0x1E1A18}),cm=new T.MeshLambertMaterial({color:0x141110});
       const bx=(w,h,d,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);S.add(o);return o};
       bx(RX1-RX0,.05,RZ1-RZ0,(RX0+RX1)/2,-.024,zc,fm);bx(RX1-RX0,.05,RZ1-RZ0,(RX0+RX1)/2,RH+.024,zc,cm);
       bx(.2,RH,RZ1-RZ0+.4,RX1+.1,RH/2,zc,wm);bx(RX1-RX0,RH,.2,(RX0+RX1)/2,RH/2,RZ0-.1,wm);bx(RX1-RX0,RH,.2,(RX0+RX1)/2,RH/2,RZ1+.1,wm);
-      bx(.2,RH-2.4,1.5,RX0+.1,2.4+(RH-2.4)/2,zc,wm);
-      {const o=bx(.2,RH,(RZ1-(zc+.75)),RX0+.1,RH/2,(RZ1+zc+.75)/2,wm)}
-      {const lo=bx(.2,RH,((zc-.75)-RZ0),RX0+.1,RH/2,(RZ0+zc-.75)/2,wm)}
+      bx(.2,RH-DH,DW*2,RX0+.1,DH+(RH-DH)/2,zc,wm);
+      {const o=bx(.2,RH,(RZ1-(zc+DW)),RX0+.1,RH/2,(RZ1+zc+DW)/2,wm)}
+      {const lo=bx(.2,RH,((zc-DW)-RZ0),RX0+.1,RH/2,(RZ0+zc-DW)/2,wm)}
       block(RX1,RX1+.2,RZ0,RZ1,RH);block(RX0,RX1,RZ0-.2,RZ0,RH);block(RX0,RX1,RZ1,RZ1+.2,RH);
-      walk.push([RX0-.2,RX1-.3,RZ0+.3,RZ1-.3]);walk.push([HW-.8,RX0+.6,zc-.45,zc+.45]);
+      walk.push([RX0-.2,RX1-.3,RZ0+.3,RZ1-.3]);walk.push([HW-.8,RX0+.6,zc-DW+.3,zc+DW-.3]);
       const fl=new T.MeshBasicMaterial({color:0xFFB24A}),wx=new T.MeshLambertMaterial({color:0xEDE3CC,emissive:0x3A2A10});
-      [[RX0+.35,RZ0+.35],[RX1-.35,RZ0+.35],[RX0+.35,RZ1-.35],[RX1-.35,RZ1-.35]].forEach(([x,z],i)=>{bx(.3,.5,.3,x,.25,z,wm);[[0,0,.26],[.07,.04,.2],[-.06,-.05,.16]].forEach(([dx,dz,h])=>{const c=new T.Mesh(new T.CylinderGeometry(.03,.03,h,10),wx);c.position.set(x+dx,.5+h/2,z+dz);S.add(c);
+      [[RX0+.35,RZ0+.35],[RX1-.35,RZ0+.35],[RX0+.35,RZ1-.35],[RX1-.35,RZ1-.35],[(RX0+RX1)/2,RZ0+.35],[(RX0+RX1)/2,RZ1-.35],[RX1-.35,zc-2.4],[RX1-.35,zc+2.4]].forEach(([x,z],i)=>{bx(.3,.5,.3,x,.25,z,wm);[[0,0,.26],[.07,.04,.2],[-.06,-.05,.16]].forEach(([dx,dz,h])=>{const c=new T.Mesh(new T.CylinderGeometry(.03,.03,h,10),wx);c.position.set(x+dx,.5+h/2,z+dz);S.add(c);
           const f=new T.Mesh(new T.ConeGeometry(.013,.05,8),fl);f.position.set(x+dx,.5+h+.03,z+dz);S.add(f);PM.flames=(PM.flames||[]).concat(f)});
         const gl=new T.Mesh(new T.CircleGeometry(.9,24),new T.MeshBasicMaterial({color:0xFF9A3A,transparent:true,opacity:.16,depthWrite:false}));gl.rotation.x=-Math.PI/2;gl.position.set(x,.012,z);S.add(gl);block(x-.17,x+.17,z-.17,z+.17,.75)});
-      {const pl=new T.PointLight(0xFFA040,.9,7,2);pl.position.set(X,2.2,Z);S.add(pl)}
+      {const pl=new T.PointLight(0xFFA040,.95,10,2);pl.position.set(X,2.6,Z);S.add(pl);[[RX0+1.5,RZ0+1.5],[RX1-1.5,RZ1-1.5]].forEach(([x,z])=>{const q=new T.PointLight(0xFF9A3A,.45,6,2);q.position.set(x,1.2,z);S.add(q)})}
       const rim=new T.Mesh(new T.CylinderGeometry(R,R+.08,.45,40,1,true),new T.MeshLambertMaterial({color:0x5A524C,side:T.DoubleSide}));rim.position.set(X,.225,Z);S.add(rim);
       const top=new T.Mesh(new T.RingGeometry(R-.2,R+.06,40),new T.MeshLambertMaterial({color:0x6E655D,side:T.DoubleSide}));top.rotation.x=-Math.PI/2;top.position.set(X,.451,Z);S.add(top);
       const dark=new T.Mesh(new T.CircleGeometry(R-.2,40),new T.MeshBasicMaterial({color:0x000000}));dark.rotation.x=-Math.PI/2;dark.position.set(X,.012,Z);S.add(dark);
@@ -3278,7 +3278,7 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
       /* аптека и цветы вдоль правой стены */
       {const x=W/2-1.6,z=-44;K.box(x,0,z,1.2,1.05,5,0xF4F5F7);K.solid(x-.6,x+.6,z-2.5,z+2.5,1.05,"ns");R(x-.6,x+.6,z-2.5,z+2.5,"ph");K.box(W/2-.35,0,z,.5,2.4,6,0xE9EEF2);
         for(let k=0;k<4;k++)for(let i=0;i<14;i++)K.box(W/2-.4,.4+k*.5,z-2.7+i*.4,.12,.16,.22,[0x3B6FB0,0xF4F5F7,0x3A9A6A,0xD23A2A][(i+k)%4]);
-        textPlane(textCanvas("Аптека","сон, фон, ровный день",{w:900,h:240,ts:66,bs:32,pad:30,bg:"#FFFFFF",fg:"#1E242A",fg2:"#3B6FB0",font:"Golos Text, sans-serif"}),1.6,.42,W/2-.6,3,z,-Math.PI/2);
+        textPlane(textCanvas("Аптека","",{w:900,h:170,ts:66,bs:32,pad:30,bg:"#FFFFFF",fg:"#1E242A",fg2:"#3B6FB0",font:"Golos Text, sans-serif"}),1.6,.3,W/2-.6,3,z,-Math.PI/2);
         pillMesh(x-.2,1.05,z+.6,-Math.PI/2);pillMesh(x-.1,1.05,z-.8,-Math.PI/2)}
       for(let z=-16;z>-30;z-=3.5){const x=W/2-1.4;K.box(x,0,z,1,.6,2.6,0x3A4A3A);K.solid(x-.5,x+.5,z-1.3,z+1.3,.6,"ns");[-.85,0,.85].forEach((dz,i)=>realPlace(i%2?"plant4":"pot","wmk",x,z+dz,i*1.3,.6))}
       /* остров у входа: пирамида колы с именем, печенье, ракушка, кружки */
@@ -3320,7 +3320,7 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
       for(let i=0;i<5;i++){const x=-12+i*6,z=-35;K.box(x,0,z,1.2,.12,1.2,0xA0784A);for(let l=0;l<4;l++)for(let j=0;j<4;j++)K.box(x-.42+(j%2)*.84*.5+(j>1?.42:0)-.21,.12+l*.3,z-.3+(j%2)*.6,.38,.28,.5,[0xE0B020,0xC98A4A,0xF2F2EE,0x8DBF3A,0xD23A2A][(i+l)%5]);K.solid(x-.6,x+.6,z-.6,z+.6,1.3);MK.rects.push([x-.6,x+.6,z-.6,z+.6,"isle"])}
       /* банки «голоса» у отдела «Голоса» */
       mkSpecial(-15+.62,1.2,-24,"Голоса · 0,5 л","Голос Valentina, голос отца, голос N — консервированные, без шумов. Читать состав не нужно: всё то же, что вы помните.",80,0x5FA8A8,[.1,1.2,1.4]);
-      textPlane(textCanvas("Из колонок — то, что он любил в девять лет","Всё сходится: ни одной сбитой ноты.",{w:1100,h:260,ts:48,bs:30,pad:34,bg:"#FFFFFF",fg:"#1E242A",font:"Golos Text, sans-serif"}),2.6,.62,0,4.3,-15.6,0)}
+      0}
     /* особые вещи супермаркета: невидимый объём для выбора + карточка */
     function mkSpecial(x,y,z,title,text,n,col,sz){const s=sz||[.4,.4,.4];const me=new T.Mesh(new T.BoxGeometry(s[0],s[1],s[2]),new T.MeshBasicMaterial({visible:false}));me.position.set(x,y,z);S.add(me);
       me.userData={mkc:{title,text,n},label:title};clickable.push(me);MK.cards.push([x,z]);return me}
@@ -3353,7 +3353,7 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
         const tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(20,8);const sm=new T.Mesh(new T.PlaneGeometry(80,34),new T.MeshLambertMaterial({map:tx}));sm.rotation.x=-Math.PI/2;sm.position.set(0,0,-80);S.add(sm);floors.push(sm);stopFns.push(()=>{tx.dispose();sm.geometry.dispose()})}
       walk.push([B.x0+.45,B.x1-.45,B.z1+.45,B.z0-.45]);walk.push([-5.6,5.6,-1.0,-.2]);walk.push([-9.6,9.6,B.z1-.8,B.z1+.8]);walk.push([-38,38,-94.6,B.z1-.3]);walk.push([-.8,.8,-131.5,-94]);
 }
-    const sign=(t,sub,x,y,z,ry,w,dark)=>textPlane(textCanvas(t,sub||"",{nosign:!!dark,w:900,h:sub?240:170,ts:62,bs:30,pad:28,bg:dark?"#16191D":"#F4EFE6",fg:dark?"#F4EFE6":"#16191D",fg2:dark?"#C9B98F":"#6B5A40",font:"Golos Text, sans-serif"}),w||1.8,(w||1.8)*(sub?240:170)/900,x,y,z,ry||0);
+    const sign=()=>null,signOld=(t,sub,x,y,z,ry,w,dark)=>textPlane(textCanvas(t,sub||"",{nosign:!!dark,w:900,h:sub?240:170,ts:62,bs:30,pad:28,bg:dark?"#16191D":"#F4EFE6",fg:dark?"#F4EFE6":"#16191D",fg2:dark?"#C9B98F":"#6B5A40",font:"Golos Text, sans-serif"}),w||1.8,(w||1.8)*(sub?240:170)/900,x,y,z,ry||0);
     function clSpecial(x,y,z,title,text,o,sz){const s=sz||[.5,.5,.5];const me=new T.Mesh(new T.BoxGeometry(s[0],s[1],s[2]),new T.MeshBasicMaterial({visible:false}));me.position.set(x,y,z);S.add(me);
       me.userData={mkc:Object.assign({title,text},o||{}),label:title};clickable.push(me);CL.cards.push([x,z]);return me}
     function clDecor(){const K=PROPS.kit("wcl",CL.ez),B=CLB,t=.25,wc=0x2B2D33;
@@ -3361,10 +3361,10 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
       const wallX=(z,a,b)=>{K.box((a+b)/2,0,z,b-a,B.H,t,wc);K.solid(a,b,z-t/2,z+t/2,B.H,"ns")},wallZ=(x,a,b)=>{K.box(x,0,(a+b)/2,t,B.H,b-a,wc);K.solid(x-t/2,x+t/2,a,b,B.H,"ns")};
       if(CL.emb){wallX(B.z0+t/2,B.x0,-1.3);wallX(B.z0+t/2,1.3,B.x1);K.box(0,3.0,B.z0+t/2,2.6,B.H-3.0,t,wc)}else{wallX(B.z0+t/2,B.x0,-6);wallX(B.z0+t/2,6,B.x1)}
       wallX(B.z1-t/2,B.x0,-10);wallX(B.z1-t/2,10,B.x1);K.box(0,4.6,B.z1-t/2,20,B.H-4.6,t,wc);
-      if(CL.emb){wallZ(B.x0-t/2,B.z1,-13.2);wallZ(B.x0-t/2,-10.8,B.z0);K.box(B.x0-t/2,3.2,-12,t,B.H-3.2,2.4,wc);sign("Библиотека","проход в стене · бесконечные залы",-26.75,3.7,-12,Math.PI/2,2.2,true)}else wallZ(B.x0-t/2,B.z1,B.z0);wallZ(B.x1+t/2,B.z1,B.z0);
+      if(CL.emb){wallZ(B.x0-t/2,B.z1,-13.2);wallZ(B.x0-t/2,-10.8,B.z0);K.box(B.x0-t/2,3.2,-12,t,B.H-3.2,2.4,wc);[-13.25,-10.75].forEach(z=>K.box(B.x0+.04,0,z,.12,3.3,.14,0xC9A24A,{em:.25}));K.box(B.x0+.04,3.2,-12,.12,.14,2.64,0xC9A24A,{em:.25});K.box(B.x0+.06,3.05,-12,.04,.05,2.2,0xFFD49A,{em:1.4});[-13.7,-10.3].forEach(z=>K.box(B.x0+.05,2.2,z,.08,.3,.12,0xFFD49A,{em:1.2}));K.box(-23.3,.012,-12,7.2,.012,1.2,0x7A2E22);sign("Библиотека","проход в стене · бесконечные залы",-26.75,3.7,-12,Math.PI/2,2.2,true)}else wallZ(B.x0-t/2,B.z1,B.z0);wallZ(B.x1+t/2,B.z1,B.z0);
       K.quad((B.x0+B.x1)/2,B.H-.01,(B.z0+B.z1)/2,B.x1-B.x0,B.z0-B.z1,0x1C1D21,{rx:Math.PI/2});
       for(let x=-24;x<22;x+=6)for(let z=-4;z>-62;z-=6)K.box(x,B.H-.08,z,.8,.04,.8,0xFFF1D6,{em:.9});
-      const hang=(txt,sub,x,z,ry)=>{K.rod(x,4.6,z,x,B.H,z,.012,0x666666);sign(txt,sub,x,4.3,z,ry||0,1.9,true)};
+      const hang=()=>{};
       /* — галерея ядра: ковровая дорожка и таблички ядра на стойках — */
       K.cyl(0,0,-13,3.2,.012,0x5A2020);
       const CORE=[["Zerg","Одно проверяемое утверждение"],["Anton","Кто давал согласие?"],["«Mosaic»","Медленно"],["«Shield»","Сбудется у кого?"],["«Лектор»","Можно я перескажу?"],["«Инженер»","У меня вопрос скучный"],["«Omega»","Вы спорите о годе"],["«Wave»","Внесите в протокол"]];
@@ -3409,7 +3409,7 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
       clSpecial(-2,.8,-57.5,"Двадцать минут","Первые двадцать минут на среде — новичку: он рассказывает то, чего не рассказывал дома. Остальные молчат. Молчание засчитывается как согласие.",null,[1,1.4,1]);
       hang("Двадцать минут","",-2,-53,0);hang("Пожертвования","данные, предметы, записи ушедших",-16,-45,0);
       /* — пожертвования — */
-      [-24,-10].forEach(x=>{for(let k=0;k<4;k++)K.box(x,.4+k*.8,-53,.5,.04,12,0xE0D6C4);K.solid(x-.3,x+.3,-59,-47,3.5,"ns")});
+      [-24,-10].forEach(x=>[-49.6,-54.6].forEach(zc=>{const L=1.8,c=0x8A6A4A;K.box(x,0,zc-L/2,.5,2.9,.04,c);K.box(x,0,zc+L/2,.5,2.9,.04,c);K.box(x+(x<-20?-.23:.23),0,zc,.04,2.9,L,c);K.box(x,0,zc,.5,.08,L,0x5A4430);K.box(x,2.86,zc,.5,.04,L,c);for(let k=0;k<4;k++)K.box(x,.4+k*.8,zc,.5,.04,L-.04,0xC9B08A);K.solid(x-.27,x+.27,zc-L/2,zc+L/2,2.9,"ns")}));
       K.box(-24,1.22,-49,.3,.3,.4,0xC2B49A);K.box(-24,1.22,-50,.3,.3,.4,0xC2B49A);
       K.cyl(-10,2.04,-51.5,.12,.02,0x3A2A1E);K.cyl(-10,2.06,-51.5,.012,.36,0x3A2A1E);K.cyl(-10,2.42,-51.5,.14,.18,0xF2D28A,{em:.7});
       K.box(-10,1.24,-54.5,.24,.02,.32,0xF4EFE6);K.box(-24,2.04,-55,.12,.18,.06,0x2A2A2A);
@@ -3431,11 +3431,11 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
       
       /* причал */
       for(let z=-94.5;z>-132;z-=.5)K.box(0,-.02,z,1.9,.08,.42,0x8A6A44);[-1,1].forEach(s=>{for(let z=-95;z>-132;z-=3)K.box(s*.9,-1.6,z,.18,1.7,.18,0x5A4A3A)});
-      sign("Глубина","дальше — только копии",0,1.7,-131.6,0,1.4,true);K.box(0,0,-131.6,.08,1.5,.08,0x5A4A3A);
+      sign("Глубина","дальше — только копии",0,1.7,-131.6,0,1.4,true);
       clSpecial(0,1.2,-130.5,"Конец причала","Берег — те, кто читают; вода — те, кто отдаёт мощности, данные, время; глубина — те, кто работает в проектах. Ниже глубины — дно: туда не плывут, туда спускаются — из библиотеки.",{go:"club/dno",btn:"Дно"},[1.8,1.6,1]);
       [[-9,-112,"Вода",0xF2F2F2],[11,-150,"Глубина",0xC0392B]].forEach(([x,z,t,c])=>{K.sph(x,-.1,z,.5,c);K.cyl(x,.3,z,.05,1.2,0x333333)});
       /* берег: вывеска проекта, шезлонги, спасательный круг */
-      K.box(-6,0,-72,.1,2.2,.1,0x5A4A3A);K.box(-6,1.6,-72,2.4,.9,.06,0xF4EFE6);sign("Океан","проект Клуба энтузиастов",-6,2.05,-71.96,0,2.3,false);
+      sign("Океан","проект Клуба энтузиастов",-6,2.05,-71.96,0,2.3,false);
       clSpecial(-6,1.6,-72,"«Океан»","Проект клуба. Лестница проектов идёт дальше: подмена → «Легион» → «Благая весть» → общее сакральное пространство. С берега это выглядит как развитие. С причала — как спуск.",null,[2.4,1,.6]);
       [[6,-76],[8.5,-76]].forEach(([x,z])=>{K.box(x,.25,z,.7,.06,1.8,0xF4EFE6);K.box(x,.45,z-.7,.7,.06,.6,0xF4EFE6,{rx:.6});K.solid(x-.35,x+.35,z-.9,z+.9,.32)});
       K.cyl(12,0,-80,.06,1.8,0x8A8F96);K.cyl(12,1.5,-79.94,.36,.1,0xE03A1E,{rx:Math.PI/2});
@@ -3587,7 +3587,7 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
     const DBL0=[
      {k:"v1",name:"Viktor-1",h:"dv",x:-5.3,dz:6.8,c:0x2F7D55},
      {k:"v2",name:"Viktor-2",h:"dv",x:-5.3,dz:10.2,c:0x3E6B4F},
-     {k:"team",name:"Команда · Hottie и DA",h:"dv",x:4.3,dz:12.4,c:0x4C5D8A},
+     {k:"team",name:"Hottie · копия",h:"dv",x:4.3,dz:12.4,c:0x4C5D8A},
      {k:"vm",name:"Viktor от Mark",h:"id",x:-3.3,dz:9.4,c:0x7A5A8C},
      {k:"father",name:"Цифровой отец",h:"ot",x:-2.4,dz:6.3,c:0x1F2A6E},
      {k:"vv",name:"Viktor от Valentina",h:"se",x:-3.4,dz:4.6,c:0xA04A5C},
@@ -3610,7 +3610,7 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
     /* этап 40: двойники с реалистичной моделью (пилот — Viktor-1); прочие — прежние фигуры */
     /* этап 45: облики всех двойников — копии Виктора с одной головой (m14) в разной одежде; пока показываются только с ?dblav=1, до одобрения автора */
     const DBL_ALL={v1:"m14",v2:"m13.m14",vm:"m02.m14",vv:"m01.m14",vl:"m10.m14",vn:"m12.m14",father:"fold",ncopy:"f07",team:"f02",mcopy:"f13"};
-    const DBL_AV=/[?&]dblav=1/.test(location.search)?DBL_ALL:{v1:"m14",v2:"m13.m14",father:"fold",ncopy:"f07",mcopy:"f13"};/* этап 51: отец, Viktor-1 и Viktor-2 — живые модели */
+    const DBL_AV=/[?&]dblav=1/.test(location.search)?DBL_ALL:{v1:"m14",v2:"m13.m14",father:"fold",ncopy:"f07",mcopy:"f13",team:"f02",vn:"m12.m14"};/* этап 51: отец, Viktor-1 и Viktor-2 — живые модели */
     DBL.forEach((d,i)=>{const h=H_[d.h];let x=d.x,zz=h.z0-d.dz;
       /* страховка: если место занято (постамент, проём), ищем ближайшее свободное по спирали */
       if(!canStand(x,zz)){let ok=false;for(let rr=.4;rr<3&&!ok;rr+=.4)for(let a=0;a<12&&!ok;a++){const nx=x+Math.cos(a/12*Math.PI*2)*rr,nz=zz+Math.sin(a/12*Math.PI*2)*rr;if(Math.abs(nx)>1.9&&canStand(nx,nz)){x=nx;zz=nz;ok=true}}}
