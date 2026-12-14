@@ -3020,7 +3020,7 @@ function canStand(x,zz,y,step){if(LB)return libStand(x,zz,y||0,step==null?STEP:s
     /* этап 47: у лавок есть перёд — садимся на сиденье лицом вперёд, а не в спинку */
     function seatFront(b){let r=null,bd=1e9;for(const f of SEATF){if(f.x>=b.x0-.05&&f.x<=b.x1+.05&&f.z>=b.z0-.05&&f.z<=b.z1+.05){const d=Math.hypot(f.x-P.x,f.z-P.z);if(d<bd){bd=d;r=f}}}return r}
     function seatNear(){let best=null,bd=1e9;for(let i=0;i<blockers.length;i++){const b=blockers[i],t=b[6];if(b[5]||!(t>=.25&&t<=1.05))continue;const x0=Math.min(b[0],b[1]),x1=Math.max(b[0],b[1]),z0=Math.min(b[2],b[3]),z1=Math.max(b[2],b[3]);
-        if(x1-x0<.28||z1-z0<.28)continue;const nx=Math.max(x0,Math.min(x1,P.x)),nz=Math.max(z0,Math.min(z1,P.z)),d=Math.hypot(nx-P.x,nz-P.z);const sc=d+(t>.8?.9:0)+Math.abs(t-.47)*.4;if(d<1.15&&sc<bd&&Math.abs((P.y||0)-t)<1.2){bd=sc;best={x0,x1,z0,z1,t,nx,nz}}}
+        if(x1-x0<.28||z1-z0<.28)continue;const nx=Math.max(x0,Math.min(x1,P.x)),nz=Math.max(z0,Math.min(z1,P.z)),d=Math.hypot(nx-P.x,nz-P.z);const sc=d+(t>.8?.9:0)+(t>.62?.5:0)+Math.abs(t-.47)*.4-(seatFront({x0,x1,z0,z1})?.3:0);if(d<1.15&&sc<bd&&Math.abs((P.y||0)-t)<1.2){bd=sc;best={x0,x1,z0,z1,t,nx,nz}}}
       if(!best)return null;const cx=(best.x0+best.x1)/2,cz=(best.z0+best.z1)/2;let dx=P.x-best.nx,dz=P.z-best.nz;if(Math.hypot(dx,dz)<.05){dx=P.x-cx;dz=P.z-cz}const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
       const inx=Math.min(.2,(best.x1-best.x0)/2),inz=Math.min(.2,(best.z1-best.z0)/2);
       {const f=seatFront(best);if(f){const fx=Math.sin(f.ry)*SEAT_DIR,fz=Math.cos(f.ry)*SEAT_DIR,ax=Math.abs(fx)>.5;const x=ax?f.x+fx*.06:f.one?f.x:Math.max(best.x0+.2,Math.min(best.x1-.2,P.x)),z=ax?(f.one?f.z:Math.max(best.z0+.2,Math.min(best.z1-.2,P.z))):f.z+fz*.06;return {x,z,y:best.t,yaw:Math.atan2(-fx,-fz),fx:x+fx*.55,fz:z+fz*.55,fy:P.y||0}}}
@@ -5103,7 +5103,9 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
       /* столики с белыми стульями */
       /* белые столики и белые пластиковые стулья (стулья — модель Poly Haven) */
       [[-1.7,-2.6],[1.6,-3.6],[-0.2,-4.4],[3.6,-2.2]].forEach(([x,zr],i)=>{K.cyl(x,0,zr,.24,.03,0xF2F2F2);K.cyl(x,0,zr,.035,.72,0xF2F2F2);K.cyl(x,.72,zr,.38,.03,0xF8F8F8);K.cyl(x,.705,zr,.36,.015,0xD8DADC);sol(x-.38,x+.38,zr-.38,zr+.38,.75);
-        [0,1.6,3.2,4.7].forEach((a,j)=>{if(i===2&&j>1)return;const aa=a+i;rP("monob",x+Math.sin(aa)*.72,zr+Math.cos(aa)*.72,aa+Math.PI)})});
+        [0,1.6,3.2,4.7].forEach((a,j)=>{if(i===2&&j>1)return;const aa=a+i,cx=x+Math.sin(aa)*1.0,cz=zr+Math.cos(aa)*1.0;rP("monob",cx,cz,aa+Math.PI);
+          /* этап 58: стул отставлен от стола (между ними ~35 см), у него своё сиденье — садиться на стул, а не на столик */
+          sol(cx-.2,cx+.2,cz-.2,cz+.2,.44);{const p=WP(cx,cz);SEATF.push({x:p[0],z:p[1],ry:aa+Math.PI+ROT,one:true})}})});
       [[-12.6,-.8],[12.6,-.8],[-12.6,-5.6],[12.6,-5.6]].forEach(([x,zr])=>{rP("plant4",x,zr,0);sol(x-.3,x+.3,zr-.3,zr+.3,1)});
 
       /* ---- фасад: оранжевый портал, синяя вывеска «БАЗА ГЕРОЕВ», вход посередине, по бокам стекло ---- */
