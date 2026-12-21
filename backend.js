@@ -663,7 +663,30 @@ const editorial={
   async placement(hall,object){if(asGuest())throw spFail("not_permitted");return this.call("project_placement_state",{p_hall:hall,p_object:object})},
   async place(hall,object,expected,action,pos=null,revision=null){if(asGuest())throw spFail("not_permitted");const d=await this.call("project_placement_write",{p_hall:hall,p_object:object,p_expected:expected,p_action:action,p_pos:pos,p_revision:revision});if(action==="publish")haP=null;return d}
 };
-window.Backend={canEditProject:()=>spEditor().catch(()=>false),login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin,devNotes,museum,editorial,user:authUser,admin,track,storyMedia,isStaff:()=>spMe().then(m=>!!(m.owner||m.curator)).catch(()=>false)};
+/* этап 59: журнал сбоев и скорости у посетителей (server/schema15.sql). Без личных данных; читает только администратор */
+let clOff=false,clN=0;const clSeen=new Set();
+const clVer=()=>{try{const m=(document.querySelector('script[src*="museum.js"]')||{}).src||"";return (m.match(/v=(\d+)/)||[])[1]||""}catch(e){return ""}};
+let clGpuV=null;function clGpu(){if(clGpuV!==null)return clGpuV;clGpuV="";try{const g=document.createElement("canvas").getContext("webgl");const x=g&&g.getExtension("WEBGL_debug_renderer_info");clGpuV=String(g?(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)):"нет WebGL").slice(0,120);const l=g&&g.getExtension("WEBGL_lose_context");if(l)l.loseContext()}catch(e){}return clGpuV}
+function clDev(){const u=navigator.userAgent||"";const os=/iPhone|iPad|iPod/.test(u)?"iOS "+((u.match(/OS (\d+)_/)||[])[1]||""):/Android ([\d.]+)/.test(u)?"Android "+RegExp.$1:/Windows/.test(u)?"Windows":/Mac OS X/.test(u)?"Mac":/Linux/.test(u)?"Linux":"?";
+  const br=/Edg\/(\d+)/.test(u)?"Edge "+RegExp.$1:/YaBrowser\/(\d+)/.test(u)?"Яндекс "+RegExp.$1:/Firefox\/(\d+)/.test(u)?"Firefox "+RegExp.$1:/CriOS\/(\d+)|Chrome\/(\d+)/.test(u)?"Chrome "+(RegExp.$1||RegExp.$2):/Version\/(\d+).*Safari/.test(u)?"Safari "+RegExp.$1:"?";
+  const mob=/Mobi|iPhone|Android/.test(u)||(navigator.maxTouchPoints>1&&/Mac/.test(u));
+  return `${mob?"телефон/планшет":"компьютер"} · ${os} · ${br} · ${screen.width}×${screen.height}@${devicePixelRatio||1}${navigator.deviceMemory?" · "+navigator.deviceMemory+" ГБ":""}${navigator.hardwareConcurrency?" · "+navigator.hardwareConcurrency+" ядер":""}`.slice(0,160)}
+function clog(kind,o){if(clOff)return;o=o||{};if(kind==="error"){if(clN>=12)return;clN++}
+  const row={kind,msg:String(o.msg||"").slice(0,300),src:String(o.src||"").slice(0,200),stack:String(o.stack||"").slice(0,1500),route:String(location.hash||"").slice(0,80),hall:String(o.hall||window.__MZ_HALL||"").slice(0,40),dev:clDev(),gpu:clGpu(),ver:clVer(),q:String(o.q||"").slice(0,12),data:o.data||{},vid:VID};if(o.fps!=null)row.fps=o.fps;
+  client().then(sb=>sb.from("client_log").insert(row)).then(r=>{if(r&&r.error&&noSchema(r.error))clOff=true}).catch(()=>{})}
+/* что не считаем сбоем сайта: расширения браузера, обрывы сети, «Script error» с чужих доменов, служебный шум */
+const CL_SKIP=/^Script error\.?$|ResizeObserver loop|Failed to fetch|NetworkError|Load failed|network error|AbortError|The operation was aborted|Fetch is aborted|cancelled|Non-Error promise rejection|play\(\) (request|failed)|NotAllowedError|The play\(\) request|AudioContext|Lock (was )?broken|pointer lock|requestPointerLock|The user has exited the lock/i;
+function clErr(msg,src,line,col,err){msg=String(msg||(err&&err.message)||"");src=String(src||"");if(!msg||CL_SKIP.test(msg))return;if(/^(chrome|moz|safari)(-web)?-extension:|^webkit-masked-url/.test(src))return;
+  const stack=String(err&&err.stack||"");if(/(chrome|moz)-extension:\/\//.test(stack))return;
+  const key=msg+"|"+src+"|"+line;if(clSeen.has(key))return;clSeen.add(key);
+  clog("error",{msg,src:(src.replace(location.origin,"")+(line?":"+line+":"+(col||0):"")),stack:stack.replace(new RegExp(location.origin.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"),"")})}
+window.addEventListener("error",e=>{if(e&&e.target&&e.target!==window&&e.target.tagName){const t=e.target,u=t.src||t.href||"";if(/\.(js|css)(\?|$)/.test(u)&&u.indexOf(location.origin)===0)clog("error",{msg:"Не загрузился файл",src:u.replace(location.origin,"")});return}clErr(e.message,e.filename,e.lineno,e.colno,e.error)},true);
+window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;clErr(r&&r.message||String(r||""),"(promise)",0,0,r)});
+const clientLog={
+  async list(kind,days){const me=await spMe();if(!me.owner)return null;const sb=await client();let q=sb.from("client_log").select("id,at,kind,msg,src,stack,route,hall,dev,gpu,ver,fps,q,data,vid").gte("at",new Date(Date.now()-(days||14)*864e5).toISOString()).order("at",{ascending:false}).limit(1000);if(kind)q=q.eq("kind",kind);
+    const {data,error}=await q;if(error){if(noSchema(error))return false;throw spMap(error)}return data||[]},
+  async del(ids){const me=await spNeedMe();if(!me.owner)throw spFail("not_permitted");const sb=await client();const {error}=await sb.from("client_log").delete().in("id",ids.slice(0,500));if(error&&!noSchema(error))throw spMap(error);return true}};
+window.Backend={canEditProject:()=>spEditor().catch(()=>false),login,logout,configured:true,guest:!hasSes,spaces,objEdits,hallStyles,halls,isAdmin,devNotes,museum,editorial,user:authUser,admin,track,clog,clientLog,storyMedia,isStaff:()=>spMe().then(m=>!!(m.owner||m.curator)).catch(()=>false)};
 /* кнопка «Войти» в шапке и в подсказках открывает окно входа, а не Claude */
 document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest(".whoin");if(a){ev.preventDefault();login()}},true);
 /* «Выйти» в подвале */

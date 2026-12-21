@@ -61,9 +61,35 @@ function md(){const by=notes.filter(n=>n.status!=="done");let o="# Бэклог 
     if(n.ctx&&n.ctx.museum)o+=`- Музей: ${n.ctx.museum.hall} · x ${n.ctx.museum.x}, z ${n.ctx.museum.z}\n`;if(n.ctx)o+=`- Окно: ${n.ctx.w}×${n.ctx.h}, прокрутка ${n.ctx.sy}\n`;
     (n.els||[]).forEach(e=>o+=`- Элемент: \`${e.sel}\`${e.text?` — «${e.text}»`:""}\n`);if(n.ctx&&n.ctx.errors)o+=`- Ошибки: ${n.ctx.errors.join(" | ")}\n`;if(n.shot)o+=`- Есть снимок 3D-сцены (в бэклоге сайта)\n`;(n.marks||[]).forEach((m,j)=>o+=`- Отметка ${j+1}: x ${m.x}, y ${m.y}, ${m.w}×${m.h} (≈${Math.round(m.fx*100)}% / ${Math.round(m.fy*100)}% экрана ${m.vw}×${m.vh})\n`);o+="\n"+n.text+"\n\n"});return o}
 function dl(){const b=new Blob([md()],{type:"text/markdown"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="backlog-"+new Date().toISOString().slice(0,10)+".md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+/* этап 59: «Сбои и скорость» — что случилось у посетителей (server/schema15.sql) */
+let ER={st:"",rows:[],days:14,open:{}};
+async function errLoad(){ER.st="load";render();try{const r=await Backend.clientLog.list(null,ER.days);ER.st=r===false?"noschema":r===null?"noadmin":"ok";ER.rows=r||[]}catch(e){ER.st="fail"}if(tab==="err")render()}
+function errGroups(){const g={};ER.rows.filter(r=>r.kind==="error").forEach(r=>{const k=r.msg+"|"+r.src;const x=g[k]||(g[k]={k,msg:r.msg,src:r.src,stack:r.stack,ids:[],vids:new Set(),dev:{},ver:{},hall:{},last:r.at});x.ids.push(r.id);x.vids.add(r.vid);x.dev[r.dev.split(" · ").slice(0,3).join(" · ")]=1;x.ver[r.ver]=1;if(r.hall)x.hall[r.hall]=1;if(r.at>x.last)x.last=r.at});return Object.values(g).sort((a,b)=>b.vids.size-a.vids.size||b.ids.length-a.ids.length)}
+const med=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};
+function perfSum(){const P=ER.rows.filter(r=>r.kind==="perf"&&r.fps!=null);const by={};P.forEach(r=>{const d=/^телефон/.test(r.dev)?"Телефоны и планшеты":"Компьютеры";(by[d]=by[d]||[]).push(r)});
+  const hall={},HP=by["Телефоны и планшеты"]||P;HP.forEach(r=>{const hl=(r.data&&r.data.halls)||{};Object.keys(hl).forEach(k=>(hall[k]=hall[k]||[]).push(hl[k]))});return {P,by,hall}}
+function errHtml(){if(ER.st==="load"||!ER.st)return '<div class="ctx">Загружаю…</div>';if(ER.st==="noschema")return '<div class="ctx">Журнала ещё нет на сервере: выполните server/schema15.sql в Supabase → SQL Editor.</div>';
+  if(ER.st==="noadmin")return '<div class="ctx">Журнал виден только администратору.</div>';if(ER.st==="fail")return '<div class="ctx">Сервер не ответил. Попробуйте позже.</div>';
+  const G=errGroups(),S=perfSum();let o=`<div class="row">${[1,7,14,30].map(d=>`<button class="k ${ER.days===d?"on":""}" data-ea="days" data-g="${d}">${d===1?"сутки":d+" дн."}</button>`).join("")}<button class="btn g" data-ea="claude">Для Claude</button></div>`;
+  o+=`<b>Скорость</b><div class="ctx" style="margin-bottom:6px">${S.P.length?`замеров: ${S.P.length} (по одному-два за визит в музей)`:"замеров пока нет"}</div>`;
+  Object.keys(S.by).forEach(d=>{const a=S.by[d],f=med(a.map(r=>r.fps)),sl=med(a.map(r=>(r.data&&r.data.slow)||0));o+=`<div class="it"><div class="h"><span class="tag">${esc(d)}</span><span>${a.length} замеров</span></div><div class="t">обычно ${Math.round(f)} кадров/с · ${Math.round(sl*100)}% кадров дольше 50 мс${f<25?" — медленно":f<40?" — терпимо":" — хорошо"}</div></div>`});
+  const hs=Object.keys(S.hall).map(k=>[k,med(S.hall[k]),S.hall[k].length]).sort((a,b)=>a[1]-b[1]).slice(0,8);if(hs.length)o+=`<div class="ctx" style="margin:0 0 10px">${S.by["Телефоны и планшеты"]?"на телефонах ":""}самые медленные залы: ${hs.map(h=>`${esc(h[0])} ${h[1]} к/с`).join(" · ")}</div>`;
+  o+=`<b>Сбои</b><div class="ctx" style="margin-bottom:6px">${G.length?`разных: ${G.length}`:"за этот срок сбоев нет"}</div>`;
+  G.forEach((x,i)=>{o+=`<div class="it"><div class="h"><span class="tag">${x.vids.size} чел.</span><span>${x.ids.length} раз</span><span>${new Date(x.last).toLocaleString("ru-RU")}</span></div><div class="t">${esc(x.msg)}</div><div class="ctx">${esc(x.src)}<br>${esc(Object.keys(x.dev).slice(0,3).join("; "))}<br>версия музея: ${esc(Object.keys(x.ver).join(", ")||"?")}${Object.keys(x.hall).length?" · зал: "+esc(Object.keys(x.hall).slice(0,4).join(", ")):""}</div>
+    ${ER.open[i]&&x.stack?`<div class="ctx" style="white-space:pre-wrap">${esc(x.stack)}</div>`:""}<div class="a">${x.stack?`<button class="btn g" data-ea="stack" data-g="${i}">${ER.open[i]?"Скрыть":"Подробнее"}</button>`:""}<button class="btn g" data-ea="del" data-g="${i}" title="Убрать из журнала, когда исправлено">Исправлено — убрать</button></div></div>`});
+  return o}
+function errText(){const G=errGroups(),S=perfSum();let o=`Журнал сайта «Хроники энтузиаста» за ${ER.days} дн. Разбери сбои и медленные места, исправь по порядку.\n\nСКОРОСТЬ\n`;
+  Object.keys(S.by).forEach(d=>{const a=S.by[d];o+=`- ${d}: ${a.length} замеров, медиана ${Math.round(med(a.map(r=>r.fps)))} к/с; видеокарты: ${[...new Set(a.map(r=>r.gpu))].slice(0,5).join("; ")}\n`});
+  Object.keys(S.hall).map(k=>[k,med(S.hall[k])]).sort((a,b)=>a[1]-b[1]).slice(0,10).forEach(h=>o+=`  зал ${h[0]}: ${h[1]} к/с\n`);
+  o+=`\nСБОИ\n`;G.forEach((x,i)=>{o+=`${i+1}. ${x.msg}\n   где: ${x.src} · ${x.vids.size} чел., ${x.ids.length} раз · версия ${Object.keys(x.ver).join(",")} · ${Object.keys(x.dev).slice(0,3).join("; ")}${Object.keys(x.hall).length?" · зал "+Object.keys(x.hall).join(","):""}\n${x.stack?"   "+x.stack.split("\n").slice(0,6).join("\n   ")+"\n":""}`});return o}
+async function errAct(a,g){if(a==="days"){ER.days=+g;errLoad();return}if(a==="stack"){ER.open[g]=!ER.open[g];render();return}
+  if(a==="claude"){const t=errText();navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast("Скопировано — вставьте в чат с Claude"),()=>toast("Не удалось скопировать"));return}
+  if(a==="del"){const x=errGroups()[+g];if(!x)return;try{await Backend.clientLog.del(x.ids);ER.rows=ER.rows.filter(r=>x.ids.indexOf(r.id)<0);toast("Убрано из журнала");render()}catch(e){toast("Сервер не принял")}}}
 function render(){if(!el)return;const r=route(),open=notes.filter(n=>n.status!=="done").length;
-  el.querySelector(".tabs").innerHTML=`<button data-t="new" class="${tab==="new"?"on":""}">Новая заметка</button><button data-t="list" class="${tab==="list"?"on":""}">Бэклог (${open})</button>`;
+  el.querySelector(".tabs").innerHTML=`<button data-t="new" class="${tab==="new"?"on":""}">Новая заметка</button><button data-t="list" class="${tab==="list"?"on":""}">Бэклог (${open})</button>${window.Backend&&Backend.clientLog?`<button data-t="err" class="${tab==="err"?"on":""}">Сбои и скорость</button>`:""}`;
   const bd=el.querySelector(".bd");
+  if(tab==="err"){bd.innerHTML=errHtml();drawMarks();return}
   if(tab==="new"){const c=ctx();bd.innerHTML=`<textarea placeholder="Что вы видите и что нужно сделать: удалить, поправить, переделать…">${esc(draft.text)}</textarea>
     <div class="row">${Object.keys(KINDS).map(k=>`<button class="k ${draft.kind===k?"on":""}" data-k="${k}">${KINDS[k]}</button>`).join("")}</div>
     <div class="row">${Object.keys(PRI).map(k=>`<button class="k ${+draft.pri===+k?"on":""}" data-p="${k}">${PRI[k]}</button>`).join("")}</div>
@@ -84,7 +110,7 @@ function goNote(n){const show=()=>{const m=(n.marks||[])[0];if(m)scrollTo({top:M
 function open(){css();if(el){el.remove();el=null;drawMarks();return}if(document.pointerLockElement)try{document.exitPointerLock()}catch(e){}
   el=document.createElement("div");el.className="dvn";el.innerHTML=`<header><b>Заметка для разработчика</b><span class="ctx" style="margin:0">F9</span><button class="x" title="Закрыть">×</button></header><div class="tabs"></div><div class="bd"></div>`;document.body.appendChild(el);
   el.addEventListener("keydown",e=>{if(e.key==="Escape"){open();return}e.stopPropagation()});el.addEventListener("keyup",e=>e.stopPropagation());
-  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.classList.contains("x")){open();return}if(b.dataset.t){tab=b.dataset.t;render();return}if(b.dataset.k){draft.kind=b.dataset.k;render();return}if(b.dataset.p){draft.pri=+b.dataset.p;render();return}if(b.dataset.f){flt[b.dataset.f]=!flt[b.dataset.f];render();return}
+  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.classList.contains("x")){open();return}if(b.dataset.t){tab=b.dataset.t;if(tab==="err")errLoad();render();return}if(b.dataset.ea){errAct(b.dataset.ea,b.dataset.g);return}if(b.dataset.k){draft.kind=b.dataset.k;render();return}if(b.dataset.p){draft.pri=+b.dataset.p;render();return}if(b.dataset.f){flt[b.dataset.f]=!flt[b.dataset.f];render();return}
     const a=b.dataset.a,it=b.closest(".it"),n=it&&notes.find(x=>x.id===it.dataset.id);
     if(a==="shot")shot();else if(a==="cancel"){editId=null;draft={text:"",kind:"bug",marks:[],pri:2,shot:"",els:[]};render()}
     else if(a==="claude"){const t=forClaude();navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast("Скопировано — вставьте в чат с Claude"),()=>dl())}
