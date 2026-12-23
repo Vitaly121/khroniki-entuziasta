@@ -481,6 +481,7 @@ async function world3d(floor,enterId,pre){floor=String(floor);const app=A();if(f
   let rows;try{rows=LIBF||MKF||CLF?[]:await B().world(floor)}catch(e){if(host.isConnected)host.innerHTML=`<p class="spmsg err" role="alert">${esc(msg(e))}</p>`;return}
   if(enterId&&!rows.some(x=>x.id===enterId)){try{const s=pre||await B().get(enterId);if(s&&s.floor===floor)rows.push(s)}catch(e){}}
   if(!host.isConnected)return;
+  if(!window.Museum&&window.loadMuseum){try{await window.loadMuseum()}catch(e){}if(!host.isConnected)return}
   if(!window.Museum){host.innerHTML=`<p class="sphint">Модуль музея не загрузился.</p>`;return}
   host.innerHTML="";const stop=Museum.mount(host,{world:{floor,lib:LIBF,market:MKF,club:CLF,spaces:rows,enter:enterId||null,url:p=>B().url(p),onObj:(s,o,op)=>objCard(s,o,op),onLift:t=>liftGo(t),
       save:(s,o,place)=>B().place(o.id,place).then(r=>{dropCache();return r}),msg:e=>msg(e)},texUrl:app.texUrl||null,multi:window.Live?Live.museum():null});

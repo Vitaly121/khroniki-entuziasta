@@ -67,7 +67,7 @@ function remountMuseum(){const m=document.getElementById("mus");if(!m||!m.queryS
 /* пространства посетителей и редакторы — отдельный файл, грузится только при подключённом сервере */
 let spacesP=null;
 function loadSpaces(){if(!(window.Backend&&Backend.spaces))return Promise.resolve(null);
-  if(!spacesP)spacesP=new Promise(res=>{if(window.Spaces)return res(window.Spaces);const sc=document.createElement("script");sc.src="spaces.js?v=35";sc.onload=()=>res(window.Spaces||null);sc.onerror=()=>res(null);document.head.appendChild(sc)});return spacesP}
+  if(!spacesP)spacesP=new Promise(res=>{if(window.Spaces)return res(window.Spaces);const sc=document.createElement("script");sc.src="spaces.js?v=36";sc.onload=()=>res(window.Spaces||null);sc.onerror=()=>res(null);document.head.appendChild(sc)});return spacesP}
 const withSpaces=fn=>{loadSpaces().then(S=>{if(S)try{fn(S)}catch(e){}})};
 
 /* ---------- хранение у читателя ---------- */
@@ -1383,7 +1383,10 @@ window.__showObj=showObj;
 function musStrip(b,cnt){const S=window.SiteDate,st=(window.BOOKDATA.stats||{}).doubles||{cum:[]};const ppl={11:2,12:2,13:2,14:2,15:1,16:1,17:1,18:1,19:0,20:0,21:1}[b];
   const who=b<11?`<span>залов ещё нет: вещи лежат там, где их оставили</span>`:b>=21?`<span>покупателей: <b>1</b></span>`:`<span>в залах: людей <b>${ppl}</b> · агентов <b>${st.cum[b]||0}</b></span>`;
   return `<div class="sd-strip"><span><b>${esc(S.label())}</b></span>${who}<span>вещей: <b>${cnt}</b></span>${b>=19?`<span>подписи: ценники</span>`:b>=15?`<span>подписи: этикетки</span>`:""}</div>`}
+const musTab_want=tab=>tab!=="swipe";
 function showMuseum(tab){
+  /* скорость: 3D-музей (≈1 МБ кода) грузится только когда его открывают; пока грузится — короткая строка вместо зала */
+  if(!window.Museum&&window.loadMuseum&&musTab_want(tab)){clearView();setNav("museum");view.innerHTML=`<div class="page-head"><div class="eyebrow">Этаж −1 · Музей всего дорогого</div></div><p class="sd-later" id="musWait">Открываю музей…</p>`;window.loadMuseum().then(()=>{if(document.getElementById("musWait"))showMuseum(tab)}).catch(()=>{view.insertAdjacentHTML("beforeend",`<p class="sd-later">Модуль музея не загрузился. Обновите страницу.</p>`)});return}
   clearView();setNav("museum");musTab=tab==="swipe"?"swipe":"walk";
   /* этап 15: музей на дату сайта — вещи, которые уже появились; с марта подписи становятся этикетками, в мае — ценниками */
   const SDm=window.SiteDate,dm=!!(SDm&&!SDm.all()),mb=dm?SDm.blk:99;
