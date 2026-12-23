@@ -5,7 +5,7 @@ const A=()=>window.__APP;
 const TYPES=[["e","Записи","#1A1A1A"],["o","Предметы","#A39E92"],["c","Двойники и переписка","#E03A1E"],["m","Музыка","#3D6B8C"],["p","Посты","#7B6A9C"]];
 const TC=Object.fromEntries(TYPES.map(t=>[t[0],t[2]]));
 let on=new Set(TYPES.map(t=>t[0])),focus=-1;
-function load(){return new Promise(res=>{if(window.MEANING)return res();const s=document.createElement("script");s.src="data-meaning.js";s.onload=res;s.onerror=res;document.head.appendChild(s)})}
+function load(){return new Promise(res=>{if(window.MEANING)return res();const s=document.createElement("script");s.src="data-meaning.js?v=15";s.onload=res;s.onerror=res;document.head.appendChild(s)})}
 function css(){if(document.getElementById("meaningCss"))return;const s=document.createElement("style");s.id="meaningCss";s.textContent=`
 .mn-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .mn-chip{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px;background:var(--sheet)}

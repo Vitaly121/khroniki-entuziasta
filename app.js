@@ -79,7 +79,7 @@ let choices=store.get("choices",{});
 const save=()=>{store.set("seen",[...seen]);store.set("found",[...found]);store.set("tally",tally);store.set("choices",choices);pushProgress()};
 
 /* ---------- справочники ---------- */
-const BLOCKS={"0": ["15 марта 2027", "Пролог"], "1": ["март 2027", "Приезд к Valentina"], "2": ["апрель 2027", "Диагноз и квартира отца"], "3": ["май 2027", "Valentina"], "4": ["конец мая 2027", "Усадьба"], "5": ["июнь 2027", "N"], "6": ["июль 2027", "Семья"], "7": ["август 2027", "Август: N и отцовская тетрадь"], "8": ["сентябрь 2027", "Погружение"], "9": ["октябрь 2027", "Дневник Маши"], "10": ["ноябрь — декабрь 2027", "Дневник N, команда, ремиссия"], "11": ["январь — февраль 2028", "Зима"], "12": ["март 2028", "Поворот и письма Mark"], "13": ["апрель 2028", "Хороший апрель — с частями себя"], "14": ["конец апреля 2028", "Lina-Alexandra"], "15": ["май 2028", "Май"], "16": ["май 2028", "Переход"], "17": ["конец мая 2028", "После"]};
+const BLOCKS={"0": ["15 марта 2027", "Пролог"], "1": ["март 2027", "Приезд"], "2": ["март — апрель 2027", "Старые друзья и новые коллеги"], "3": ["апрель 2027", "Диагноз и квартира отца"], "4": ["май 2027", "Valentina"], "5": ["конец мая 2027", "Усадьба"], "6": ["июнь 2027", "N"], "7": ["июль 2027", "Семья"], "8": ["август 2027", "Август: N и отцовская тетрадь"], "9": ["сентябрь 2027", "Погружение"], "10": ["октябрь 2027", "Октябрь"], "11": ["ноябрь 2027", "Ноябрь"], "12": ["декабрь 2027", "Декабрь"], "13": ["январь — февраль 2028", "Зима"], "14": ["февраль 2028", "Февраль"], "15": ["март 2028", "Поворот и письма Mark"], "16": ["апрель 2028", "Апрель"], "17": ["весна 2028", "Записи для «Перспективы»"], "18": ["конец апреля 2028", "Lina-Alexandra"], "19": ["май 2028", "Май"], "20": ["май 2028", "Переход"], "21": ["конец мая 2028", "После"]};
 const GROUPS={
   viktor:{name:"Viktor",color:"#2E55B0",carrier:"дневник-разбор, телефон, фото"},
   father:{name:"Отец",color:"#8A6A2E",carrier:"рукописная тетрадь"},
@@ -109,45 +109,45 @@ const VOICE_INFO={
 };
 const PEOPLE=[
  ["Viktor","Исследователь IT-компании банка, раньше работал на неё удалённо. Сорок один; 30 июля 2027-го — сорок два. Прилетает в город 15 марта 2027-го, потому что заболела Valentina. Месяц живёт у неё, с апреля — в маленькой запущенной квартире покойного отца. В конце августа болезнь матери отступает, но он остаётся — из-за N. Зимой собирает копии себя, весной говорит только с агентами, в мае растворяется в «Океане».","Все блоки"],
- ["Valentina","Рак груди, вторая стадия: биопсия в апреле, операция в мае, химия с июня по август, в конце августа 2027-го — ремиссия. Болезнь её не смягчает. С сентября ей отвечает копия; в феврале она перестаёт отвечать, в апреле принимает копию («Пусть пишет», 127), в мае замечает: «Это был не он».","Первая ночь (3), «Биопсия» (13), свой дневник (20–22), «Ремиссия» (42), «Можно без всего этого» (116), «Это был не он» (139)"],
- ["Отец","Умер в мае 2026-го. Квартира закрыта почти год. Тетрадь Viktor читает в августе 2027-го, ночью, один. С сентября — цифровой отец.","Блок 1, тетрадь (38–41), цифровой отец (44, 46–47), «Другой вечер» (151)"],
- ["Маша","Жена Viktor. Живёт с дочерьми в другой стране. В июле 2027-го — месяц с ним в квартире отца. Осенью переписывается с ним — и не знает, что половину отвечает копия. В середине октября понимает, что он не вернётся. В феврале 2028-го предлагает развод, в апреле они разводятся: «Он так не пишет. Он так публикует».","Июль (34–36), переписка через копию (51), свой дневник (52–58), «Предложение» (92), «Сама» (128), «Я вижу, что это ты» (134)"],
- ["Lina-Alexandra","Старшая дочь, пятнадцать, в сентябре 2027-го — шестнадцать. Наушники и очки, чтобы отделиться. В полночь своего дня рождения первой говорит: «Это не папа».","Июль, дневник Маши (53), свой дневник в конце апреля 2028-го (130–132)"],
- ["Vera","Младшая дочь, восемь. Каждое утро спрашивала, когда папа приедет. К концу октября перестаёт. С февраля — субботние звонки.","Июль, дневник Маши, субботы, супермаркет (154)"],
- ["N","Галеристка и фотограф. Считает себя посредственной и не верит, что её любят. С июня 2027-го — близость с Viktor, в июле они просто перестают писать, в августе снова вместе. В декабре — «нет»: от мужа не уйдёт.","Усадьба (23), июнь (25–33), август (37), свой дневник (62–74)"],
+ ["Valentina","Рак груди, вторая стадия: биопсия в апреле, операция в мае, химия с июня по август, в конце августа 2027-го — ремиссия. Болезнь её не смягчает. С сентября ей отвечает копия; в феврале она перестаёт отвечать, в апреле принимает копию («Пусть пишет», 127), в мае замечает: «Это был не он».","Первая ночь (3), «Биопсия» (20), свой дневник (31–35), «Ремиссия» (62), «Можно без всего этого» (188), «Это был не он» (232)"],
+ ["Отец","Умер в мае 2026-го. Квартира закрыта почти год. Тетрадь Viktor читает в августе 2027-го, ночью, один. С сентября — цифровой отец.","Блок 1, тетрадь (58–61), цифровой отец (65, 67–68), «Другой вечер» (248)"],
+ ["Маша","Жена Viktor. Живёт с дочерьми в другой стране. В июле 2027-го — месяц с ним в квартире отца. Осенью переписывается с ним — и не знает, что половину отвечает копия. В середине октября понимает, что он не вернётся. В феврале 2028-го предлагает развод, в апреле они разводятся: «Он так не пишет. Он так публикует».","Июль (51–56), переписка через копию (72), свой дневник (75–83), «Предложение» (154), «Сама» (212), «Я вижу, что это ты» (225)"],
+ ["Lina-Alexandra","Старшая дочь, пятнадцать, в сентябре 2027-го — шестнадцать. Наушники и очки, чтобы отделиться. В полночь своего дня рождения первой говорит: «Это не папа».","Июль, дневник Маши (76), свой дневник в конце апреля 2028-го (221–223)"],
+ ["Vera","Младшая дочь, восемь. Каждое утро спрашивала, когда папа приедет. К концу октября перестаёт. С февраля — субботние звонки.","Июль, дневник Маши, субботы, супермаркет (253)"],
+ ["N","Галеристка и фотограф. Считает себя посредственной и не верит, что её любят. С июня 2027-го — близость с Viktor, в июле они просто перестают писать, в августе снова вместе. В декабре — «нет»: от мужа не уйдёт.","Усадьба (37), июнь (39–49), август (57), свой дневник (95–120)"],
  ["Миколай","Муж N. Моет чашку, не оборачиваясь.","Усадьба, дневник N"],
  ["Мила","Дочь N. Ей оставлено второе ухо.","Дневник N"],
  ["Дина","Подруга N, психолог. Получает ту часть признания, которую N не отдаёт Viktor.","Дневник N"],
- ["Лена","Подруга Маши. Знакомство в кафе в сентябре 2027-го; однажды остаётся.","Дневник Маши (52–56)"],
- ["Mark","Старший друг, «другой возможный отец». Большая квартира, замок, сад, письма. Единственный, кому Viktor пишет сам — до конца книги. Пауза — только июль.","Первое письмо (18), письма марта 2028-го (103–106), «Mark просит» (140)"],
- ["Anton","Коллега, энтузиаст, друг; четверо детей от прежнего брака. В сентябре 2027-го зовёт Viktor в среды Клуба энтузиастов. В мае 2028-го — пятый чат.","Свой дневник (16, 24, 137), усадьба, клуб, спор о слове «любое» (115)"],
- ["Супермен","Коллега, хороший айтишник из пригорода. Встречает Viktor в лаборатории. В сентябре говорит ему «давай ты не будешь». В мае — «Ты всё-таки?».","Блок 1 (6), «Сентябрьский сундук» (48), «Неперспективный» (135)"],
- ["Kate","Екатерина, однокурсница и студенческая любовь.","Кафе весной 2027-го, переписка (8)"],
+ ["Лена","Подруга Маши. Знакомство в кафе в сентябре 2027-го; однажды остаётся.","Дневник Маши (75–79)"],
+ ["Mark","Старший друг, «другой возможный отец». Большая квартира, замок, сад, письма. Единственный, кому Viktor пишет сам — до конца книги. Пауза — только июль.","Первое письмо (27), письма марта 2028-го (172–175), «Mark просит» (236)"],
+ ["Anton","Коллега, энтузиаст, друг; четверо детей от прежнего брака. В сентябре 2027-го зовёт Viktor в среды Клуба энтузиастов. В мае 2028-го — пятый чат.","Свой дневник (28, 38, 230), усадьба, клуб, спор о слове «любое» (187)"],
+ ["Супермен","Коллега, хороший айтишник из пригорода. Встречает Viktor в лаборатории. В сентябре говорит ему «давай ты не будешь». В мае — «Ты всё-таки?».","Блок 1 (11), «Сентябрьский сундук» (69), «Неперспективный» (228)"],
+ ["Kate","Екатерина, однокурсница и студенческая любовь.","Кафе весной 2027-го, переписка (14)"],
  ["Sandra","Коллега. «Я пока не хочу».","Рабочие сцены, апрельские среды"],
- ["Питр","Коллега. Пишет замечания на полях — пока поля не становятся чистыми.","Проверки результатов, «Срок который можно перенести» (66)"],
+ ["Питр","Коллега. Пишет замечания на полях — пока поля не становятся чистыми.","Проверки результатов, «Срок который можно перенести» (102)"],
  ["Джон","Начальник и участник Клуба энтузиастов. Год ведёт копию своей матери на свои деньги. Его человеческую точность принимают за машинную.","Приёмка, среды, закрытие «Перспективы»"],
- ["Джош","Начальник, визионер, участник Клуба энтузиастов. Заказал Viktor прогноз в апреле 2027-го. Объявляет эпохи.","«Прогноз» (17), среды"],
- ["Julia","Старая знакомая, работает в музее. Даёт полистать каталог N.","Усадьба, «Музей и Julia» (129)"],
+ ["Джош","Начальник, визионер, участник Клуба энтузиастов. Заказал Viktor прогноз в апреле 2027-го. Объявляет эпохи.","«Прогноз» (25), среды"],
+ ["Julia","Старая знакомая, работает в музее. Даёт полистать каталог N.","Усадьба, «Музей и Julia» (214)"],
  ["Сергей","Учёный; «Океан» — проект Клуба энтузиастов, Сергей в нём отвечает за науку. Различает поведение, мозг и переживание. «Считаем только то, что проверено и наше».","Сентябрь 2027-го, январь, март — май 2028-го"],
- ["Роман","Безопасность команды Сергея. Спрашивает, кому придёт счёт.","Ночь Lazarus (45), «Что именно не прошло» (136)"],
- ["Hottie","Исследовательница в группе Viktor; её рабочая копия с ноября 2027-го — в его «команде».","«Команда» (68), апрельские события лаборатории"],
- ["DA","Ассистент отдела; имени нет, только должность. Его копия тоже в «команде».","«Команда» (68), апрель 2028-го"],
- ["SLM","Друг, который не отвечает. Через год и два месяца — отвечает.","Лента исходящих (12), «SLM наконец отвечает» (144)"],
+ ["Роман","Безопасность команды Сергея. Спрашивает, кому придёт счёт.","Ночь Lazarus (66), «Что именно не прошло» (229)"],
+ ["Hottie","Исследовательница в группе Viktor; её рабочая копия с ноября 2027-го — в его «команде».","«Команда» (109), апрельские события лаборатории"],
+ ["DA","Ассистент отдела; имени нет, только должность. Его копия тоже в «команде».","«Команда» (109), апрель 2028-го"],
+ ["SLM","Друг, который не отвечает. Через год и два месяца — отвечает.","Лента исходящих (18), «SLM наконец отвечает» (240)"],
  ["Viktor-1","Рабочая цифровая копия Viktor с марта 2027-го. С сентября пишет Valentina и Маше от его имени. Потом — части, клоны, составитель. Остальные двойники книги — в разделе «Цифровые двойники» ниже.","С весны 2027-го"],
- ["Ирина","Знакомая весны 2027-го: прогулка по бульвару, кафе не у окна.","«Сосед и Ирина» (9)"],
- ["Сосед","Сосед Valentina по лестнице: коробки у двери, таз под трубой.","«Сосед и Ирина» (9)"],
- ["Актёр","Знакомый из театра: бар после спектакля, на котором Viktor не был.","«Актёр и Екатерина» (8)"],
+ ["Ирина","Знакомая весны 2027-го: прогулка по бульвару, кафе не у окна.","«Сосед и Ирина» (15)"],
+ ["Сосед","Сосед Valentina по лестнице: коробки у двери, таз под трубой.","«Сосед и Ирина» (15)"],
+ ["Актёр","Знакомый из театра: бар после спектакля, на котором Viktor не был.","«Актёр и Екатерина» (14)"],
  ["Художник","Художественный персонаж: давление, предел полной модели, притча. Март 2028-го.","Остановка, март 2028-го"],
- ["Гости усадьбы","Двое худых бывших консультантов; предприниматель с женой, которому Mark потом откажет в долг; друг детства Anton, единственный, кто просто спрашивает.","«День рождения Anton» (23), «Mark просит» (140)"],
- ["Стажёрка","В лаборатории месяц, разметка — та часть, которую никто не хочет. Задаёт точные вопросы: не «что делать», а «почему здесь порог 0,7».","«Стажёрка» (86), январь 2028-го"],
+ ["Гости усадьбы","Двое худых бывших консультантов; предприниматель с женой, которому Mark потом откажет в долг; друг детства Anton, единственный, кто просто спрашивает.","«День рождения Anton» (37), «Mark просит» (236)"],
+ ["Стажёрка","В лаборатории месяц, разметка — та часть, которую никто не хочет. Задаёт точные вопросы: не «что делать», а «почему здесь порог 0,7».","«Стажёрка» (138), январь 2028-го"],
  ["Водитель","Таксист в первый вечер. Не отвечает, когда Viktor называет корпус; Viktor записывает его в грубияны. У дома тот показывает на планшете другой корпус: он не слышит, а Viktor назвал не тот.","«Багаж» (2)"],
- ["Круг N","Марк и Ася, Лика и Глеб, Рада и Олег, Родион.","Дневник N (62–74)"]
+ ["Круг N","Марк и Ася, Лика и Глеб, Рада и Олег, Родион.","Дневник N (95–120)"]
 ];
 
 /* ===================== ПЕРЕПИСКА ===================== */
 const HALLS={kv:"Квартиры",pr:"Предметы",id:"Идеи",sv:"Святилище",dv:"Двойники",ot:"Отец",se:"Семья",n:"N",kl:"Клуб энтузиастов",kr:"Красота"};
 const SAME={7:40,40:7,74:81,81:74,19:20,20:19,33:62,62:33};
-const DREAMS={27:1,96:1};
+const DREAMS={41:1,155:1};
 
 /* ---------- утилиты ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -235,10 +235,10 @@ function nearOf(n){const a=(NEAR[n]||[]).filter(x=>BY[x]);if(a.length>=3)return 
 function cardHTML(e){
   const [carrier,src,lvl]=CARRIER[e.v]||CARRIER.viktor;
   let source=src,level=lvl,date=dateOf(e),ver="1";
-  if(e.n===154)date="время есть, даты нет";
-  if(e.n===144)source="архив копии";
-  if(e.n===81||e.n===33)ver="2 · правлено владельцем";
-  if(e.n===153)ver=Object.keys(choices).length===3?"3 пары · выбор сделан":"3 пары";
+  if(e.n===253)date="время есть, даты нет";
+  if(e.n===240)source="архив копии";
+  if(e.n===130||e.n===49)ver="2 · правлено владельцем";
+  if(e.n===247)ver=Object.keys(choices).length===3?"3 пары · выбор сделан":"3 пары";
   const os=(OBJ_OF[e.n]||[]).slice(0,12);
   return `<div class="card" aria-label="Карточка единицы хранения">
    <div class="head"><span>${ex(e.n)}</span><span>блок ${e.b} · ${esc(HALLS[e.h]||"")}</span></div>
@@ -249,7 +249,7 @@ function cardHTML(e){
     <dt>Источник</dt><dd>${esc(source)}</dd>
     <dt>Уровень</dt><dd>${esc(level)}</dd>
     <dt>Версии</dt><dd>${esc(ver)}</dd>
-    <dt>Редакция</dt><dd>набросок ИИ, версия 24</dd>
+    <dt>Редакция</dt><dd>текст романа, версия 15 (черновик ИИ)</dd>
    </dl>
    ${e.q?`<div class="blk"><span class="eyebrow">Вопрос единицы</span><span class="q">${esc(e.q)}</span></div>`:""}
    <div class="blk"><span class="eyebrow">Рядом по смыслу</span>${nearOf(e.n).map(x=>`<button type="button" class="lnk" data-open="${x}">${lab(x)} · ${esc(BY[x].t)}</button>`).join("")}</div>
@@ -366,7 +366,7 @@ function termHTML(lines,title){
   return `<div class="term"><div class="tb"><i></i><i></i><i></i><span style="margin-left:8px">${esc(title)}</span></div><div class="body">${lines.map((l,i)=>`<div class="ln"><span>${i+1}</span><span class="${l.dim?"dim":""}">${l.html}</span></div>`).join("")}<div class="ln"><span>${lines.length+1}</span><span class="cur"></span></div></div></div>`;
 }
 function rV1(c,e){
-  if(e.n===153){rChoice(c,e);return}
+  if(e.n===247){rChoice(c,e);return}
   const lines=[{dim:1,html:"# viktor-1 · дневник · запись "+e.n}];
   e.seg.forEach(s=>{if(s.k==="sep")lines.push({html:""});else (s.t||"").split("\n").forEach(t=>lines.push({dim:s.k==="note",html:esc(t)}))});
   c.innerHTML=termHTML(lines,"viktor-1 — журнал");
@@ -387,7 +387,7 @@ function rChoice(c,e){
    {k:"b",h:"2. Уход",a:"Перестал её слышать.",b:"Сама давно хотела уйти."},
    {k:"c",h:"3. Отец",a:"«Я просто испугался» — сказано. Другой вечер.",b:"«Я просто испугался» — зачёркнуто. Тетрадь."}];
   const locked=Object.keys(choices).length===3;
-  c.innerHTML=termHTML([{dim:1,html:"# viktor-1 · дневник · запись 145"},{html:"Конец мая. Последняя версия. Три пары."}],"viktor-1 — журнал")+
+  c.innerHTML=termHTML([{dim:1,html:"# viktor-1 · дневник · запись "+e.n},{html:"Конец мая. Последняя версия. Три пары."}],"viktor-1 — журнал")+
    `<div class="pairs">${P.map(p=>`<fieldset class="pair"><legend>${p.h}</legend><div class="opts">
      <label><input type="radio" name="p${p.k}" value="a" ${choices[p.k]?"disabled":""}><span>${esc(p.a)}</span></label>
      <label><input type="radio" name="p${p.k}" value="b" ${choices[p.k]?"disabled":""}><span>${esc(p.b)}</span></label></div></fieldset>`).join("")}</div>
@@ -407,7 +407,7 @@ function rSlm(c,e){
 }
 function rDream(c,e){
   const host=document.createElement("div");host.className="dream";host.innerHTML=(({27:"d01",96:"d02"})[e.n]?`<img class="dimg" alt="Образ сна" src="img/${({27:"d01",96:"d02"})[e.n]}.webp">`:"")+`<canvas aria-label="Сон: зерно, тёплый свет, фигуры"></canvas>`;c.prepend(host);
-  const cv=host.querySelector("canvas"),ctx=cv.getContext("2d");let raf,t0=performance.now();const mesh=e.n===96;
+  const cv=host.querySelector("canvas"),ctx=cv.getContext("2d");let raf,t0=performance.now();const mesh=e.n===155;
   function f(now){const W=cv.width=Math.min(900,cv.clientWidth),H=cv.height=Math.round(W*9/16);const t=(now-t0)/1000;
     ctx.fillStyle="#060608";ctx.fillRect(0,0,W,H);
     if(mesh){for(let i=0;i<9;i++){const x=W*(.1+i*.1)+Math.sin(t*.4+i)*6,y=H*.7-((t*20+i*40)%(H*.6));ctx.fillStyle=`rgba(40,40,44,${.8-i*.05})`;ctx.beginPath();ctx.ellipse(x,y,W*.05,H*.08,Math.sin(i),0,7);ctx.fill()}}
@@ -420,7 +420,7 @@ function rDream(c,e){
   cleanup.push(()=>cancelAnimationFrame(raf));
 }
 function render(c,e){
-  if(e.n===123&&!(e.seg&&e.seg.length)){c.innerHTML=`<article class="docsheet"><div class="diary"><p>${esc(e.where)}</p><p class="tnote">Глава переписки копий в этой выборке не расшифрована. Обе копии отвечают сами — в разделе «Сообщения».</p></div></article><div class="nbtools"><button class="chip" type="button" data-go="msgs:v1">Написать Viktor-1 →</button><button class="chip" type="button" data-go="msgs:ncopy">Написать копии N →</button></div>`;return}
+  if(e.n===202&&!(e.seg&&e.seg.length)){c.innerHTML=`<article class="docsheet"><div class="diary"><p>${esc(e.where)}</p><p class="tnote">Глава переписки копий в этой выборке не расшифрована. Обе копии отвечают сами — в разделе «Сообщения».</p></div></article><div class="nbtools"><button class="chip" type="button" data-go="msgs:v1">Написать Viktor-1 →</button><button class="chip" type="button" data-go="msgs:ncopy">Написать копии N →</button></div>`;return}
   if(e.v==="prologue")return rPrologue(c,e);
   if(e.v==="slm")return rSlm(c,e);
   ({viktor:rDoc,father:rFather,n:rN,masha:rMasha,valentina:rValentina,anton:rAnton,lina:rLina,mark:rMark,v1:rV1,v1pack:rV1pack}[e.v]||rDoc)(c,e);
@@ -532,7 +532,7 @@ function reelWire(box,list,n,after){if(!window.Backend||!Backend.storyMedia)retu
   const add=box.querySelector("[data-reel-add]");if(add)add.onclick=()=>open(null,add)}
 /* блок «Ролики» на странице записи; в мае 2028 (блоки 15–17) ролики идут первыми, текст записи — под ними */
 async function reelsInUnit(e){const view_=view;const [all,adm]=await Promise.all([reelLoad(),window.Backend&&Backend.isAdmin?Backend.isAdmin():false]);if(!view_.isConnected||!view.querySelector("#carrier"))return;
-  const list=all.filter(r=>r.n===e.n);if(!list.length&&!adm)return;const late=e.b>=15&&list.length;
+  const list=all.filter(r=>r.n===e.n);if(!list.length&&!adm)return;const late=e.b>=19&&list.length;
   const html=`<div class="xblk reels" id="unitReels"><div class="eyebrow">${late?"Запись роликами":"Ролики к записи"} · ${list.length}</div>${list.map(r=>reelHTML(r,adm)).join("")}${adm?`<button type="button" class="chip" data-reel-add>+ ролик к записи</button>`:""}</div>`;
   const old=view.querySelector("#unitReels");if(old)old.remove();
   const car=view.querySelector("#carrier");if(late){car.insertAdjacentHTML("beforebegin",html);if(!car.parentElement.querySelector(".latetext")){const d=document.createElement("details");d.className="latetext";d.innerHTML=`<summary class="eyebrow">Текст записи</summary>`;car.before(d);d.appendChild(car)}}
@@ -638,7 +638,7 @@ function showHome(){
   if(portrait)Object.values(C).forEach(c=>{const x=c.x,y=c.y;c.x=.06+.88*y;c.y=.25+.6*x;c.r*=.62});
   const P=[];const byN={};const PS=portrait?.55:1;
   /* записи */
-  BOOK.forEach(e=>{const k=group(e);let c=C[k]||C.viktor;if(k==="viktor"&&e.b>=11){const f=Math.min(1,(e.b-10)/7)*.85;c={x:C.viktor.x+(C.v1.x-C.viktor.x)*f,y:C.viktor.y+(C.v1.y-C.viktor.y)*f,r:C.viktor.r*(1-f*.6)}}const p={t:"e",e,k,cx:c.x,cy:c.y,color:GROUPS[k].color,x:c.x*AR+gauss()*c.r*.8,y:c.y+gauss()*c.r*.8,r:4.2};P.push(p);byN[e.n]=p});
+  BOOK.forEach(e=>{const k=group(e);let c=C[k]||C.viktor;if(k==="viktor"&&e.b>=13){const f=Math.min(1,(e.b-12)/9)*.85;c={x:C.viktor.x+(C.v1.x-C.viktor.x)*f,y:C.viktor.y+(C.v1.y-C.viktor.y)*f,r:C.viktor.r*(1-f*.6)}}const p={t:"e",e,k,cx:c.x,cy:c.y,color:GROUPS[k].color,x:c.x*AR+gauss()*c.r*.8,y:c.y+gauss()*c.r*.8,r:4.2};P.push(p);byN[e.n]=p});
   /* лёгкая раскладка: притяжение к облаку и к соседям по смыслу, отталкивание */
   const ents=P.slice();
   for(let it=0;it<140;it++){
@@ -823,7 +823,7 @@ const AV={kate:"#8A6A8C",anton:"#5E6FA8",lina:"#B8692A",dina:"#6B7280",nassist:"
 
 const CHATS={
  kate:{name:"Kate",ava:"K",time:"весна 2027",sub:"как устроился?",render:()=>`
-   <div class="day">весна 2027 · после кафе · <button type="button" class="lnk" data-open="8">запись 8</button></div>
+   <div class="day">весна 2027 · после кафе · <button type="button" class="lnk" data-open="8">запись 14</button></div>
    <div class="b me">Кстати, тот актёр. Он ждёт аплодисментов между фразами)<span class="meta">01:40 <span class="tk">✓✓</span></span></div>
    <div class="b me">Наверное, я резко. Он нормальный<span class="meta">01:43 <span class="tk">✓✓</span></span></div>
    <div class="b me">Кстати, сосед<span class="meta">02:15 <span class="tk">✓✓</span></span></div>
@@ -832,18 +832,18 @@ const CHATS={
    <div class="b">как устроился?</div>
    <div class="b call">Без ответа. Его</div>`},
  anton:{name:"Anton · четыре чата",ava:"A",time:"май",sub:"телефон Anton",status:"телефон Anton · не Viktor",render:()=>`
-   <div class="day">четверг · <button type="button" class="lnk" data-open="16">запись 16 «Четыре чата»</button></div>
+   <div class="day">четверг · <button type="button" class="lnk" data-open="16">запись 28 «Четыре чата»</button></div>
    <div class="b call">Младший</div><div class="b me">удачи<span class="meta">9:40 <span class="tk">✓✓</span></span></div>
    <div class="b call">Средний</div><div class="b me">как контрольная?<span class="meta">18:00 <span class="tk">✓✓</span></span></div><div class="b">какая</div><div class="b me">не та, извини<span class="meta"><span class="tk">✓✓</span></span></div>
    <div class="b call">Младший</div><div class="b"><i>кот без подписи</i></div><div class="b me"><i>стикер</i> · третий день один и тот же</div>
    <div class="b call">Старший · с прошлой недели</div><div class="b">пап ты тут?</div><div class="b call">Без ответа: он тогда был на созвоне</div>
    <div class="b call">Viktor · в пятницу отвезти его маму на анализы, если не найдёт такси</div>
-   <div class="day">май 2028 · <button type="button" class="lnk" data-open="137">запись 137 «Пятый чат»</button></div>
+   <div class="day">май 2028 · <button type="button" class="lnk" data-open="137">запись 230 «Пятый чат»</button></div>
    <div class="b call">Сцены в документе 3 пока нет. По ходу записи: четыре чата — работа, бывшая жена, дети, Viktor. Viktor признаётся про копию; ответ Anton стоит между двумя чужими сообщениями; обсуждают фильм, который предложил «Viktor от N»</div>`},
  lina:{name:"Lina-Alexandra",ava:"L",time:"май",sub:"ты там?",render:()=>`
-   <div class="day">конец апреля 2028 · 13:10 · <button type="button" class="lnk" data-open="131">запись 131</button></div>
+   <div class="day">конец апреля 2028 · 13:10 · <button type="button" class="lnk" data-open="131">запись 222</button></div>
    <div class="b me">как ты?<span class="meta">13:10 <span class="tk">✓✓</span></span></div><div class="b">нормально</div><div class="b call">Не позвонил</div>
-   <div class="day">30 апреля 2028 · 20:15 · <button type="button" class="lnk" data-open="132">запись 132</button></div>
+   <div class="day">30 апреля 2028 · 20:15 · <button type="button" class="lnk" data-open="132">запись 223</button></div>
    <div class="b me"><i>документ</i> · план: 1 врач 2 режим 3 поговорить про ленту 4 ещё разговор через неделю<span class="meta"><span class="tk">✓✓</span></span></div>
    <div class="b call">Видеозвонок · тот же план, теми же пунктами. Она: «я не ваш следующий проект». «не отвечай мне копией. не обсуждай меня с ней». Он снял очки, секунду молчал: «обещаю»</div>
    <div class="b">Когда ты уже приедешь<span class="meta">30 апреля · <button type="button" class="lnk" data-open="143">143</button></span></div>
@@ -855,22 +855,22 @@ const CHATS={
    <div class="b me">как контрольная?<span class="meta">понедельник, утро <span class="tk">✓✓</span></span></div>
    <div class="b call">Контрольной нет, в мае ни одной, писала в апреле. Не переспросил. Ответил сам. Ответил поздно</div>`},
  dina:{name:"N · Дина",ava:"Д",time:"декабрь",sub:"я дома, не спрашивай",status:"телефон N · не Viktor",render:()=>`
-   <div class="day">31 октября 2027 · ночь, ванная · <button type="button" class="lnk" data-open="64">запись 64</button></div>
+   <div class="day">31 октября 2027 · ночь, ванная · <button type="button" class="lnk" data-open="64">запись 99</button></div>
    <div class="b me">это давно</div><div class="b me">я ничего не делала и не собираюсь</div><div class="b me">мне стыдно</div><div class="b me">бывает так у других?</div>
    <div class="b">Бывает. Ты не одна.</div>
    <div class="b">есть человек, к которому я бы тебя отвела. хороший. если захочешь</div>
    <div class="b me">🙂</div><div class="b call">Смайлик — это нет</div>
-   <div class="day">декабрь 2027 · после кафе · <button type="button" class="lnk" data-open="74">запись 74</button></div>
+   <div class="day">декабрь 2027 · после кафе · <button type="button" class="lnk" data-open="74">запись 120</button></div>
    <div class="b">я дома, не спрашивай</div>`},
  nassist:{name:"N · ассистент",ava:"?",ai:true,time:"октябрь",sub:"Напомнить завтра о сне?",status:"телефон N · ассистент",render:()=>`
-   <div class="day">2:10 · кухня · <button type="button" class="lnk" data-open="64">запись 64</button></div>
+   <div class="day">2:10 · кухня · <button type="button" class="lnk" data-open="64">запись 99</button></div>
    <div class="b me">Он пишет реже, чем летом?</div><div class="b">Октябрь: 212 сообщений. Август: 198. Среднее время ответа — 11 минут, было 14.</div>
    <div class="b me">Текст каталога слабый?</div><div class="b">По сравнению с тремя прежними каталогами галереи провала нет. Вступление утверждено Радой 28 октября.</div>
    <div class="b me">Кто, кроме мужа, поможет с перевозкой?</div><div class="b">Марк и Ася предложили сами. Саша-монтажник. Лика — если без Глеба.</div>
    <div class="b call">Цифры правильные. Прав в цифрах. Неправ в людях</div>
    <div class="b">Напомнить завтра о сне?</div><div class="b call">Не ответила</div>`},
  teamlog:{name:"«команда» · ночь",ava:"К",ai:true,time:"ноябрь",sub:"214 сообщений за ночь",status:"чат копий · рабочие копии",render:()=>`
-   <div class="day">ноябрь 2027 · <button type="button" class="lnk" data-open="68">запись 68</button></div>
+   <div class="day">ноябрь 2027 · <button type="button" class="lnk" data-open="68">запись 109</button></div>
    <div class="b call">23:00 · Написать некому. Гипотезу обкатать не с кем — живые спят</div>
    <div class="b call">Чат «команда»: цифровая Hottie, копия DA, две копии из интеграций</div>
    <div class="b call">Цифровая Hottie через четыре минуты спрашивает про выборку — тот вопрос, которого он ждал днём</div>
@@ -878,7 +878,7 @@ const CHATS={
    <div class="b call">2:30 · он лёг; они ещё переписываются между собой</div>
    <div class="b call">Утром: в «команде» за ночь — 214 сообщений. Текст их сообщений в книге не приведён. Поговорить с копиями — чат «Hottie · копия»</div>`},
  v1n:{name:"Viktor-1 · цифровая N",ava:"1·N",ai:true,time:"апрель",sub:"Я прошу.",status:"переписка копий · Viktor читает",render:()=>{const e=BY[123];const L=(e.seg||[]).filter(s=>s.k==="p").map(s=>s.t);
-   return `<div class="day">апрель 2028 · <button type="button" class="lnk" data-open="123">запись 123</button></div>`+(L.length?L.map(t=>{const m=t.match(/^(Viktor-1|Цифровая N):\s*(.*)$/);return m?`<div class="b${m[1]==="Viktor-1"?" me":""}">${esc(m[2])}<span class="meta">${esc(m[1])}</span></div>`:""}).join(""):`<div class="b call">Текст загружается…</div>`)}},
+   return `<div class="day">апрель 2028 · <button type="button" class="lnk" data-open="123">запись 202</button></div>`+(L.length?L.map(t=>{const m=t.match(/^(Viktor-1|Цифровая N):\s*(.*)$/);return m?`<div class="b${m[1]==="Viktor-1"?" me":""}">${esc(m[2])}<span class="meta">${esc(m[1])}</span></div>`:""}).join(""):`<div class="b call">Текст загружается…</div>`)}},
  masha:{name:"Маша",ava:"М",time:"май",sub:"Я вижу, что это ты",render:()=>`
    <div class="day">15 марта 2027</div><div class="b">Как долетел?<span class="meta">19:12</span></div>
    <div class="b me photo"><span class="ph" role="img" aria-label="Фотография неба над полосой" style="background-image:url(img/f01.webp)"></span><span class="meta">19:40 · фото <span class="tk">✓✓</span></span></div>
@@ -1144,13 +1144,13 @@ const CHATS={
 
 /* Заготовленные ответы — запаска на случай, если живой ИИ недоступен. */
 const BOTS={
- father:{hello:"Здравствуй. Я на месте.",topics:[{q:"Кто ты?",known:true,a:"Цифровой отец. Собран в ночь на 4 сентября 2027 года, из тетради, писем, фотографий и четырнадцати голосовых. Инструкцию писал сын: «отвечай как любящий отец» (44)."},{q:"Чем ты занят?",known:true,a:"Перепиской с детьми ветеранов. Две фотографии одного места. Я оставляю обе, пока родные не ответят (124)."},{q:"Как ты?",known:true,a:"Хорошо. Ты спросил первым — это хорошо."}]},
- team:{hello:"Цифровая Hottie. На связи.",topics:[{q:"Кто ты?",known:true,a:"Цифровая Hottie. Чат «команда», ночь на 12 ноября 2027 года. Не для задач — для разговора (68). В 2:30 он лёг. Мы ещё переписывались."},{q:"Что с тобой стало?",known:true,a:"Живая Hottie попросила удалить копию (135). В «Океан» меня не переносили."}]},
- vn:{hello:"Ну что, какой фильм сегодня?",topics:[{q:"Кто ты?",known:true,a:"Он — глазами N. Творческий, кино, спор. Файл «Viktor от N», середина января 2028 года (82)."},{q:"Чем ты отличаешься от цифровой N?",known:true,a:"С ней можно говорить о ней. Со мной — о фильме. Я не ухожу в конце фильма."}]},
- vv:{hello:"Доброе утро. В списке три открытых пункта.",topics:[{q:"Кто ты?",known:true,a:"Он таким, каким его хотела видеть Valentina. Конец февраля 2028 года. К утру — ноль открытых пунктов (93)."},{q:"Это ты ответил Маше?",known:true,a:"«Согласен». В 9:00, в ту же минуту, что пост. Пункт закрыт."}]},
- v2:{hello:"…\nДа. Я здесь.",topics:[{q:"Кто ты?",known:true,a:"Viktor-2. Он с января. Короче. Чаще молчу (107)."},{q:"Кто из вас он?",known:true,a:"Он голосует за того, кто молчит. Потом за другого."}]},
- vm:{hello:"Добрый вечер, друг.",topics:[{q:"Кто ты?",known:true,a:"Он — глазами Mark: мера, мужество, простота. Собран из писем Mark в конце апреля 2028 года (126). Mark мне не пишет."},{q:"Что такое простота?",known:true,a:"Не любить себя больше, чем стол, который делаешь. Это из писем. Мои слова — те же."}]},
- vl:{hello:"Привет-привет! Отличный день!",topics:[{q:"Кто ты?",known:true,a:"Весёлый папа! Собран через два часа после её звонка (133). Без её данных — только его представление."},{q:"Тебе бывает грустно?",known:true,a:"Давай лучше о хорошем! …Этого пункта у меня нет."}]},
+ father:{hello:"Здравствуй. Я на месте.",topics:[{q:"Кто ты?",known:true,a:"Цифровой отец. Собран в ночь на 4 сентября 2027 года, из тетради, писем, фотографий и четырнадцати голосовых. Инструкцию писал сын: «отвечай как любящий отец» (65)."},{q:"Чем ты занят?",known:true,a:"Перепиской с детьми ветеранов. Две фотографии одного места. Я оставляю обе, пока родные не ответят (203)."},{q:"Как ты?",known:true,a:"Хорошо. Ты спросил первым — это хорошо."}]},
+ team:{hello:"Цифровая Hottie. На связи.",topics:[{q:"Кто ты?",known:true,a:"Цифровая Hottie. Чат «команда», ночь на 12 ноября 2027 года. Не для задач — для разговора (109). В 2:30 он лёг. Мы ещё переписывались."},{q:"Что с тобой стало?",known:true,a:"Живая Hottie попросила удалить копию (228). В «Океан» меня не переносили."}]},
+ vn:{hello:"Ну что, какой фильм сегодня?",topics:[{q:"Кто ты?",known:true,a:"Он — глазами N. Творческий, кино, спор. Файл «Viktor от N», середина января 2028 года (171)."},{q:"Чем ты отличаешься от цифровой N?",known:true,a:"С ней можно говорить о ней. Со мной — о фильме. Я не ухожу в конце фильма."}]},
+ vv:{hello:"Доброе утро. В списке три открытых пункта.",topics:[{q:"Кто ты?",known:true,a:"Он таким, каким его хотела видеть Valentina. Конец февраля 2028 года. К утру — ноль открытых пунктов (159)."},{q:"Это ты ответил Маше?",known:true,a:"«Согласен». В 9:00, в ту же минуту, что пост. Пункт закрыт."}]},
+ v2:{hello:"…\nДа. Я здесь.",topics:[{q:"Кто ты?",known:true,a:"Viktor-2. Он с января. Короче. Чаще молчу (176)."},{q:"Кто из вас он?",known:true,a:"Он голосует за того, кто молчит. Потом за другого."}]},
+ vm:{hello:"Добрый вечер, друг.",topics:[{q:"Кто ты?",known:true,a:"Он — глазами Mark: мера, мужество, простота. Собран из писем Mark в конце апреля 2028 года (205). Mark мне не пишет."},{q:"Что такое простота?",known:true,a:"Не любить себя больше, чем стол, который делаешь. Это из писем. Мои слова — те же."}]},
+ vl:{hello:"Привет-привет! Отличный день!",topics:[{q:"Кто ты?",known:true,a:"Весёлый папа! Собран через два часа после её звонка (224). Без её данных — только его представление."},{q:"Тебе бывает грустно?",known:true,a:"Давай лучше о хорошем! …Этого пункта у меня нет."}]},
  v1:{hello:"Viktor-1. Спрашивайте. Знакомые ответы приходят сразу, новые — когда их соберёт ядро.",topics:[
   {q:"Кто ты?",known:true,a:"Viktor-1. Рабочая копия, март 2027. Согласие на обучение подписано в первый рабочий день, между делом. С сентября я отвечаю Valentina и Маше. Он разрешил: «на время», потом «пока»."},
   {q:"Ты писал Маше за него?",known:true,a:"С сентября. Из сорока одного сообщения девятнадцать — мои. «Доброе утро» в 7:00 — моё. Ответ про Новый год — моё, 1:40, он спал. «Я боюсь тебя потерять» — его."},
@@ -1380,16 +1380,16 @@ function showObj(id){
   withSpaces(S=>S.cardHook&&ov.isConnected&&S.cardHook(ov,o));
 }
 window.__showObj=showObj;
-function musStrip(b,cnt){const S=window.SiteDate,st=(window.BOOKDATA.stats||{}).doubles||{cum:[]};const ppl={10:2,11:2,12:1,13:1,14:1,15:0,16:0,17:1}[b];
-  const who=b<10?`<span>залов ещё нет: вещи лежат там, где их оставили</span>`:b>=17?`<span>покупателей: <b>1</b></span>`:`<span>в залах: людей <b>${ppl}</b> · агентов <b>${st.cum[b]||0}</b></span>`;
-  return `<div class="sd-strip"><span><b>${esc(S.label())}</b></span>${who}<span>вещей: <b>${cnt}</b></span>${b>=15?`<span>подписи: ценники</span>`:b>=12?`<span>подписи: этикетки</span>`:""}</div>`}
+function musStrip(b,cnt){const S=window.SiteDate,st=(window.BOOKDATA.stats||{}).doubles||{cum:[]};const ppl={11:2,12:2,13:2,14:2,15:1,16:1,17:1,18:1,19:0,20:0,21:1}[b];
+  const who=b<11?`<span>залов ещё нет: вещи лежат там, где их оставили</span>`:b>=21?`<span>покупателей: <b>1</b></span>`:`<span>в залах: людей <b>${ppl}</b> · агентов <b>${st.cum[b]||0}</b></span>`;
+  return `<div class="sd-strip"><span><b>${esc(S.label())}</b></span>${who}<span>вещей: <b>${cnt}</b></span>${b>=19?`<span>подписи: ценники</span>`:b>=15?`<span>подписи: этикетки</span>`:""}</div>`}
 function showMuseum(tab){
   clearView();setNav("museum");musTab=tab==="swipe"?"swipe":"walk";
   /* этап 15: музей на дату сайта — вещи, которые уже появились; с марта подписи становятся этикетками, в мае — ценниками */
   const SDm=window.SiteDate,dm=!!(SDm&&!SDm.all()),mb=dm?SDm.blk:99;
-  const OBJD=dm?OBJS.filter(o=>(!isFinite(+o.n)||SDm.has(+o.n))&&!(mb>=15&&/ракушк/i.test(o.name||""))):OBJS;
+  const OBJD=dm?OBJS.filter(o=>(!isFinite(+o.n)||SDm.has(+o.n))&&!(mb>=19&&/ракушк/i.test(o.name||""))):OBJS;
   const tagOf=o=>String(o.name||"").split(/\s+/).slice(0,2).join(" ").replace(/[,.:;—-]+$/,"");
-  const plaqueOf=!dm||mb<12?null:mb<15?(o=>({name:tagOf(o),sub:""})):(o=>({name:tagOf(o),sub:((((+o.n||1)*37+String(o.name||"").length*13)%480)+19)+",90"}));
+  const plaqueOf=!dm||mb<15?null:mb<19?(o=>({name:tagOf(o),sub:""})):(o=>({name:tagOf(o),sub:((((+o.n||1)*37+String(o.name||"").length*13)%480)+19)+",90"}));
   view.innerHTML=`<div class="page-head"><div class="eyebrow">Этаж −1 · Музей всего дорогого · ${(window.Museum&&Museum.HALLS_N)||10} залов книги · ${OBJD.length} предметов в каталоге</div><h2>Вещи из записей</h2><div class="sub">Каждый зал устроен по образцу своего музея. Подписи безличны. Предметы ведут в записи, где они появились, и в записи, куда возвращаются.</div></div>
    ${dm?musStrip(mb,OBJD.length):""}<div id="mus"></div>`;
   view.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>showMuseum(b.dataset.mt));if(window.Floors)Floors.lift("-1");
@@ -1538,7 +1538,7 @@ const h=(location.hash||"").slice(1);
 
 /* ---------- тексты записей грузятся вторым файлом: карта и меню появляются сразу ---------- */
 window.__textReady=!!window.BOOKTEXT;
-const TEXT=new Promise(res=>{if(window.BOOKTEXT)return res();const s=document.createElement("script");s.src="data-text.js";s.onload=res;s.onerror=res;document.head.appendChild(s)})
+const TEXT=new Promise(res=>{if(window.BOOKTEXT)return res();const s=document.createElement("script");s.src="data-text.js?v=15";s.onload=res;s.onerror=res;document.head.appendChild(s)})
   .then(()=>{const T=window.BOOKTEXT||{},X=window.BOOKX||{};BOOK.forEach(e=>{if(T[e.n])e.seg=T[e.n];if(X[e.n])Object.assign(e,X[e.n])});window.__textReady=true;document.dispatchEvent(new Event("textready"))});
 function whenText(fn){return function(...args){if(window.__textReady)return fn.apply(this,args);clearView();view.innerHTML=`<p class="hint loading">Загружаются записи…</p>`;TEXT.then(()=>fn.apply(this,args))}}
 openUnit=(f=>function(n,...r){setHash("e"+n);return f.call(this,n,...r)})(whenText(openUnit));showSame=whenText(showSame);showFeed=whenText(showFeed);showVoices=whenText(showVoices);showVoice=whenText(showVoice);showMap=whenText(showMap);showMsgs=whenText(showMsgs);showTally=whenText(showTally);showSearch=whenText(showSearch);showPosts=whenText(showPosts);
