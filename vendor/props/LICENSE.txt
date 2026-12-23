@@ -24,3 +24,6 @@ plastic_monobloc_chair_01, Barrel_01, rollershutter_door, korean_fire_extinguish
 
 Этап 52 (квартиры), Poly Haven, CC0 1.0: Chandelier_01, Chandelier_03, electric_stove, desk_lamp_arm_01, ceramic_vase_02, rubber_duck_toy, multi_cleaner_bottle, vintage_suitcase, television_02 — https://polyhaven.com/models
 Этап 52: фото-текстуры полов Poly Haven (CC0): herringbone_parquet, laminate_floor_02, brown_floor_tiles, old_linoleum_flooring_01, large_grey_tiles — https://polyhaven.com/textures
+
+Этап 59 (экспонаты на постаментах), Poly Haven, CC0 1.0 (https://polyhaven.com/license), текстуры 512 px WebP:
+carved_wooden_plate, rubber_boots, garden_gloves_01, fishermans_hat, round_spectacles, digital_wrist_watch, portable_cassette_player, fancy_picture_frame_01, postcard_set_01, stationery_supplies, medical_tape, measuring_tape_01, bench_vice_01, medical_box, plastic_container, wooden_bucket_01, seeding_tray_01, strawberry_chocolate_cake, hamburger_buns, wooden_bowl_01, wooden_spoon, plastic_bottle_gallon, lightbulb_01, pipe_wrench, trashbag, sofa_02, old_bed_frame, small_wooden_table_01, gate_latch_01, standing_chalkboard_01, clipboard, screwdriver, covered_car, tea_set_01, standing_picture_frame_01, office_notepads, wine_bottles_01, wooden_candlestick — https://polyhaven.com/models
