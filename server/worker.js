@@ -60,12 +60,22 @@ export default {
     if (Number(await used.text()) > Number(env.DAILY_LIMIT || 150)) return fail(429, "Дневной лимит разговоров исчерпан. Двойники ответят завтра.");
 
     const quick = body.tier === "quick";
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const def = quick ? "claude-haiku-5-5" : "claude-sonnet-5-5";
+    const want = (quick ? env.MODEL_QUICK : env.MODEL_MAIN) || def;
+    const ask = model => fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: quick ? (env.MODEL_QUICK || "claude-haiku-5-5") : (env.MODEL_MAIN || "claude-sonnet-5-5"), max_tokens: quick ? 400 : 900, stream: true, messages })
+      body: JSON.stringify({ model, max_tokens: quick ? 400 : 900, stream: true, messages })
     });
-    if (!r.ok) return fail(502, "model");
+    let r = await ask(want);
+    /* модель из настроек устарела или не найдена — пробуем модель по умолчанию */
+    if (!r.ok && (r.status === 404 || r.status === 400) && want !== def) r = await ask(def);
+    if (!r.ok) {
+      let why = "";
+      try { const j = await r.json(); why = (j.error && (j.error.type + ": " + j.error.message)) || ""; } catch (e) {}
+      if (!env.ANTHROPIC_API_KEY) why = "нет секрета ANTHROPIC_API_KEY";
+      return fail(502, "model " + r.status + (why ? " — " + why.slice(0, 200) : ""));
+    }
     return new Response(r.body, { headers: { ...cors, "content-type": "text/event-stream", "cache-control": "no-store" } });
   }
 };
