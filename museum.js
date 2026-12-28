@@ -2176,7 +2176,7 @@ const textPlane=(c,w,h,x,y,z,ry=0,basic=true)=>{const t=new T.CanvasTexture(c);c
     function realInst(key,k,list){const h=H_[k];if(!h||!list.length)return;const hi=HALLZ.indexOf(h);const g=new T.Group();g.position.set(0,0,h.side?(h.bz||0):h.z0);g.visible=false;S.add(g);REAL.items.push({key,hi,g,loaded:false,inst:list})}
     function realInstBuild(it,t){t.updateMatrixWorld(true);const M=new T.Matrix4(),Q=new T.Quaternion(),Sx=new T.Vector3(),Px=new T.Vector3(),E=new T.Euler();
       t.traverse(m=>{if(!m.isMesh)return;const rel=m.matrixWorld.clone(),im=new T.InstancedMesh(m.geometry,m.material,it.inst.length);
-        it.inst.forEach((p,i)=>{E.set(p[5]||0,p[3]||0,p[6]||0);Q.setFromEuler(E);Sx.setScalar(p[4]||1);Px.set(p[0],p[1],p[2]);M.compose(Px,Q,Sx).multiply(rel);im.setMatrixAt(i,M)});im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;im.name="inst:"+it.key+"×"+it.inst.length;it.g.add(im)})}
+        it.inst.forEach((p,i)=>{E.set(p[5]||0,p[3]||0,p[6]||0);Q.setFromEuler(E);Sx.setScalar(p[4]||1);Px.set(p[0],p[1],p[2]);M.compose(Px,Q,Sx).multiply(rel);im.setMatrixAt(i,M)});im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;im.name="inst:"+it.key+"×"+it.inst.length;let cx=0,cz=0;it.inst.forEach(p=>{cx+=p[0];cz+=p[2]});im.userData.ic=[cx/it.inst.length,cz/it.inst.length];it.g.add(im)})}
     function realStep(now,hi){if(REAL.flames.length&&!reduce){const f=2+Math.sin(now/90)*.35+Math.sin(now/37)*.25;REAL.flames.forEach(m=>m.emissiveIntensity=f)}if(!REAL.on||now-REAL.t<400)return;REAL.t=now;realExhStep();REAL.items.forEach(it=>{const v=adj(it.hi,hi);it.g.visible=v&&it.loaded;
       if(v&&!it.loaded&&!it.req){it.req=true;realSrc(it.key).then(t=>{if(stopped)return;if(it.inst)realInstBuild(it,t);else it.g.add(t.clone());it.loaded=true;it.g.visible=adj(it.hi,lastRealHi)}).catch(e=>{window.__realErr=String(e&&e.stack||e)})}});lastRealHi=hi}
     let lastRealHi=0;
@@ -5003,6 +5003,9 @@ G.box5.setIndex(Array.from(G.box.index.array).filter((_,i)=>i<18||i>=24));
         const px=P.x,pz=P.z,e=o=>{o.updateWorldMatrix(true,false);return DC.v.setFromMatrixPosition(o.matrixWorld)};
         for(let i=0;i<DC.L.length;i++){const [o,d2]=DC.L[i];const w=e(o),dx=w.x-px,dz=w.z-pz,far=dx*dx+dz*dz>d2*(lite?.45:1);
           if(far){if(o.layers.mask!==0){o.userData._lm=o.layers.mask;o.layers.mask=0}}else if(o.layers.mask===0&&o.userData._lm){o.layers.mask=o.userData._lm;o.userData._lm=0}}
+        /* этап 81: пачки одинаковых вещей (фрукты, круассаны) и встроенная библиотека — не рисуем издалека, их всё равно не видно */
+        REAL.items.forEach(it=>{if(!it.inst||!it.loaded||!it.g.visible)return;const R2=lite?20*20:38*38;it.g.children.forEach(im=>{const c=im.userData.ic;if(!c)return;const dx=it.g.position.x+c[0]-px,dz=it.g.position.z+c[1]-pz;im.visible=dx*dx+dz*dz<R2})});
+        if(LBX&&LBEMB){const v=!!LB||((px-LOX)*(px-LOX)+(pz-LOZ)*(pz-LOZ)<(lite?26*26:45*45));LBX.cells.forEach(g=>{if(g.visible!==v)g.visible=v})}
         if(MKG&&MKG.g.visible)MKG.ch.forEach(im=>{const c=im.userData.mkc,w=DC.v.set(c[0],0,c[1]).applyMatrix4(im.matrixWorld),dx=w.x-px,dz=w.z-pz;im.visible=dx*dx+dz*dz<(lite?24*24:34*34)})}}
       /* этап 59: замер скорости у посетителя — средние кадры/с за 25 с и за 3 мин в журнал (server/schema15.sql) */
       if(!document.hidden){const PF=frame.pf||(frame.pf={t:0,n:0,slow:0,sent:0,hall:{}});const rd=(now-(PF.prev||now))/1000;PF.prev=now;if(rd>0&&rd<1){PF.t+=rd;PF.n++;if(rd>.05)PF.slow++;const hk=(HALLZ[lastHall]||{}).k||"";if(hk){const h=PF.hall[hk]||(PF.hall[hk]=[0,0]);h[0]+=rd;h[1]++}}
